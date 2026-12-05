@@ -1,0 +1,16 @@
+{
+  "name": "hanabi-minigame-draft",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "月渡川花火大会 ミニゲームモード ドラフト（ローカル検証版）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify:swap": "node scripts/verify-upstream-swap.mjs"
+  },
+  "devDependencies": {
+    "@google/genai": "^3.6.1"
+  }
+}

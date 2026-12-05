@@ -1,0 +1,1598 @@
+import { CH1_PEOPLE, CH4_ITEMS } from './core/constants.mjs';
+import {
+  calcCh1Shots,
+  calcCh2Varieties,
+  calcCh3BigShells,
+  calcCh4Crowd,
+} from './core/planner.mjs';
+import { CH1_KIND_SVG, CH4_ITEM_SVG, CH4_THEME_CLASS } from './icons.js';
+import { sfx } from './sfx.js';
+
+/**
+ * 共通の3枚構成ループ型「あそびかた」カルーセル（5.2秒ごとに横スライドで自動ループ／◀▶やドットで手動切替も可）
+ */
+function mountGuideCarousel(container, slides, registerCleanup) {
+  let idx = 0;
+  let timerId = null;
+  const SLIDE_MS = 5200;
+
+  container.innerHTML = `
+    <div class="guide-carousel">
+      <div class="gc-topbar">
+        <span class="gc-step-pill" id="gc-pill"></span>
+        <div class="gc-controls">
+          <button type="button" class="gc-nav-btn" id="gc-prev" aria-label="前の説明">◀</button>
+          <div class="gc-dots" id="gc-dots">
+            ${slides.map((_, i) => `<button type="button" class="gc-dot${i === 0 ? ' active' : ''}" data-slide="${i}" aria-label="説明${i + 1}"></button>`).join('')}
+          </div>
+          <button type="button" class="gc-nav-btn" id="gc-next" aria-label="次の説明">▶</button>
+        </div>
+      </div>
+      <div class="gc-viewport">
+        <div class="gc-track" id="gc-track">
+          ${slides.map((s) => `<div class="gc-slide">${s.html}</div>`).join('')}
+        </div>
+      </div>
+      <div class="gc-progress-wrap" aria-hidden="true"><i class="gc-progress-bar" id="gc-progress"></i></div>
+    </div>
+  `;
+
+  const pillEl = container.querySelector('#gc-pill');
+  const trackEl = container.querySelector('#gc-track');
+  const progEl = container.querySelector('#gc-progress');
+  const dotEls = [...container.querySelectorAll('.gc-dot')];
+
+  function restartProgressBar() {
+    if (!progEl) return;
+    progEl.classList.remove('filling');
+    void progEl.offsetWidth;
+    progEl.style.animationDuration = `${SLIDE_MS}ms`;
+    progEl.classList.add('filling');
+  }
+
+  function renderSlide(nextIdx) {
+    idx = (nextIdx + slides.length) % slides.length;
+    const s = slides[idx];
+    pillEl.textContent = `${s.tag}（${idx + 1} / ${slides.length}）`;
+    trackEl.style.transform = `translateX(-${idx * 100}%)`;
+    dotEls.forEach((d, i) => d.classList.toggle('active', i === idx));
+    restartProgressBar();
+  }
+
+  function resetLoop() {
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(() => renderSlide(idx + 1), SLIDE_MS);
+  }
+
+  container.querySelector('#gc-prev').addEventListener('click', () => {
+    renderSlide(idx - 1);
+    resetLoop();
+  });
+  container.querySelector('#gc-next').addEventListener('click', () => {
+    renderSlide(idx + 1);
+    resetLoop();
+  });
+  dotEls.forEach((d) => {
+    d.addEventListener('click', () => {
+      renderSlide(Number(d.dataset.slide));
+      resetLoop();
+    });
+  });
+
+  renderSlide(0);
+  resetLoop();
+  if (registerCleanup) registerCleanup(() => clearInterval(timerId));
+}
+
+/**
+ * 共通の 3 → 2 → 1 → スタート！ カウントダウン演出
+ */
+function runCountdown(host, subtitle, goWord, onGo, registerCleanup) {
+  const steps = ['3', '2', '1', goWord];
+  let idx = 0;
+
+  host.innerHTML = `
+    <div class="countdown-stage" aria-live="polite">
+      <div class="countdown-sub">${subtitle}</div>
+      <div class="countdown-num" id="cd-num">3</div>
+    </div>
+  `;
+  const numEl = host.querySelector('#cd-num');
+
+  function showStep() {
+    if (!numEl) return;
+    numEl.textContent = steps[idx];
+    numEl.classList.remove('pop');
+    // Force reflow for crisp animation replay
+    void numEl.offsetWidth;
+    numEl.classList.add('pop');
+    if (idx === steps.length - 1) {
+      numEl.classList.add('go');
+      sfx.countdown(true);
+    } else {
+      sfx.countdown(false);
+    }
+  }
+
+  showStep();
+  const id = setInterval(() => {
+    idx += 1;
+    if (idx >= steps.length) {
+      clearInterval(id);
+      onGo();
+      return;
+    }
+    showStep();
+  }, 750);
+
+  if (registerCleanup) registerCleanup(() => clearInterval(id));
+}
+
+/**
+ * 共通のルーレット／ドラムロール結果発表演出
+ */
+function showRouletteResult(host, opts, registerCleanup) {
+  const {
+    heading,
+    label,
+    fromText,
+    fromVal,
+    toVal,
+    unit,
+    maxVal,
+    subText,
+    buttonLabel,
+    onCommit,
+  } = opts;
+
+  const isMax = maxVal != null && toVal >= maxVal;
+
+  host.innerHTML = `
+    <div class="roulette-card" id="roulette-card">
+      <div class="roulette-heading">${heading}</div>
+      <div class="roulette-row">
+        <span class="roulette-label">${label}</span>
+        <span class="roulette-from">${fromText}</span>
+        <span class="roulette-arrow">→</span>
+        <span class="roulette-reel spinning" id="roulette-reel">
+          <span id="roulette-num">${fromVal}</span><small>${unit}</small>
+        </span>
+      </div>
+      <div class="roulette-max-stamp" id="roulette-max-stamp" hidden>★ MAX達成！ ★</div>
+      <div class="roulette-sub" id="roulette-sub" style="opacity:0;">${subText}</div>
+    </div>
+    <div class="action-row" style="justify-content:center;">
+      <button type="button" class="btn-primary btn-lg" id="btn-roulette-commit" disabled>${buttonLabel}</button>
+    </div>
+  `;
+
+  const card = host.querySelector('#roulette-card');
+  const reel = host.querySelector('#roulette-reel');
+  const numEl = host.querySelector('#roulette-num');
+  const subEl = host.querySelector('#roulette-sub');
+  const stampEl = host.querySelector('#roulette-max-stamp');
+  const commitBtn = host.querySelector('#btn-roulette-commit');
+
+  let settled = false;
+  let rafId = 0;
+  let lastTickSoundAt = 0;
+  const startAt = performance.now();
+  const durationMs = 1550;
+  const spinRangeMax = Math.max(maxVal || toVal, toVal, fromVal + 10);
+
+  function settle() {
+    if (settled) return;
+    settled = true;
+    cancelAnimationFrame(rafId);
+    numEl.textContent = toVal.toLocaleString('ja-JP');
+    reel.classList.remove('spinning');
+    reel.classList.add('landed');
+    card.classList.add('landed');
+    if (isMax) stampEl.hidden = false;
+    subEl.style.opacity = '1';
+    commitBtn.disabled = false;
+    sfx.rouletteLand(isMax);
+  }
+
+  function tick(now) {
+    if (settled) return;
+    const t = Math.min(1, (now - startAt) / durationMs);
+    if (t >= 1) {
+      settle();
+      return;
+    }
+    const tickGap = t < 0.62 ? 65 : 120;
+    if (now - lastTickSoundAt >= tickGap) {
+      lastTickSoundAt = now;
+      sfx.rouletteTick();
+    }
+    let displayVal;
+    if (t < 0.62) {
+      // Fast roulette spin
+      displayVal = Math.floor(fromVal + Math.random() * (spinRangeMax - fromVal + 1));
+    } else {
+      // Dramatic ease-out deceleration into final value
+      const k = (t - 0.62) / 0.38;
+      const eased = 1 - Math.pow(1 - k, 3);
+      const jitter = Math.round((1 - eased) * Math.max(2, (toVal - fromVal) * 0.25) * (Math.random() - 0.5));
+      displayVal = Math.max(fromVal, Math.round(fromVal + (toVal - fromVal) * eased) + jitter);
+    }
+    numEl.textContent = displayVal.toLocaleString('ja-JP');
+    rafId = requestAnimationFrame(tick);
+  }
+
+  card.addEventListener('click', () => settle());
+  commitBtn.addEventListener('click', () => onCommit());
+  rafId = requestAnimationFrame(tick);
+  if (registerCleanup) registerCleanup(() => cancelAnimationFrame(rafId));
+}
+
+/**
+ * 第1話（3月・協賛集め）：協賛金を出してくれる人をタップして捕まえるゲーム（30秒）
+ * 正解 +1点 / 大正解 +2点 / 不正解 -1秒（じっくりモード対応）
+ */
+export function mountCh1SponsorCatch(host, onComplete) {
+  let cleanups = [];
+  const cleanupAll = () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  };
+
+  let practiceMode = false;
+
+  function renderIntro() {
+    cleanupAll();
+    host.innerHTML = `
+      <div id="ch1-guide-host"></div>
+      <div class="action-row" style="justify-content:center;">
+        <button type="button" class="btn-primary btn-lg" id="btn-ch1-start"><ruby>本番<rt>ほんばん</rt></ruby>（30<ruby>秒<rt>びょう</rt></ruby>）をはじめる！</button>
+        <button type="button" class="btn-secondary" id="btn-ch1-practice"><ruby>練習<rt>れんしゅう</rt></ruby>モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
+      </div>
+    `;
+    mountGuideCarousel(
+      host.querySelector('#ch1-guide-host'),
+      [
+        {
+          tag: '① 協賛の人をタップしよう',
+          html: `
+            <p class="guide-lead">6つの<ruby>通<rt>とお</rt></ruby>り<ruby>道<rt>みち</rt></ruby>に次々あらわれる人のうち、<strong><ruby>緑<rt>みどり</rt></ruby>（＋1<ruby>点<rt>てん</rt></ruby>）</strong>と<strong><ruby>金色<rt>きんいろ</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）</strong>だけをタップ！</p>
+            <div class="guide-legend">
+              <div class="legend-chip good"><span class="lg-ico">${CH1_KIND_SVG.good}</span><strong><ruby>協賛<rt>きょうさん</rt></ruby>の人（＋1<ruby>点<rt>てん</rt></ruby>）</strong><span><ruby>町<rt>まち</rt></ruby>の<ruby>お店<rt>おみせ</rt></ruby>の人たち</span></div>
+              <div class="legend-chip great"><span class="lg-ico">${CH1_KIND_SVG.great}</span><strong><ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）</strong><span>すぐ<ruby>通<rt>とお</rt></ruby>り<ruby>過<rt>す</rt></ruby>ぎる大チャンス！</span></div>
+            </div>
+          `,
+        },
+        {
+          tag: '② 赤い枠は絶対に押さない！',
+          html: `
+            <p class="guide-lead"><strong><ruby>通行人<rt>つうこうにん</rt></ruby></strong>や<strong><ruby>危険<rt>きけん</rt></ruby>キャラ</strong>を押すと、<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>やスコアが<ruby>減<rt>へ</rt></ruby>ってしまうのでスルーしよう！</p>
+            <div class="guide-legend">
+              <div class="legend-chip bad"><span class="lg-ico">${CH1_KIND_SVG.bad}</span><strong><ruby>通行人<rt>つうこうにん</rt></ruby></strong><span><ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby> −1<ruby>秒<rt>びょう</rt></ruby></span></div>
+              <div class="legend-chip hazard"><span class="lg-ico">${CH1_KIND_SVG.hazard}</span><strong><ruby>危険<rt>きけん</rt></ruby>キャラ</strong><span>−3<ruby>点<rt>てん</rt></ruby> ＆ −3<ruby>秒<rt>びょう</rt></ruby>の大<ruby>痛手<rt>いたで</rt></ruby>！</span></div>
+            </div>
+          `,
+        },
+        {
+          tag: '③ 満点（MAX 100発）のコツ',
+          html: `
+            <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>のゲージが<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとグンと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
+            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：30<ruby>秒<rt>びょう</rt></ruby>で50<ruby>点以上<rt>てんいじょう</rt></ruby> → MAX 100<ruby>発<rt>ぱつ</rt></ruby>！（キー 1〜6 も<ruby>対応<rt>たいおう</rt></ruby>）</div>
+          `,
+        },
+      ],
+      (fn) => cleanups.push(fn)
+    );
+    host.querySelector('#btn-ch1-start').addEventListener('click', () => {
+      practiceMode = false;
+      runCountdown(host, '第1話・協賛集め（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+    });
+    host.querySelector('#btn-ch1-practice').addEventListener('click', () => {
+      practiceMode = true;
+      runCountdown(host, '第1話・協賛集め（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+    });
+  }
+
+    function startPlay() {
+    cleanupAll();
+    let score = 0;
+    let combo = 0;
+    let timeLeftMs = practiceMode ? 15000 : 30000;
+    let ended = false;
+    // Each slot holds { person, expiresAt, durationMs } or null
+    const slots = new Array(6).fill(null);
+
+    host.innerHTML = `
+      <div class="game-hud">
+        <span class="hud-stat" id="ch1-time-hud">${practiceMode ? '【練習】残り <strong>15.0秒</strong>' : '残り <strong>30.0秒</strong>'}</span>
+        <span class="hud-stat">スコア <strong id="ch1-score">0点</strong></span>
+        <span id="ch1-combo" class="combo-pill" hidden>0 COMBO</span>
+        ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch1-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
+      </div>
+      <div id="ch1-feedback" class="feedback-line">特別協賛（+2）はすぐ消える！入れ替わりの通行人に注意！</div>
+      <div id="ch1-grid" class="catch-grid"></div>
+    `;
+
+    if (practiceMode) {
+      host.querySelector('#btn-ch1-end-practice').addEventListener('click', () => {
+        ended = true;
+        cleanupAll();
+        renderIntro();
+      });
+    }
+
+    const grid = host.querySelector('#ch1-grid');
+    const scoreEl = host.querySelector('#ch1-score');
+    const timeEl = host.querySelector('#ch1-time-hud');
+    const fbEl = host.querySelector('#ch1-feedback');
+
+    function pickPerson(forceKind = null) {
+      const isFever = !practiceMode && timeLeftMs <= 5500;
+      const kind =
+        forceKind ||
+        (() => {
+          const r = Math.random();
+          if (r < (isFever ? 0.44 : 0.28)) return 'great';
+          if (r < (isFever ? 0.84 : 0.70)) return 'good';
+          if (r < 0.90) return 'bad';
+          return 'hazard';
+        })();
+      const activeIds = new Set(slots.filter(Boolean).map((s) => s.person.id));
+      const allKind = CH1_PEOPLE.filter((p) => p.kind === kind);
+      const fresh = allKind.filter((p) => !activeIds.has(p.id));
+      const pool = fresh.length > 0 ? fresh : allKind;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function lifetimeFor(kind) {
+      // Higher-point people vanish much faster!
+      if (kind === 'great') return 900 + Math.random() * 220;   // ~0.90-1.12s
+      if (kind === 'good') return 1550 + Math.random() * 400;   // ~1.55-1.95s
+      if (kind === 'hazard') return 2100 + Math.random() * 550; // ~2.10-2.65s
+      return 2200 + Math.random() * 600;                        // ~2.20-2.80s
+    }
+
+    function spawnInSlot(idx, now, forceKind = null) {
+      const person = pickPerson(forceKind);
+      const durationMs = lifetimeFor(person.kind);
+      slots[idx] = { person, expiresAt: now + durationMs, durationMs };
+    }
+
+    function fillInitial() {
+      const now = performance.now();
+      for (let i = 0; i < 6; i++) {
+        if (Math.random() < 0.65) spawnInSlot(i, now);
+        else slots[i] = null;
+      }
+      if (!slots.some((s) => s && s.person.kind !== 'bad')) {
+        spawnInSlot(Math.floor(Math.random() * 6), now, 'good');
+      }
+      drawGrid(now);
+    }
+
+    // Create the 6 stable slot buttons ONCE so clicks/taps are never dropped by DOM recreation
+    const slotEls = [];
+    grid.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'catch-slot';
+      btn.dataset.slot = String(i);
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        handleTap(i);
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleTap(i);
+        }
+      });
+      grid.appendChild(btn);
+      slotEls.push(btn);
+    }
+
+    function drawGrid(now = performance.now()) {
+      for (let i = 0; i < 6; i++) {
+        const btn = slotEls[i];
+        const entry = slots[i];
+
+        if (btn._entryRef !== entry) {
+          btn._entryRef = entry;
+          if (!entry) {
+            btn.className = 'catch-slot';
+            btn.disabled = true;
+            btn.innerHTML = `<span class="slot-keycap">${i + 1}</span><span class="catch-quote">通り道 (${i + 1})</span>`;
+            btn._lifeBar = null;
+          } else {
+            const p = entry.person;
+            const shortBadge =
+              p.kind === 'great'
+                ? '★ +2'
+                : p.kind === 'good'
+                  ? '+1'
+                  : p.kind === 'hazard'
+                    ? '危険 -3'
+                    : '-1秒';
+            btn.className = `catch-slot ${p.kind}`;
+            btn.disabled = false;
+            btn.innerHTML = `
+              <span class="slot-keycap">${i + 1}</span>
+              <span class="catch-corner-badge ${p.kind}">${shortBadge}</span>
+              <span class="catch-icon">${CH1_KIND_SVG[p.kind] || p.icon}</span>
+              <span class="catch-name">${p.name}</span>
+              <span class="catch-quote">「${p.quote}」</span>
+              <span class="catch-life"><i></i></span>
+            `;
+            btn._lifeBar = btn.querySelector('.catch-life i');
+          }
+        }
+
+        if (entry && btn._lifeBar) {
+          const lifePct = Math.max(0, Math.min(100, Math.round(((entry.expiresAt - now) / entry.durationMs) * 100)));
+          btn._lifeBar.style.width = `${lifePct}%`;
+        }
+      }
+    }
+
+    function finish() {
+      if (ended) return;
+      ended = true;
+      cleanupAll();
+      if (practiceMode) {
+        host.innerHTML = `
+          <p class="panel-text"><strong>練習終了！</strong>（お試しスコア：${score}点 ※本番には記録されません）</p>
+          <div class="action-row">
+            <button type="button" class="btn-primary btn-lg" id="btn-ch1-go-real">本番（30秒）に挑戦する！</button>
+            <button type="button" class="btn-secondary" id="btn-ch1-more-practice">もう一度練習する</button>
+          </div>
+        `;
+        host.querySelector('#btn-ch1-go-real').addEventListener('click', () => {
+          practiceMode = false;
+          runCountdown(host, '第1話・協賛集め（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+        });
+        host.querySelector('#btn-ch1-more-practice').addEventListener('click', () => {
+          practiceMode = true;
+          runCountdown(host, '第1話・協賛集め（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+        });
+        return;
+      }
+      const totalShots = calcCh1Shots(score);
+      showRouletteResult(
+        host,
+        {
+          heading: '第1話・結果発表！',
+          label: '総発数',
+          fromText: '3発',
+          fromVal: 3,
+          toVal: totalShots,
+          unit: '発',
+          maxVal: 100,
+          subText: `獲得スコア：${score}点（MAX 100発）`,
+          buttonLabel: '結果を持って先輩へ報告する →',
+          onCommit: () => onComplete({ score }),
+        },
+        (fn) => cleanups.push(fn)
+      );
+    }
+
+    function spawnPop(idx, text, cls) {
+      const btn = slotEls[idx];
+      if (!btn) return;
+      const pop = document.createElement('span');
+      pop.className = `float-pop ${cls}`;
+      pop.textContent = text;
+      btn.appendChild(pop);
+      pop.addEventListener('animationend', () => pop.remove());
+    }
+
+    function handleTap(idx) {
+      if (ended) return;
+      const entry = slots[idx];
+      if (!entry) return;
+      const p = entry.person;
+      slots[idx] = null;
+
+      let popText = '';
+      let comboBonus = false;
+      if (p.kind === 'great') {
+        score += 2;
+        combo += 1;
+        if (combo % 5 === 0) {
+          score += 1;
+          comboBonus = true;
+        }
+        popText = comboBonus ? '+2 & 5連続+1!' : '+2!';
+        sfx.tapGreat();
+        fbEl.className = 'feedback-line';
+        fbEl.textContent = comboBonus
+          ? `★ ${combo}連続ボーナス(+1点)！${p.name}から特別協賛 (+2点)`
+          : `ナイス反応！${p.name}から特別協賛 (+2点)`;
+      } else if (p.kind === 'good') {
+        score += 1;
+        combo += 1;
+        if (combo % 5 === 0) {
+          score += 1;
+          comboBonus = true;
+        }
+        popText = comboBonus ? '+1 & 5連続+1!' : '+1';
+        sfx.tapGood();
+        fbEl.className = 'feedback-line';
+        fbEl.textContent = comboBonus
+          ? `★ ${combo}連続ボーナス(+1点)！${p.name}から協賛 (+1点)`
+          : `正解！${p.name}から協賛 (+1点)`;
+      } else if (p.kind === 'hazard') {
+        score = Math.max(0, score - 3);
+        timeLeftMs = Math.max(0, timeLeftMs - 3000);
+        combo = 0;
+        popText = '-3点!';
+        sfx.tapHazard();
+        grid.classList.remove('ui-shake', 'ui-shake-heavy');
+        void grid.offsetWidth;
+        grid.classList.add('ui-shake-heavy');
+        fbEl.className = 'feedback-line bad';
+        fbEl.textContent = `大痛手！！${p.name}に捕まってしまった（−3点 ＆ −3秒損失！）`;
+      } else {
+        timeLeftMs = Math.max(0, timeLeftMs - 1000);
+        combo = 0;
+        popText = '-1秒';
+        sfx.tapBad();
+        grid.classList.remove('ui-shake', 'ui-shake-heavy');
+        void grid.offsetWidth;
+        grid.classList.add('ui-shake');
+        fbEl.className = 'feedback-line bad';
+        fbEl.textContent = `しまった！${p.name}を引いてしまった（−1秒損失）`;
+      }
+
+      const comboEl = host.querySelector('#ch1-combo');
+      if (comboEl) {
+        comboEl.hidden = combo < 3;
+        if (combo >= 3) comboEl.textContent = `${combo} 連続！`;
+      }
+
+      scoreEl.textContent = `${score}点`;
+      drawGrid(performance.now());
+      spawnPop(idx, popText, p.kind);
+      if (timeLeftMs <= 0) finish();
+    }
+
+    const onKey = (e) => {
+      if (e.key >= '1' && e.key <= '6') {
+        e.preventDefault();
+        handleTap(Number(e.key) - 1);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    cleanups.push(() => window.removeEventListener('keydown', onKey));
+
+    fillInitial();
+
+    let lastTick = performance.now();
+    let nextSpawnAt = lastTick + 450;
+
+    const tickId = setInterval(() => {
+      if (ended) return;
+      const now = performance.now();
+      const dt = Math.min(250, Math.max(0, now - lastTick));
+      timeLeftMs = Math.max(0, timeLeftMs - dt);
+      lastTick = now;
+      const isFeverNow = !practiceMode && timeLeftMs <= 5500;
+      timeEl.classList.toggle('fever', isFeverNow);
+      grid.classList.toggle('fever-grid', isFeverNow);
+      timeEl.innerHTML = practiceMode
+        ? `【練習】残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
+        : isFeverNow
+          ? `★ ラストスパート！残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
+          : `残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`;
+      if (timeLeftMs <= 0) {
+        finish();
+        return;
+      }
+
+      for (let i = 0; i < 6; i++) {
+        const entry = slots[i];
+        if (entry && now >= entry.expiresAt) {
+          const wasGreat = entry.person.kind === 'great';
+          if (wasGreat && Math.random() < 0.6) {
+            spawnInSlot(i, now, Math.random() < 0.45 ? 'hazard' : 'bad');
+          } else {
+            slots[i] = null;
+          }
+        }
+      }
+
+      const activeCount = slots.filter(Boolean).length;
+      const targetCount = slots.filter((s) => s && (s.person.kind === 'good' || s.person.kind === 'great')).length;
+      if (now >= nextSpawnAt || activeCount < 3 || targetCount < 2) {
+        const emptyIndices = slots.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0);
+        if (emptyIndices.length > 0 && activeCount < 5) {
+          const pickIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+          const forceSponsor = targetCount < 2 ? (Math.random() < 0.35 ? 'great' : 'good') : null;
+          spawnInSlot(pickIdx, now, forceSponsor);
+        }
+        nextSpawnAt = now + 260 + Math.random() * 160;
+      }
+
+      drawGrid(now);
+    }, 90);
+    cleanups.push(() => clearInterval(tickId));
+  }
+
+  renderIntro();
+  return cleanupAll;
+}
+
+/**
+ * 第2話（4月・煙火店斡旋）：あみだくじ早当てゲーム（30秒）
+ */
+export function mountCh2Amidakuji(host, onComplete) {
+  let cleanups = [];
+  const cleanupAll = () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  };
+  let practiceMode = false;
+
+  function renderIntro() {
+    cleanupAll();
+    host.innerHTML = `
+      <div id="ch2-guide-host"></div>
+      <div class="action-row" style="justify-content:center;">
+        <button type="button" class="btn-primary btn-lg" id="btn-ch2-start"><ruby>本番<rt>ほんばん</rt></ruby>（30<ruby>秒<rt>びょう</rt></ruby>）をはじめる！</button>
+        <button type="button" class="btn-secondary" id="btn-ch2-practice"><ruby>練習<rt>れんしゅう</rt></ruby>モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
+      </div>
+    `;
+    mountGuideCarousel(
+      host.querySelector('#ch2-guide-host'),
+      [
+        {
+          tag: '① 「8月OK」につながる入口を選ぼう',
+          html: `
+            <p class="guide-lead">上の<ruby>木札<rt>きふだ</rt></ruby>（①〜④）から、下の<strong>「★ 8月OK」にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！</p>
+            <div class="guide-diagram">
+              <svg viewBox="0 0 260 72" width="230" height="62" aria-hidden="true">
+                <line x1="35" y1="12" x2="35" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
+                <line x1="95" y1="12" x2="95" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
+                <line x1="155" y1="12" x2="155" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
+                <line x1="215" y1="12" x2="215" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
+                <line x1="35" y1="26" x2="95" y2="26" stroke="#6b83b5" stroke-width="2.5"/>
+                <line x1="95" y1="42" x2="155" y2="42" stroke="#6b83b5" stroke-width="2.5"/>
+                <path d="M 35 12 L 35 26 L 95 26 L 95 42 L 155 42 L 155 58" fill="none" stroke="#f5d38c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="35" y="9" fill="#f5d38c" font-size="10" text-anchor="middle">①</text>
+                <text x="155" y="70" fill="#8be5c2" font-size="11" font-weight="bold" text-anchor="middle">OK!</text>
+              </svg>
+            </div>
+          `,
+        },
+        {
+          tag: '② 下から逆向きにたどるのがコツ！',
+          html: `
+            <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2<ruby>本<rt>ほん</rt></ruby>ずつふえて</strong>レベルアップ！<br>下の<strong>「★ 8月OK」から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
+            <div class="guide-goal">※ キーボードの 1〜4 キーでも<ruby>選<rt>えら</rt></ruby>べるよ！</div>
+          `,
+        },
+        {
+          tag: '③ 満点（MAX 全18品目）の目標',
+          html: `
+            <p class="guide-lead"><ruby>制限時間<rt>せいげんじかん</rt></ruby>30<ruby>秒<rt>びょう</rt></ruby>！<ruby>解<rt>と</rt></ruby>いたレベルに応じて、<ruby>柳<rt>やなぎ</rt></ruby>・クロセット・<ruby>冠菊<rt>かむろぎく</rt></ruby>など<ruby>花火<rt>はなび</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>がどんどん<ruby>増<rt>ふ</rt></ruby>えるよ！</p>
+            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：Lv.7（<ruby>横棒<rt>よこぼう</rt></ruby>15<ruby>本<rt>ほん</rt></ruby>）クリアで MAX <ruby>全<rt>ぜん</rt></ruby>18<ruby>品目<rt>ひんもく</rt></ruby>！</div>
+          `,
+        },
+      ],
+      (fn) => cleanups.push(fn)
+    );
+    host.querySelector('#btn-ch2-start').addEventListener('click', () => {
+      practiceMode = false;
+      runCountdown(host, '第2話・あみだくじ早当て（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+    });
+    host.querySelector('#btn-ch2-practice').addEventListener('click', () => {
+      practiceMode = true;
+      runCountdown(host, '第2話・あみだくじ早当て（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+    });
+  }
+
+  function generatePuzzle(cols, rungsCount) {
+    // Generate horizontal rungs at distinct y rows, avoiding immediate duplicate-column backtracks
+    const rungs = [];
+    const rows = rungsCount + 2;
+    let prevCol = -1;
+    for (let r = 0; r < rungsCount; r++) {
+      let col = Math.floor(Math.random() * (cols - 1));
+      if (col === prevCol && cols > 2) {
+        col = (col + 1 + Math.floor(Math.random() * (cols - 2))) % (cols - 1);
+      }
+      prevCol = col;
+      const yNorm = (r + 1) / rows;
+      rungs.push({ col, yNorm });
+    }
+    const goalCol = Math.floor(Math.random() * cols);
+
+    function trace(startCol) {
+      let c = startCol;
+      const pts = [{ col: c, yNorm: 0 }];
+      for (const rung of rungs) {
+        if (rung.col === c) {
+          pts.push({ col: c, yNorm: rung.yNorm });
+          c = c + 1;
+          pts.push({ col: c, yNorm: rung.yNorm });
+        } else if (rung.col === c - 1) {
+          pts.push({ col: c, yNorm: rung.yNorm });
+          c = c - 1;
+          pts.push({ col: c, yNorm: rung.yNorm });
+        }
+      }
+      pts.push({ col: c, yNorm: 1 });
+      return { endCol: c, pts };
+    }
+
+    let answerStart = 0;
+    for (let s = 0; s < cols; s++) {
+      if (trace(s).endCol === goalCol) {
+        answerStart = s;
+        break;
+      }
+    }
+    return { cols, rungs, goalCol, answerStart, trace };
+  }
+
+  function startPlay() {
+    cleanupAll();
+    let solved = 0;
+    let timeLeftMs = practiceMode ? 15000 : 30000;
+    let ended = false;
+    let locked = false;
+    let puzzle = null;
+
+    host.innerHTML = `
+      <div class="game-hud">
+        <span class="hud-stat" id="ch2-time-hud">${practiceMode ? '【練習】残り <strong>15.0秒</strong>' : '残り <strong>30.0秒</strong>'}</span>
+        <span class="hud-stat">現在 <strong id="ch2-solved">Lv.1（横棒3本）</strong></span>
+        ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch2-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
+      </div>
+      <div id="ch2-feedback" class="feedback-line">「8月OK」へ繋がる入口を選ぼう！</div>
+      <div id="ch2-board" class="amida-wrap"></div>
+    `;
+
+    if (practiceMode) {
+      host.querySelector('#btn-ch2-end-practice').addEventListener('click', () => {
+        ended = true;
+        cleanupAll();
+        renderIntro();
+      });
+    }
+
+    const timeEl = host.querySelector('#ch2-time-hud');
+    const solvedEl = host.querySelector('#ch2-solved');
+    const fbEl = host.querySelector('#ch2-feedback');
+    const board = host.querySelector('#ch2-board');
+
+    function finish() {
+      if (ended) return;
+      ended = true;
+      cleanupAll();
+      if (practiceMode) {
+        const maxRungs = solved > 0 ? 1 + solved * 2 : 0;
+        host.innerHTML = `
+          <p class="panel-text"><strong>練習終了！</strong>（達成：Lv.${solved}${maxRungs ? `／横棒${maxRungs}本` : '／未クリア'} ※本番には記録されません）</p>
+          <div class="action-row">
+            <button type="button" class="btn-primary btn-lg" id="btn-ch2-go-real">本番（30秒）に挑戦する！</button>
+            <button type="button" class="btn-secondary" id="btn-ch2-more-practice">もう一度練習する</button>
+          </div>
+        `;
+        host.querySelector('#btn-ch2-go-real').addEventListener('click', () => {
+          practiceMode = false;
+          runCountdown(host, '第2話・あみだくじ早当て（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+        });
+        host.querySelector('#btn-ch2-more-practice').addEventListener('click', () => {
+          practiceMode = true;
+          runCountdown(host, '第2話・あみだくじ早当て（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+        });
+        return;
+      }
+      const varieties = calcCh2Varieties(solved);
+      const maxRungsCleared = solved > 0 ? 1 + solved * 2 : 0;
+      showRouletteResult(
+        host,
+        {
+          heading: '第2話・結果発表！',
+          label: '花火種目',
+          fromText: '2品目',
+          fromVal: 2,
+          toVal: varieties,
+          unit: '品目',
+          maxVal: 18,
+          subText: `達成あみだくじ：Lv.${solved}${maxRungsCleared ? `（4択・横棒${maxRungsCleared}本クリア！）` : '（未クリア）'}`,
+          buttonLabel: '結果を持って工場長へ報告する →',
+          onCommit: () => onComplete({ solved, maxRungsCleared }),
+        },
+        (fn) => cleanups.push(fn)
+      );
+    }
+
+    function nextPuzzle() {
+      // Always 4 choices (①..④); horizontal branches increase +2 each level!
+      const level = solved + 1;
+      const cols = 4;
+      const rungs = Math.min(19, 1 + level * 2); // Lv.1=3, Lv.2=5, Lv.3=7, Lv.4=9, Lv.5=11...
+      solvedEl.textContent = `Lv.${level}（横棒${rungs}本）`;
+      puzzle = generatePuzzle(cols, rungs);
+      locked = false;
+      renderBoard(null);
+    }
+
+    function renderBoard(highlightTrace) {
+      const { cols, rungs, goalCol } = puzzle;
+      const svgW = Math.max(320, cols * 54);
+      const xFor = (c) => ((c + 0.5) / cols) * svgW;
+      const yFor = (yn) => 10 + yn * 170;
+
+      const vLines = Array.from({ length: cols }, (_, c) => {
+        const x = xFor(c);
+        return `<line x1="${x}" y1="10" x2="${x}" y2="180" stroke="#7d8fb8" stroke-width="3.2" stroke-linecap="round"/>`;
+      }).join('');
+
+      const hLines = rungs
+        .map((r) => {
+          const y = yFor(r.yNorm);
+          return `<line x1="${xFor(r.col)}" y1="${y}" x2="${xFor(r.col + 1)}" y2="${y}" stroke="#7d8fb8" stroke-width="3.2" stroke-linecap="round"/>`;
+        })
+        .join('');
+
+      let traceSvg = '';
+      if (highlightTrace) {
+        const d = highlightTrace.pts
+          .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFor(p.col)} ${yFor(p.yNorm)}`)
+          .join(' ');
+        traceSvg = `<path class="amida-trace-path" pathLength="100" d="${d}" fill="none" stroke="${highlightTrace.ok ? '#ffd97d' : '#ff8293'}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+
+      const kanjiNums = ['壱', '弐', '参', '肆'];
+      const nums = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
+      board.innerHTML = `
+        <div class="amida-top-btns" style="grid-template-columns: repeat(${cols}, 1fr);">
+          ${Array.from(
+            { length: cols },
+            (_, c) =>
+              `<button type="button" class="amida-kifuda" data-entry="${c}"><span>${kanjiNums[c] || ''}</span> ${nums[c] || c + 1}</button>`
+          ).join('')}
+        </div>
+        <svg class="amida-svg" viewBox="0 0 ${svgW} 190" preserveAspectRatio="none" aria-hidden="true">
+          ${vLines}
+          ${hLines}
+          ${traceSvg}
+        </svg>
+        <div class="amida-bottom-labels" style="grid-template-columns: repeat(${cols}, 1fr);">
+          ${Array.from({ length: cols }, (_, c) =>
+            c === goalCol
+              ? '<span class="amida-goal-ok">★ 8月OK</span>'
+              : '<span class="amida-goal-ng">満枠</span>'
+          ).join('')}
+        </div>
+      `;
+
+      board.querySelectorAll('[data-entry]').forEach((btn) => {
+        btn.addEventListener('click', () => handlePick(Number(btn.dataset.entry)));
+      });
+    }
+
+    const onCh2Key = (e) => {
+      if (ended || locked) return;
+      if (e.key >= '1' && e.key <= '4') {
+        e.preventDefault();
+        handlePick(Number(e.key) - 1);
+      }
+    };
+    window.addEventListener('keydown', onCh2Key);
+    cleanups.push(() => window.removeEventListener('keydown', onCh2Key));
+
+    function handlePick(entryCol) {
+      if (ended || locked) return;
+      locked = true;
+      const traced = puzzle.trace(entryCol);
+      const ok = traced.endCol === puzzle.goalCol;
+      renderBoard({ pts: traced.pts, ok });
+
+      if (ok) {
+        solved += 1;
+        sfx.amidaOk();
+        fbEl.className = 'feedback-line';
+        const hype =
+          solved <= 2
+            ? `ナイス！Lv.${solved} クリア！次は横棒が2本増え、難易度が上がります！`
+            : solved <= 4
+              ? `いい調子！Lv.${solved} クリア！次は横棒が2本増え、さらに難しくなります！`
+              : solved === 5
+                ? 'すごいっ！Lv.5 クリア！次は横棒が2本増え、一気に難易度アップ！'
+                : solved === 6
+                  ? 'お見事！！Lv.6 クリア！次を突破すれば満点（全18品目）だ！！'
+                  : solved === 7
+                    ? 'やったー！！MAX達成！Lv.7 クリア（全18品目）！！さらに上にも挑戦だ！'
+                    : `神業すぎっ！！Lv.${solved} クリア！次は横棒がさらに2本増えます！！`;
+        fbEl.textContent = hype;
+      } else {
+        sfx.amidaNg();
+        board.classList.remove('ui-shake');
+        void board.offsetWidth;
+        board.classList.add('ui-shake');
+        fbEl.className = 'feedback-line bad';
+        fbEl.textContent = `惜しい！満枠でした。Lv.${solved + 1} に再挑戦！`;
+      }
+
+      const timer = setTimeout(() => {
+        if (ended) return;
+        nextPuzzle();
+      }, 420);
+      cleanups.push(() => clearTimeout(timer));
+    }
+
+    nextPuzzle();
+
+    let lastTick = performance.now();
+    const tickId = setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(250, Math.max(0, now - lastTick));
+      timeLeftMs = Math.max(0, timeLeftMs - dt);
+      lastTick = now;
+      const isFeverNow = !practiceMode && timeLeftMs <= 5500;
+      timeEl.classList.toggle('fever', isFeverNow);
+      board.classList.toggle('fever-grid', isFeverNow);
+      timeEl.innerHTML = practiceMode
+        ? `【練習】残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
+        : isFeverNow
+          ? `★ ラストスパート！残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
+          : `残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`;
+      if (timeLeftMs <= 0) finish();
+    }, 100);
+    cleanups.push(() => clearInterval(tickId));
+  }
+
+  renderIntro();
+  return cleanupAll;
+}
+
+/**
+ * 第3話（5〜6月・花火師への技術供与）：打ち上げモーションと同時にカウント開始 → 10.00秒ピッタリを狙う
+ */
+export function mountCh3TenSeconds(host, onComplete) {
+  let cleanups = [];
+  const cleanupAll = () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  };
+  let retriesLeft = 1;
+
+  function renderIntro() {
+    cleanupAll();
+    host.innerHTML = `
+      <div id="ch3-guide-host"></div>
+      <div class="action-row" style="justify-content:center;">
+        <button type="button" class="btn-primary btn-lg" id="btn-ch3-start"><ruby>本番<rt>ほんばん</rt></ruby>に<ruby>挑戦<rt>ちょうせん</rt></ruby>する！</button>
+        <button type="button" class="btn-secondary" id="btn-ch3-practice"><ruby>練習<rt>れんしゅう</rt></ruby>モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
+      </div>
+    `;
+    mountGuideCarousel(
+      host.querySelector('#ch3-guide-host'),
+      [
+        {
+          tag: '① 10.00秒ピッタリで開花！',
+          html: `
+            <p class="guide-lead">ボタンを押すと<ruby>花火<rt>はなび</rt></ruby>の<ruby>玉<rt>たま</rt></ruby>が<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>昇<rt>のぼ</rt></ruby>りはじめるよ！<br><ruby>体内時計<rt>たいないどけい</rt></ruby>で<strong>10.00<ruby>秒<rt>びょう</rt></ruby>ピッタリ</strong>をねらって<ruby>押<rt>お</rt></ruby>そう！</p>
+            <div class="guide-steps">
+              <div class="g-step"><span>1</span>0.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>打<rt>う</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ</div>
+              <div class="g-step"><span>2</span>3.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>数字<rt>すうじ</rt></ruby>が<ruby>隠<rt>かく</rt></ruby>れる</div>
+              <div class="g-step"><span>3</span>10.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>開花<rt>かいか</rt></ruby>！</div>
+            </div>
+          `,
+        },
+        {
+          tag: '② 3秒から先は自分のリズムで',
+          html: `
+            <p class="guide-lead"><strong>3.00<ruby>秒<rt>びょう</rt></ruby>をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「?.??」に<ruby>消<rt>き</rt></ruby>える</strong>よ！<br>「4…5…6…」と<ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
+            <div class="guide-goal">※ まずは<ruby>練習<rt>れんしゅう</rt></ruby>モードで感覚をつかめるよ（<ruby>本番<rt>ほんばん</rt></ruby>も1<ruby>回<rt>かい</rt></ruby>やり<ruby>直<rt>なお</rt></ruby>しOK）</div>
+          `,
+        },
+        {
+          tag: '③ 満点（MAX 大玉12発）の目標',
+          html: `
+            <p class="guide-lead">10.00<ruby>秒<rt>びょう</rt></ruby>との<ruby>誤差<rt>ごさ</rt></ruby>が小さいほど、<br><ruby>源<rt>げん</rt></ruby>さんが<ruby>特選<rt>とくせん</rt></ruby>の8<ruby>号玉<rt>ごうだま</rt></ruby>をたくさん<ruby>預<rt>あず</rt></ruby>けてくれるよ！</p>
+            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：<ruby>誤差<rt>ごさ</rt></ruby> ±0.20<ruby>秒以内<rt>びょういない</rt></ruby>の<ruby>神業<rt>かみわざ</rt></ruby>で<br>MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>！</div>
+          `,
+        },
+      ],
+      (fn) => cleanups.push(fn)
+    );
+    host.querySelector('#btn-ch3-start').addEventListener('click', () => renderView(false));
+    host.querySelector('#btn-ch3-practice').addEventListener('click', () => renderView(true));
+  }
+
+  function renderView(isPractice = false) {
+    cleanupAll();
+    host.innerHTML = `
+      <div class="guide-box compact">
+        <div class="guide-steps">
+          <div class="g-step"><span>1</span>0.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>打<rt>う</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ</div>
+          <div class="g-step"><span>2</span>3.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>数字<rt>すうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える</div>
+          <div class="g-step"><span>3</span><strong>10.00<ruby>秒<rt>びょう</rt></ruby></strong>ピッタリで<ruby>押<rt>お</rt></ruby>す！</div>
+        </div>
+        <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：<ruby>誤差<rt>ごさ</rt></ruby> ±0.20<ruby>秒以内<rt>びょういない</rt></ruby>で MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>（1<ruby>回<rt>かい</rt></ruby>だけやり<ruby>直<rt>なお</rt></ruby>しOK）</div>
+      </div>
+      <div class="ten-stage" id="ten-stage">
+        <canvas class="ten-canvas" id="ten-canvas" width="640" height="220" aria-hidden="true"></canvas>
+        <div class="ten-timer" id="ten-timer">0.00 <ruby>秒<rt>びょう</rt></ruby></div>
+        <div class="ten-hint" id="ten-hint">${isPractice ? '【練習モード】秒数を見ながら10秒の感覚をつかめます' : 'ボタンを押して本番の試し打ち開始'}</div>
+      </div>
+      <div class="action-row" id="ten-actions" style="justify-content:center;">
+        <button type="button" class="btn-primary btn-lg" id="btn-ten-action">${isPractice ? '練習の打ち上げを開始！' : '本番の試し打ちを開始！'}</button>
+        ${isPractice ? '<button type="button" class="btn-secondary" id="btn-ten-switch">本番へ切り替え</button>' : '<button type="button" class="btn-secondary" id="btn-ten-switch">練習モード（秒数表示あり）</button>'}
+      </div>
+    `;
+
+    const canvas = host.querySelector('#ten-canvas');
+    const ctx = canvas.getContext('2d');
+    const timerEl = host.querySelector('#ten-timer');
+    const hintEl = host.querySelector('#ten-hint');
+    const actionBtn = host.querySelector('#btn-ten-action');
+    const switchBtn = host.querySelector('#btn-ten-switch');
+
+    switchBtn.addEventListener('click', () => renderView(!isPractice));
+
+    let phase = 'idle'; // idle | countdown | running | done
+    let startAt = 0;
+    let lastFrameAt = performance.now();
+    let rafId = 0;
+    let flashAlpha = 0;
+
+    // Scrolling starry sky & wind streaks (keeps shell fixed at center so 10s cannot be eyeballed by frame edge!)
+    const bgStars = Array.from({ length: 46 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: 0.7 + Math.random() * 1.6,
+      speed: 40 + Math.random() * 130,
+      alpha: 0.25 + Math.random() * 0.6,
+    }));
+    const tailSparks = [];
+    const burstParticles = [];
+
+    function spawnFireworkBurst(absDiff) {
+      const cx = canvas.width * 0.5;
+      const cy = canvas.height * 0.48;
+      flashAlpha = 0.85;
+      const quality = absDiff <= 0.35 ? 1.25 : absDiff <= 0.8 ? 1.0 : 0.72;
+      const outerCount = Math.round(78 * quality);
+      const outerColors = ['#ffe28a', '#ffb347', '#fff4cc', '#ff8fb1'];
+
+      for (let i = 0; i < outerCount; i++) {
+        const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.08;
+        const speed = (115 + Math.random() * 70) * quality;
+        burstParticles.push({
+          x: cx,
+          y: cy,
+          px: cx,
+          py: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          decay: 0.52 + Math.random() * 0.28,
+          color: outerColors[i % outerColors.length],
+          size: 2.0 + Math.random() * 1.4,
+        });
+      }
+
+      // Inner core ring for close-to-10s precision shots!
+      if (absDiff <= 0.75) {
+        const innerCount = 36;
+        const innerColor = absDiff <= 0.25 ? '#7ce8b8' : '#7ac4ff';
+        for (let i = 0; i < innerCount; i++) {
+          const angle = (Math.PI * 2 * i) / innerCount;
+          const speed = (62 + Math.random() * 24) * quality;
+          burstParticles.push({
+            x: cx,
+            y: cy,
+            px: cx,
+            py: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1.0,
+            decay: 0.65 + Math.random() * 0.25,
+            color: innerColor,
+            size: 1.8,
+          });
+        }
+      }
+    }
+
+    function renderCanvas(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000));
+      lastFrameAt = now;
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+
+      // Slight trail fade when bursting, crisp night sky otherwise
+      ctx.fillStyle = phase === 'done' ? 'rgba(5, 9, 20, 0.22)' : 'rgba(5, 9, 20, 0.85)';
+      ctx.fillRect(0, 0, w, h);
+
+      // Background stars scroll downward while rising
+      const scrollMul = phase === 'running' ? 1.8 : phase === 'countdown' ? 0.35 : 0.12;
+      for (const s of bgStars) {
+        s.y += s.speed * scrollMul * dt;
+        if (s.y > h) {
+          s.y = -4;
+          s.x = Math.random() * w;
+        }
+        ctx.fillStyle = `rgba(220, 232, 255, ${s.alpha})`;
+        if (phase === 'running') {
+          ctx.fillRect(s.x, s.y, s.r, s.r + s.speed * 0.045);
+        } else {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Shell fixed in center while rising + golden sparks streaming downward
+      if (phase === 'running') {
+        for (let k = 0; k < 3; k++) {
+          tailSparks.push({
+            x: cx + (Math.random() - 0.5) * 6,
+            y: cy + 6,
+            vx: (Math.random() - 0.5) * 24,
+            vy: 120 + Math.random() * 90,
+            life: 1.0,
+          });
+        }
+      }
+
+      for (let i = tailSparks.length - 1; i >= 0; i--) {
+        const sp = tailSparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt * 2.4;
+        if (sp.life <= 0) {
+          tailSparks.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(255, 214, 130, ${sp.life * 0.85})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 1.8 * sp.life + 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (phase === 'running' || phase === 'countdown') {
+        const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, 18);
+        glow.addColorStop(0, 'rgba(255, 250, 224, 1)');
+        glow.addColorStop(0.35, 'rgba(255, 210, 122, 0.75)');
+        glow.addColorStop(1, 'rgba(255, 210, 122, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Flash + real firework radial burst particles
+      if (flashAlpha > 0.01) {
+        const fg = ctx.createRadialGradient(cx, h * 0.48, 2, cx, h * 0.48, 120);
+        fg.addColorStop(0, `rgba(255, 250, 230, ${flashAlpha})`);
+        fg.addColorStop(1, 'rgba(255, 210, 122, 0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, w, h);
+        flashAlpha *= Math.pow(0.06, dt);
+      }
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.px = p.x;
+        p.py = p.y;
+        p.vx *= Math.pow(0.28, dt);
+        p.vy = p.vy * Math.pow(0.28, dt) + 52 * dt; // air drag + gentle gravity droop
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.lineWidth = p.size * (0.5 + 0.5 * p.life);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.px, p.py);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      if (phase === 'running') {
+        const elapsedSec = (now - startAt) / 1000;
+        if (!isPractice && elapsedSec >= 3.0) {
+          timerEl.textContent = '??.?? 秒';
+          hintEl.textContent = '心の中で数えて、10.00秒ピッタリで押そう！';
+        } else {
+          timerEl.textContent = `${elapsedSec.toFixed(2)} 秒`;
+          hintEl.textContent = isPractice ? '【練習】上昇中… 10.00秒の感覚をつかもう！' : '上昇中… 10.00秒を狙って！';
+        }
+        if (elapsedSec >= 15.0) {
+          stopNow(15.0);
+        }
+      }
+
+      rafId = requestAnimationFrame(renderCanvas);
+    }
+
+    rafId = requestAnimationFrame(renderCanvas);
+    cleanups.push(() => cancelAnimationFrame(rafId));
+
+    function stopNow(forcedSec) {
+      if (phase !== 'running') return;
+      phase = 'done';
+      const stoppedSec = forcedSec ?? (performance.now() - startAt) / 1000;
+      const diffSec = Number((stoppedSec - 10.0).toFixed(2));
+      const absDiff = Math.abs(diffSec);
+      const rankLabel =
+        absDiff <= 0.20
+          ? '★ 神業！完璧な体内時計！（MAX）'
+          : absDiff <= 0.45
+            ? '◎ 見事！抜群の間合い感覚！'
+            : absDiff <= 0.85
+              ? '○ 上出来！いいタイミング！'
+              : absDiff <= 1.35
+                ? '△ まずまずの勘だめし！'
+                : '惜しい！少しズレた！';
+
+      spawnFireworkBurst(absDiff);
+      sfx.burst();
+      timerEl.textContent = `${stoppedSec.toFixed(2)} 秒`;
+      hintEl.innerHTML = `<strong>${rankLabel}</strong>（10.00秒との誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`;
+
+      const stageBox = host.querySelector('#ten-stage');
+      if (stageBox) {
+        const oldStamp = stageBox.querySelector('.gensan-stamp');
+        if (oldStamp) oldStamp.remove();
+        const stampText =
+          absDiff <= 0.2 ? '神業！' : absDiff <= 0.5 ? '達人' : absDiff <= 1.0 ? '見事' : '惜しい';
+        const stamp = document.createElement('div');
+        stamp.className = 'gensan-stamp';
+        stamp.textContent = stampText;
+        stageBox.appendChild(stamp);
+      }
+
+      const actions = host.querySelector('#ten-actions');
+      if (isPractice) {
+        actions.innerHTML = `
+          <button type="button" class="btn-primary btn-lg" id="btn-ten-go-real">本番に挑戦する！</button>
+          <button type="button" class="btn-secondary" id="btn-ten-more-practice">もう一度練習する</button>
+        `;
+        actions.querySelector('#btn-ten-go-real').addEventListener('click', () => renderView(false));
+        actions.querySelector('#btn-ten-more-practice').addEventListener('click', () => renderView(true));
+        return;
+      }
+
+      const guideEl = host.querySelector('.guide-box');
+      if (guideEl) guideEl.hidden = true;
+      const stageEl = host.querySelector('#ten-stage');
+      if (stageEl) stageEl.classList.add('result-compact');
+
+      const bigShells = calcCh3BigShells(diffSec);
+      actions.style.display = 'block';
+      showRouletteResult(
+        actions,
+        {
+          heading: '第3話・結果発表！',
+          label: '大玉（8号玉）',
+          fromText: '0発',
+          fromVal: 0,
+          toVal: bigShells,
+          unit: '発',
+          maxVal: 12,
+          subText: `記録 ${stoppedSec.toFixed(2)}秒（10.00秒との誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`,
+          buttonLabel: '結果を持って源さんへ報告する →',
+          onCommit: () => onComplete({ stoppedSec: Number(stoppedSec.toFixed(2)), diffSec }),
+        },
+        (fn) => cleanups.push(fn)
+      );
+      if (retriesLeft > 0) {
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-secondary';
+        retryBtn.textContent = `もう1回だけやり直す（残り${retriesLeft}回）`;
+        retryBtn.addEventListener('click', () => {
+          retriesLeft -= 1;
+          renderView(false);
+        });
+        const row = actions.querySelector('.action-row');
+        if (row) row.appendChild(retryBtn);
+      }
+    }
+
+    const onCh3Key = (e) => {
+      if (e.repeat) return;
+      if (e.code === 'Space' || e.key === 'Enter') {
+        if (phase === 'idle' || phase === 'running') {
+          e.preventDefault();
+          e.stopPropagation();
+          actionBtn.blur();
+          actionBtn.click();
+        }
+      }
+    };
+    window.addEventListener('keydown', onCh3Key);
+    cleanups.push(() => window.removeEventListener('keydown', onCh3Key));
+
+    actionBtn.addEventListener('click', () => {
+      actionBtn.blur();
+      if (phase === 'idle') {
+        phase = 'countdown';
+        actionBtn.disabled = true;
+        switchBtn.disabled = true;
+        let cd = 3;
+        timerEl.textContent = `${cd}`;
+        hintEl.textContent = 'まもなく打ち上げ…';
+        sfx.countdown(false);
+        const cdId = setInterval(() => {
+          cd -= 1;
+          if (cd > 0) {
+            timerEl.textContent = `${cd}`;
+            sfx.countdown(false);
+          } else {
+            clearInterval(cdId);
+            sfx.countdown(true);
+            phase = 'running';
+            startAt = performance.now();
+            actionBtn.disabled = false;
+            actionBtn.textContent = '今だ！（10.00秒で開花）';
+          }
+        }, 700);
+        cleanups.push(() => clearInterval(cdId));
+      } else if (phase === 'running') {
+        stopNow();
+      }
+    });
+  }
+
+  renderIntro();
+  return cleanupAll;
+}
+
+/**
+ * 第4話（7月・広告）：フラッシュ選択ゲーム
+ * ビラ2種類＋提灯2種類。1回目3個 → 2回目4個 → 3回目5個 → 4回目6個
+ */
+export function mountCh4FlashMemory(host, onComplete) {
+  let cleanups = [];
+  const cleanupAll = () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  };
+
+  const ROUND_LENGTHS = [3, 4, 5, 6];
+  let roundIdx = 0;
+  let roundsCleared = 0;
+  let sequence = [];
+  let userStep = 0;
+  let accepting = false;
+
+  function renderIntro() {
+    cleanupAll();
+    host.innerHTML = `
+      <div id="ch4-guide-host"></div>
+      <div class="action-row" style="justify-content:center;">
+        <button type="button" class="btn-primary btn-lg" id="btn-ch4-start">フラッシュ<ruby>宣伝<rt>せんでん</rt></ruby>をはじめる！</button>
+      </div>
+    `;
+    mountGuideCarousel(
+      host.querySelector('#ch4-guide-host'),
+      [
+        {
+          tag: '① 光る順番と音階を覚えよう',
+          html: `
+            <p class="guide-lead">4つのビラと<ruby>提灯<rt>ちょうちん</rt></ruby>が<ruby>順番<rt>じゅんばん</rt></ruby>にピカッと<ruby>光<rt>ひか</rt></ruby>るよ！<br>光るときの<strong>ド・ミ・ソ・高いドの<ruby>音<rt>おと</rt></ruby></strong>も<ruby>覚<rt>おぼ</rt></ruby>えるヒントになるよ！</p>
+          `,
+        },
+        {
+          tag: '② 同じ順番でタップしよう',
+          html: `
+            <p class="guide-lead">光り<ruby>終<rt>お</rt></ruby>わったら、<strong><ruby>同<rt>おな</rt></ruby>じ<ruby>順番<rt>じゅんばん</rt></ruby>どおりにタップ</strong>して<ruby>町<rt>まち</rt></ruby>じゅうへ<ruby>知<rt>し</rt></ruby>らせよう！</p>
+            <div class="guide-legend four-col">
+              <div class="legend-chip theme-blue"><span class="lg-ico">${CH4_ITEM_SVG['station-flyer']}</span><strong><ruby>駅前<rt>えきまえ</rt></ruby>ビラ</strong><span>1・<ruby>青<rt>あお</rt></ruby></span></div>
+              <div class="legend-chip theme-crimson"><span class="lg-ico">${CH4_ITEM_SVG['market-flyer']}</span><strong><ruby>商店街<rt>しょうてんがい</rt></ruby>ビラ</strong><span>2・<ruby>紅<rt>べに</rt></ruby></span></div>
+              <div class="legend-chip theme-vermilion"><span class="lg-ico">${CH4_ITEM_SVG['round-lantern']}</span><strong><ruby>丸提灯<rt>まるちょうちん</rt></ruby></strong><span>3・<ruby>祭<rt>まつ</rt></ruby>り</span></div>
+              <div class="legend-chip theme-gold"><span class="lg-ico">${CH4_ITEM_SVG['long-lantern']}</span><strong><ruby>長提灯<rt>ながちょうちん</rt></ruby></strong><span>4・<ruby>月<rt>つき</rt></ruby></span></div>
+            </div>
+          `,
+        },
+        {
+          tag: '③ 満点（MAX 動員1,200人）の目標',
+          html: `
+            <p class="guide-lead">1<ruby>問<rt>もん</rt></ruby>ごとに <strong>3<ruby>個<rt>こ</rt></ruby> → 4<ruby>個<rt>こ</rt></ruby> → 5<ruby>個<rt>こ</rt></ruby> → 6<ruby>個<rt>こ</rt></ruby></strong> と<ruby>長<rt>なが</rt></ruby>くなる<ruby>全<rt>ぜん</rt></ruby>4ラウンド！<br>クリアするほど<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>観覧客<rt>かんらんきゃく</rt></ruby>とテロップが<ruby>大賑<rt>おおにぎ</rt></ruby>わいになるよ！</p>
+            <div class="guide-goal">★ <ruby>全<rt>ぜん</rt></ruby>4ラウンド制覇で MAX <ruby>動員<rt>どういん</rt></ruby>1,200<ruby>人<rt>にん</rt></ruby> ＆ 賑やかさLv.4！</div>
+          `,
+        },
+      ],
+      (fn) => cleanups.push(fn)
+    );
+    host.querySelector('#btn-ch4-start').addEventListener('click', () => {
+      roundIdx = 0;
+      roundsCleared = 0;
+      runCountdown(host, '第4話・フラッシュ順番記憶（全4ラウンド）', 'スタート！', startRound, (fn) => cleanups.push(fn));
+    });
+  }
+
+  function startRound() {
+    cleanupAll();
+    const len = ROUND_LENGTHS[roundIdx];
+    sequence = Array.from({ length: len }, () => Math.floor(Math.random() * CH4_ITEMS.length));
+    userStep = 0;
+    accepting = false;
+    let replaysLeft = 1;
+
+    host.innerHTML = `
+      <div class="game-hud">
+        <span class="hud-stat">ラウンド <strong>${roundIdx + 1} / 4</strong>（${len}個記憶）</span>
+        <span class="hud-stat">クリア <strong>${roundsCleared}問</strong></span>
+      </div>
+      <div id="ch4-feedback" class="feedback-line">光る順番をよく見て覚えてね…</div>
+      <div id="ch4-dots" class="ch4-dots" aria-label="入力進捗">
+        ${Array.from({ length: len }, () => '<span class="ch4-dot"></span>').join('')}
+      </div>
+      <div id="ch4-grid" class="flash-grid">
+        ${CH4_ITEMS.map(
+          (item, i) => `
+          <button type="button" class="flash-card ${CH4_THEME_CLASS[item.id] || ''}" data-item="${i}" disabled>
+            <span class="flash-num">${i + 1}</span>
+            <span class="flash-icon">${CH4_ITEM_SVG[item.id] || item.icon}</span>
+            <span class="flash-label">${item.label}</span>
+            <span class="flash-badge">${item.badge}</span>
+          </button>
+        `
+        ).join('')}
+      </div>
+      <div class="action-row">
+        <button type="button" class="btn-ghost" id="btn-ch4-replay" disabled>もう一度光り方を見る（ゆっくり・あと1回）</button>
+      </div>
+    `;
+
+    const cards = [...host.querySelectorAll('.flash-card')];
+    const dotEls = [...host.querySelectorAll('.ch4-dot')];
+    const fbEl = host.querySelector('#ch4-feedback');
+    const replayBtn = host.querySelector('#btn-ch4-replay');
+
+    function syncCh4Dots() {
+      dotEls.forEach((d, idx) => {
+        d.classList.toggle('done', idx < userStep);
+        d.classList.toggle('cur', accepting && idx === userStep);
+      });
+    }
+
+    function playFlash(stepMs = 620) {
+      accepting = false;
+      syncCh4Dots();
+      cards.forEach((c) => {
+        c.disabled = true;
+        c.classList.remove('lit');
+      });
+      replayBtn.disabled = true;
+      fbEl.className = 'feedback-line';
+      fbEl.textContent = `順番を覚えてね…（全${len}回）`;
+
+      sequence.forEach((itemIdx, pos) => {
+        const tOn = setTimeout(() => {
+          cards[itemIdx].classList.add('lit');
+          sfx.flashNote(itemIdx);
+        }, 350 + pos * stepMs);
+        const tOff = setTimeout(() => {
+          cards[itemIdx].classList.remove('lit');
+        }, 350 + pos * stepMs + Math.round(stepMs * 0.62));
+        cleanups.push(() => clearTimeout(tOn));
+        cleanups.push(() => clearTimeout(tOff));
+      });
+
+      const tDone = setTimeout(() => {
+        accepting = true;
+        cards.forEach((c) => (c.disabled = false));
+        replayBtn.disabled = replaysLeft <= 0;
+        replayBtn.textContent =
+          replaysLeft > 0
+            ? `もう一度光り方を見る（ゆっくり・あと${replaysLeft}回）`
+            : 'もう一度見る（使用済み）';
+        syncCh4Dots();
+        fbEl.textContent = `出た順に選ぼう！（1 / ${len}・キー 1〜4 でもOK）`;
+      }, 450 + sequence.length * stepMs);
+      cleanups.push(() => clearTimeout(tDone));
+    }
+
+    replayBtn.addEventListener('click', () => {
+      if (replaysLeft <= 0) return;
+      replaysLeft -= 1;
+      userStep = 0;
+      playFlash(820);
+    });
+
+    const onCh4Key = (e) => {
+      if (!accepting) return;
+      if (e.key >= '1' && e.key <= '4') {
+        e.preventDefault();
+        cards[Number(e.key) - 1]?.click();
+      }
+    };
+    window.addEventListener('keydown', onCh4Key);
+    cleanups.push(() => window.removeEventListener('keydown', onCh4Key));
+
+    cards.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!accepting) return;
+        const picked = Number(btn.dataset.item);
+        btn.classList.add('lit');
+        sfx.flashNote(picked);
+        const tOff = setTimeout(() => btn.classList.remove('lit'), 180);
+        cleanups.push(() => clearTimeout(tOff));
+
+        if (picked === sequence[userStep]) {
+          userStep += 1;
+          syncCh4Dots();
+          if (userStep >= sequence.length) {
+            accepting = false;
+            roundsCleared += 1;
+            const tSfx = setTimeout(() => sfx.amidaOk(), 120);
+            cleanups.push(() => clearTimeout(tSfx));
+            fbEl.className = 'feedback-line';
+            fbEl.textContent = `ラウンド${roundIdx + 1} クリア！町にポスターと提灯が広がりました！`;
+            const tNext = setTimeout(() => {
+              roundIdx += 1;
+              if (roundIdx < ROUND_LENGTHS.length) startRound();
+              else showCh4Result();
+            }, 650);
+            cleanups.push(() => clearTimeout(tNext));
+          } else {
+            fbEl.textContent = `正解！つぎを選んでね（${userStep + 1} / ${len}）`;
+          }
+        } else {
+          accepting = false;
+          syncCh4Dots();
+          sfx.amidaNg();
+          const ch4Grid = host.querySelector('#ch4-grid');
+          if (ch4Grid) {
+            ch4Grid.classList.remove('ui-shake');
+            void ch4Grid.offsetWidth;
+            ch4Grid.classList.add('ui-shake');
+          }
+          fbEl.className = 'feedback-line bad';
+          fbEl.textContent = `惜しい！順番が違いました（ラウンド${roundIdx + 1}終了）`;
+          const tEnd = setTimeout(() => {
+            roundIdx += 1;
+            if (roundIdx < ROUND_LENGTHS.length) startRound();
+            else showCh4Result();
+          }, 750);
+          cleanups.push(() => clearTimeout(tEnd));
+        }
+      });
+    });
+
+    function showCh4Result() {
+      cleanupAll();
+      const crowd = calcCh4Crowd(roundsCleared);
+      showRouletteResult(
+        host,
+        {
+          heading: '第4話・結果発表！',
+          label: '動員見込み',
+          fromText: '約120人',
+          fromVal: 120,
+          toVal: crowd.audienceCount,
+          unit: '人',
+          maxVal: 1200,
+          subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア ・ 賑やかさ Lv.0 → Lv.${crowd.telopLevel}（${crowd.crowdLabel}）`,
+          buttonLabel: '結果を持って報告する →',
+          onCommit: () => onComplete({ roundsCleared }),
+        },
+        (fn) => cleanups.push(fn)
+      );
+    }
+
+    playFlash(620);
+  }
+
+  renderIntro();
+  return cleanupAll;
+}

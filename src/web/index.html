@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>月渡川花火大会 — 花火鑑賞・はじまりの5ヶ月</title>
+  <meta name="description" content="1970年代の月渡川河川敷を舞台に、3発だけの小さな花火大会を仲間と復活させる和風ノベル＆4種のミニゲーム＋WebGL花火大会シミュレーター。">
+  <meta name="theme-color" content="#0a1024">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="月渡川花火大会 — 花火鑑賞・はじまりの5ヶ月">
+  <meta property="og:description" content="協賛集め・煙火店手配・10秒の勘だめし・宣伝を経て、あなただけの花火番組を夜空へ打ち上げよう。">
+  <meta property="og:image" content="./assets/bg/title-keyvisual.jpg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1024'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23f5d38c' stroke-width='2' stroke-dasharray='4 4' opacity='0.7'/%3E%3Cpath d='M36 16 A16 16 0 1 0 36 48 A12 12 0 1 1 36 16 Z' fill='%23f5d38c'/%3E%3Cpath d='M43 22 L45 27 L50 29 L45 31 L43 36 L41 31 L36 29 L41 27 Z' fill='%23fff2c2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 季節の環境パーティクル層（桜・蛍・提灯ゆらぎ・タイトル遠景花火） -->
+    <canvas id="atmosphere-canvas" class="atmosphere-canvas" aria-hidden="true"></canvas>
+
+    <!-- ========== タイトル画面（和風ノベル入口） ========== -->
+    <section id="screen-entry" class="screen vn-title-screen active" aria-labelledby="entry-title">
+      <div class="title-scenery" aria-hidden="true">
+        <iframe id="titleBgFrame" class="title-bg-frame" title="" aria-hidden="true" tabindex="-1"></iframe>
+      </div>
+
+      <div class="title-quick-tools">
+        <button type="button" class="vn-icon-btn js-global-ruby" aria-pressed="true" title="ふりがなの表示を切り替え">ふりがな ON</button>
+        <button type="button" class="vn-icon-btn js-global-mute" aria-pressed="false" title="音のオン・オフを切り替え">音あり</button>
+      </div>
+
+      <div class="title-inner">
+        <div class="title-crest" aria-hidden="true">
+          <svg viewBox="0 0 64 44" fill="none">
+            <path d="M10 22 H21 M43 22 H54" stroke="#f5d38c" stroke-width="1" opacity="0.55"/>
+            <circle cx="32" cy="22" r="14" stroke="#f5d38c" stroke-width="1.2" opacity="0.55" stroke-dasharray="2.5 2.5"/>
+            <path d="M35 12 A10 10 0 1 0 35 32 A7.6 7.6 0 1 1 35 12 Z" fill="#f5d38c"/>
+            <path d="M39 16 L40 19 L43 20 L40 21 L39 24 L38 21 L35 20 L38 19 Z" fill="#fff2c2"/>
+          </svg>
+        </div>
+        <p class="title-sub">月渡川<ruby>河川敷<rt>かせんじき</rt></ruby>　はじまりの<ruby>物語<rt>ものがたり</rt></ruby></p>
+        <h1 id="entry-title" class="title-logo"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会</h1>
+
+        <!-- トップメニュー（ストーリー / 花火鑑賞 の2択） -->
+        <div id="title-menu-root" class="title-menu">
+          <button id="btn-enter-story-menu" type="button" class="vn-menu-btn primary">
+            <span class="menu-emblem" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <g stroke="#f5d38c" stroke-width="1.7" stroke-linecap="round">
+                  <line x1="16" y1="4.5" x2="16" y2="9.5"/><line x1="16" y1="22.5" x2="16" y2="27.5"/>
+                  <line x1="4.5" y1="16" x2="9.5" y2="16"/><line x1="22.5" y1="16" x2="27.5" y2="16"/>
+                  <line x1="7.9" y1="7.9" x2="11.4" y2="11.4"/><line x1="20.6" y1="20.6" x2="24.1" y2="24.1"/>
+                  <line x1="24.1" y1="7.9" x2="20.6" y2="11.4"/><line x1="11.4" y1="20.6" x2="7.9" y2="24.1"/>
+                </g>
+                <circle cx="16" cy="16" r="3" fill="#fff2c2"/>
+              </svg>
+            </span>
+            <span class="menu-copy">
+              <span class="vn-menu-main">ストーリー</span>
+              <span class="vn-menu-sub">大花火大会へと生まれ変わった、その転機をたどる物語</span>
+            </span>
+            <span class="menu-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <button id="btn-watch-mode" type="button" class="vn-menu-btn secondary">
+            <span class="menu-emblem secondary" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M19 7 A8.5 8.5 0 1 0 19 22.5 A6.5 6.5 0 1 1 19 7 Z" fill="#89c8ff" opacity="0.9"/>
+                <path d="M6 25.5 Q11 23.5 16 25.5 T26 25.5" stroke="#8be5c2" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="22.5" cy="11.5" r="1.4" fill="#ffe9a6"/>
+              </svg>
+            </span>
+            <span class="menu-copy">
+              <span class="vn-menu-main">花火鑑賞</span>
+              <span class="vn-menu-sub">いまの月渡川花火大会を鑑賞する</span>
+            </span>
+            <span class="menu-chevron" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <!-- ストーリーサブメニュー（はじめから遊ぶ / つづきから再開 / ミニゲーム の3択） -->
+        <div id="title-menu-story" class="title-menu" hidden>
+          <div class="title-submenu-bar">
+            <button id="btn-story-menu-back" type="button" class="vn-icon-btn">← トップへ戻る</button>
+            <span class="title-submenu-label">ストーリー</span>
+          </div>
+
+          <button id="btn-open-story" type="button" class="vn-menu-btn primary">
+            <span class="menu-emblem" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <g stroke="#f5d38c" stroke-width="1.7" stroke-linecap="round">
+                  <line x1="16" y1="4.5" x2="16" y2="9.5"/><line x1="16" y1="22.5" x2="16" y2="27.5"/>
+                  <line x1="4.5" y1="16" x2="9.5" y2="16"/><line x1="22.5" y1="16" x2="27.5" y2="16"/>
+                  <line x1="7.9" y1="7.9" x2="11.4" y2="11.4"/><line x1="20.6" y1="20.6" x2="24.1" y2="24.1"/>
+                  <line x1="24.1" y1="7.9" x2="20.6" y2="11.4"/><line x1="11.4" y1="20.6" x2="7.9" y2="24.1"/>
+                </g>
+                <circle cx="16" cy="16" r="3" fill="#fff2c2"/>
+              </svg>
+            </span>
+            <span class="menu-copy">
+              <span class="vn-menu-main">はじめから遊ぶ</span>
+              <span class="vn-menu-sub">4月のプロローグから新しく始める</span>
+            </span>
+            <span class="menu-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <button id="btn-resume-story" type="button" class="vn-menu-btn secondary">
+            <span class="menu-emblem" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M10 6 h12 v20 l-6 -4.5 l-6 4.5 z" fill="rgba(245,211,140,0.22)" stroke="#f5d38c" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="16" cy="13.5" r="2.2" fill="#fff0b8"/>
+              </svg>
+            </span>
+            <span class="menu-copy">
+              <span class="vn-menu-main">つづきから再開</span>
+              <span id="btn-resume-sub" class="vn-menu-sub">途中の話から続ける</span>
+            </span>
+            <span class="menu-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <button id="btn-open-minigame-menu" type="button" class="vn-menu-btn secondary">
+            <span class="menu-emblem secondary" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <rect x="6" y="9" width="20" height="14" rx="5" fill="rgba(139,229,194,0.16)" stroke="#8be5c2" stroke-width="1.8"/>
+                <path d="M11.5 13.5v5M9 16h5" stroke="#ffe39b" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="20.5" cy="14.5" r="1.4" fill="#ffe39b"/>
+                <circle cx="23" cy="17.5" r="1.4" fill="#ff9aa8"/>
+              </svg>
+            </span>
+            <span class="menu-copy">
+              <span class="vn-menu-main">ミニゲーム</span>
+              <span class="vn-menu-sub">4種類のミニゲームを単体で自由に遊ぶ</span>
+            </span>
+            <span class="menu-chevron" aria-hidden="true">›</span>
+          </button>
+
+          <div id="title-chapter-select" class="title-chapter-select" hidden>
+            <span class="tcs-label">章セレクト（好きな月からやり直す）</span>
+            <div class="tcs-pills">
+              <button type="button" class="tcs-pill" data-jump-ch="ch1">4月・1話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch2">5月・2話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch3">6月・3話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch4">7月・4話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch5">8月・5話</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ミニゲーム単体選択メニュー -->
+        <div id="title-menu-minigames" class="title-menu" hidden>
+          <div class="title-submenu-bar">
+            <button id="btn-minigame-menu-back" type="button" class="vn-icon-btn">← ストーリーへ戻る</button>
+            <span class="title-submenu-label">ミニゲーム（フリープレイ）</span>
+          </div>
+          <div class="title-mg-grid">
+            <button type="button" class="title-mg-card" data-free-mg="ch1">
+              <span class="tmg-top"><span class="tmg-tag">第1話・4月</span><span class="tmg-best" data-best-mg="ch1"></span></span>
+              <strong>商店街の協賛集め</strong>
+              <span>30秒で協賛主を捕まえよう</span>
+            </button>
+            <button type="button" class="title-mg-card" data-free-mg="ch2">
+              <span class="tmg-top"><span class="tmg-tag">第2話・5月</span><span class="tmg-best" data-best-mg="ch2"></span></span>
+              <strong>あみだくじ早当て</strong>
+              <span>30秒で8月納品OKを当てよう</span>
+            </button>
+            <button type="button" class="title-mg-card" data-free-mg="ch3">
+              <span class="tmg-top"><span class="tmg-tag">第3話・6月</span><span class="tmg-best" data-best-mg="ch3"></span></span>
+              <strong>10.00秒ピッタリ止め</strong>
+              <span>源さん流・体内時計の勘だめし</span>
+            </button>
+            <button type="button" class="title-mg-card" data-free-mg="ch4">
+              <span class="tmg-top"><span class="tmg-tag">第4話・7月</span><span class="tmg-best" data-best-mg="ch4"></span></span>
+              <strong>フラッシュ順番記憶</strong>
+              <span>ビラと提灯の順番を覚えよう</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 単体ミニゲーム再生オーバーレイ（ストーリー進行には影響しない） -->
+      <div id="title-game-overlay" class="vn-game-overlay" hidden>
+        <div class="vn-game-sheet">
+          <div class="vn-game-header vn-game-header-row">
+            <div>
+              <span id="title-game-badge" class="vn-game-badge">フリープレイ</span>
+              <h2 id="title-game-title" class="vn-game-title"></h2>
+            </div>
+            <button type="button" class="vn-icon-btn" id="btn-title-game-close" title="一覧へ戻る">閉じる</button>
+          </div>
+          <div id="title-game-host" class="game-host"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ノベルゲーム画面（プロローグ〜第5話） ========== -->
+    <section id="screen-story" class="screen vn-stage scene-spring" aria-labelledby="vn-chapter-label" hidden>
+      <!-- 背景レイヤー -->
+      <div id="vn-backdrop" class="vn-backdrop" aria-hidden="true"></div>
+      <!-- 第5話・お祭り夕方専用の揺らめく提灯ガーランド -->
+      <div id="vn-lantern-garland" class="vn-lantern-garland" aria-hidden="true"></div>
+
+      <!-- 上部ミニマルHUD -->
+      <header class="vn-topbar">
+        <div class="vn-topbar-left">
+          <button type="button" class="vn-icon-btn" id="btn-story-entry">← タイトル</button>
+          <button type="button" class="vn-icon-btn js-global-mute" aria-pressed="false">🔊 音あり</button>
+          <button type="button" class="vn-icon-btn js-global-ruby" aria-pressed="true">ふりがな ON</button>
+        </div>
+        <div class="vn-chapter-pill">
+          <span id="vn-chapter-label">4月・プロローグ</span>
+        </div>
+        <nav id="story-timeline" class="vn-dots" aria-label="5ヶ月ストーリー進行"></nav>
+      </header>
+
+      <!-- 立ち絵レイヤー -->
+      <div id="vn-character-layer" class="vn-character-layer" aria-hidden="true"></div>
+
+      <!-- 1970年代 導入ナレーション幕（スターウォーズ風 3Dパースクロール） -->
+      <div id="vn-prologue-intro" class="vn-prologue-intro" hidden>
+        <div class="sw-viewport">
+          <div class="sw-crawl" id="sw-crawl">
+            <p class="pi-era">1970<ruby>年代<rt>ねんだい</rt></ruby>——。</p>
+            <p class="pi-body">
+              <ruby>高度経済成長<rt>こうどけいざいせいちょう</rt></ruby>のあおりや<br>
+              オイルショック、<ruby>人手不足<rt>ひとでぶそく</rt></ruby>により、<br>
+              <ruby>全国各地<rt>ぜんこくかくち</rt></ruby>で<ruby>古<rt>ふる</rt></ruby>くから<ruby>続<rt>つづ</rt></ruby>く<ruby>花火大会<rt>はなびたいかい</rt></ruby>の<br>
+              <ruby>縮小<rt>しゅくしょう</rt></ruby>や<ruby>中止<rt>ちゅうし</rt></ruby>が<ruby>相次<rt>あいつ</rt></ruby>いでいた。
+            </p>
+            <p class="pi-body">
+              いまや<ruby>対岸<rt>たいがん</rt></ruby>にビルが<ruby>立<rt>た</rt></ruby>ち<ruby>並<rt>なら</rt></ruby>び、<br>
+              <ruby>地域<rt>ちいき</rt></ruby>を<ruby>代表<rt>だいひょう</rt></ruby>する<ruby>大花火<rt>おおはなび</rt></ruby>となった<br>
+              「<ruby>月渡川<rt>つきわたりがわ</rt></ruby><ruby>花火大会<rt>はなびたいかい</rt></ruby>」も、<br>
+              かつて<ruby>同<rt>おな</rt></ruby>じ<ruby>危機<rt>きき</rt></ruby>に<ruby>直面<rt>ちょくめん</rt></ruby>していた——。
+            </p>
+            <p class="pi-body pi-closing">
+              この<ruby>物語<rt>ものがたり</rt></ruby>は、1970<ruby>年代<rt>ねんだい</rt></ruby>の<ruby>月渡川<rt>つきわたりがわ</rt></ruby>。<br>
+              <ruby>消<rt>き</rt></ruby>えかけていた<ruby>町<rt>まち</rt></ruby>の<ruby>灯<rt>ひ</rt></ruby>を<br>
+              <ruby>再<rt>ふたた</rt></ruby>び<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>掲<rt>かか</rt></ruby>げるため、<br>
+              4月から8月までの5ヶ月を<ruby>駆<rt>か</rt></ruby>け<ruby>抜<rt>ぬ</rt></ruby>けた、<br>
+              はじまりの<ruby>記録<rt>きろく</rt></ruby>である。
+            </p>
+          </div>
+        </div>
+        <span class="pi-caret sw-skip">▼ タップ / Enter でスキップ</span>
+      </div>
+
+      <!-- 幕間アイキャッチ（章切り替わり演出・タップで即スキップ可） -->
+      <div id="vn-eyecatch" class="vn-eyecatch" hidden>
+        <div class="eyecatch-card">
+          <div id="eyecatch-month" class="eyecatch-month"></div>
+          <div id="eyecatch-title" class="eyecatch-title"></div>
+          <div id="eyecatch-sub" class="eyecatch-sub"></div>
+        </div>
+      </div>
+
+      <!-- 会話履歴（バックログ）モーダル -->
+      <div id="vn-backlog-overlay" class="vn-backlog-overlay" hidden>
+        <div class="vn-backlog-sheet" role="dialog" aria-label="会話履歴">
+          <div class="vn-backlog-head">
+            <h3>会話の<ruby>履歴<rt>りれき</rt></ruby></h3>
+            <button type="button" class="vn-icon-btn" id="btn-backlog-close">閉じる</button>
+          </div>
+          <div id="vn-backlog-list" class="vn-backlog-list"></div>
+        </div>
+      </div>
+
+      <!-- ミニゲーム用フローティングステージ（ゲーム中のみ表示） -->
+      <div id="vn-game-overlay" class="vn-game-overlay" hidden>
+        <div class="vn-game-sheet">
+          <div class="vn-game-header vn-game-header-row">
+            <div>
+              <span id="vn-game-badge" class="vn-game-badge">第1話・ミニゲーム</span>
+              <h2 id="vn-game-title" class="vn-game-title"></h2>
+            </div>
+            <button type="button" class="vn-icon-btn" id="btn-game-close" title="会話へ戻る">閉じる</button>
+          </div>
+          <div id="chapter-game-host" class="game-host"></div>
+        </div>
+      </div>
+
+      <!-- 章クリア後の大会規模ステータス確認ボード（1枚絵シート） -->
+      <div id="vn-status-overlay" class="vn-status-overlay" hidden>
+        <div id="vn-status-card" class="status-board-sheet" role="dialog" aria-modal="true" aria-labelledby="sb-title">
+          <div class="sb-ornament" aria-hidden="true"></div>
+          <div class="sb-header">
+            <div class="sb-header-copy">
+              <p id="sb-eyebrow" class="sb-eyebrow">第1話・4月 完了</p>
+              <h2 id="sb-title" class="sb-title"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会・<ruby>大会規模<rt>たいかいきぼ</rt></ruby>ボード</h2>
+            </div>
+            <div id="sb-steps" class="sb-steps" aria-label="準備の進み具合"></div>
+          </div>
+
+          <div id="sb-rows" class="sb-rows"></div>
+
+          <div id="sb-rank-banner" class="sb-rank-banner" hidden></div>
+
+          <div id="sb-actions" class="sb-actions"></div>
+        </div>
+      </div>
+
+      <!-- ノベル下部セリフウィンドウ -->
+      <div id="vn-textbox-wrap" class="vn-textbox-wrap">
+        <div id="vn-textbox" class="vn-textbox" role="region" aria-live="polite" tabindex="0">
+          <div id="vn-nameplate" class="vn-nameplate">先輩委員</div>
+          <div class="vn-box-tools">
+            <button type="button" class="vn-mini-btn" id="btn-vn-auto" aria-pressed="false">オート OFF</button>
+            <button type="button" class="vn-mini-btn" id="btn-vn-backlog">履歴</button>
+            <button type="button" class="vn-mini-btn" id="btn-vn-skip">早送り ⏭</button>
+          </div>
+          <p id="vn-text" class="vn-text"></p>
+          <div id="vn-result-highlight" class="vn-result-highlight" hidden></div>
+          <div id="vn-choices" class="vn-choices" hidden></div>
+          <span id="vn-next-caret" class="vn-next-caret" aria-hidden="true">▼ タップ / Enter で進む</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 最終話：今夜の番組表（第5話の演出プラン専用） ========== -->
+    <section id="screen-final-prep" class="screen vn-stage scene-eve night-falling" aria-labelledby="final-prep-title" hidden>
+      <div class="vn-backdrop" aria-hidden="true"></div>
+
+      <header class="vn-topbar">
+        <div class="vn-topbar-left">
+          <button type="button" class="vn-icon-btn" id="btn-final-entry">← タイトル</button>
+          <button type="button" class="vn-icon-btn js-global-mute" aria-pressed="false">音あり</button>
+          <button type="button" class="vn-icon-btn js-global-ruby" aria-pressed="true">ふりがな ON</button>
+        </div>
+        <div class="vn-chapter-pill"><span>第5話・8月 今夜の番組表</span></div>
+        <button id="btn-restart-story" type="button" class="vn-icon-btn">4月からやり直す</button>
+      </header>
+
+      <div class="vn-scroll-sheet final-wide">
+        <div class="vn-paper-card">
+          <div class="paper-head-bar">
+            <div>
+              <p class="paper-eyebrow">8月 <ruby>大会当日<rt>たいかいとうじつ</rt></ruby> — <ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会</p>
+              <h2 id="final-prep-title" class="paper-title" style="margin-bottom:0;"><ruby>今夜<rt>こんや</rt></ruby>の<ruby>番組表<rt>ばんぐみひょう</rt></ruby>（プログラム）</h2>
+            </div>
+            <div id="final-scale-strip" class="final-scale-strip"></div>
+          </div>
+
+          <div class="final-two-col" style="margin-top:16px;">
+            <div class="final-col-left">
+              <h3 class="paper-sub" style="margin-top:0;"><ruby>今夜<rt>こんや</rt></ruby>の<ruby>番組構成<rt>ばんぐみこうせい</rt></ruby>（全4幕）</h3>
+              <div id="final-acts-list" class="acts-list"></div>
+            </div>
+
+            <div class="final-col-right">
+              <div id="final-secret-box" class="secret-banner" style="margin-top:0;" hidden></div>
+
+              <details class="schedule-details" style="margin-top:12px;">
+                <summary id="schedule-summary-toggle">全発の打ち上げ一覧を見る</summary>
+                <div class="table-wrap" style="margin-top:8px;">
+                  <table class="schedule-table" aria-label="打ち上げ一覧">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>景</th>
+                        <th>玉・号数</th>
+                        <th>配色</th>
+                        <th>位置</th>
+                      </tr>
+                    </thead>
+                    <tbody id="final-schedule-tbody"></tbody>
+                  </table>
+                </div>
+              </details>
+
+              <div class="final-cta-bar">
+                <button id="btn-start-final-show" type="button" class="vn-action-btn primary final-cta-btn">
+                  <ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会を<ruby>開演<rt>かいえん</rt></ruby>する！
+                </button>
+                <button id="btn-redo-ch5-program" type="button" class="vn-action-btn final-redo-btn">
+                  第5話（<ruby>番組表<rt>ばんぐみひょう</rt></ruby>づくり）をやり<ruby>直<rt>なお</rt></ruby>す
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 再生ステージ（既存本編iframe + 下部住民コメントテロップ） ========== -->
+    <section id="screen-stage" class="screen screen-stage" aria-label="花火大会の再生" hidden>
+      <div class="stage-hud-top">
+        <div class="stage-title-block">
+          <strong id="stage-show-title" class="stage-title">月渡川花火大会</strong>
+          <div class="stage-meter-row">
+            <span id="stage-remaining-badge" class="stage-remaining-badge">残り <strong>3</strong>発</span>
+            <span id="stage-meta-line" class="stage-meta">打揚 0 / 3発</span>
+            <span id="stage-climax-badge" class="stage-climax-badge" hidden>★ クライマックス！</span>
+          </div>
+          <div id="stage-progress-track" class="stage-progress-track" aria-hidden="true">
+            <i id="stage-progress-fill" class="stage-progress-fill"></i>
+          </div>
+        </div>
+        <div class="stage-controls">
+          <button id="btn-stage-mute" type="button" class="btn-hud" aria-pressed="false">音あり</button>
+          <button id="btn-stage-exit" type="button" class="btn-hud">番組表へ戻る</button>
+        </div>
+      </div>
+
+      <div class="stage-viewport">
+        <!-- 4幕切り替わり和風タイトルバナー -->
+        <div id="stage-act-banner" class="stage-act-banner" aria-live="polite" hidden>
+          <span id="stage-act-kicker" class="sab-kicker">第一景</span>
+          <strong id="stage-act-name" class="sab-name">序盤（25秒）</strong>
+        </div>
+
+        <iframe
+          id="playerFrame"
+          class="player-frame"
+          title="月渡川花火大会 描画ステージ"
+          allow="autoplay"
+        ></iframe>
+
+        <!-- 花火に被らない最下部・住民コメントテロップ帯（ゲーム側UI） -->
+        <div id="telop-dock" class="telop-dock" aria-hidden="true">
+          <div class="telop-meta-bar">
+            <span id="telop-audience-badge" class="telop-badge">動員 約120人</span>
+          </div>
+          <div id="telop-lanes" class="telop-lanes"></div>
+        </div>
+
+        <!-- エラー・初期化失敗フォールバック -->
+        <div id="stage-error" class="stage-error" role="alert" hidden>
+          <h3>描画ステージの準備で問題が起きました</h3>
+          <p id="stage-error-msg"></p>
+          <div class="action-row">
+            <button id="btn-stage-retry" type="button" class="vn-action-btn primary">再試行する</button>
+            <button id="btn-stage-error-back" type="button" class="vn-action-btn">前の画面へ戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== エンディング（ノベル調終演・昨年3発との見比べ） ========== -->
+    <section id="screen-ending" class="screen vn-stage scene-eve deep-night" aria-labelledby="ending-title" hidden>
+      <div class="vn-backdrop" aria-hidden="true"></div>
+
+      <header class="vn-topbar">
+        <span class="vn-chapter-pill"><span>終演・8月の夜</span></span>
+      </header>
+
+      <div class="vn-scroll-sheet final-wide ending-viewport-sheet">
+        <div class="vn-paper-card ending-card-fit">
+          <div class="ending-head-bar">
+            <div>
+              <p class="paper-eyebrow"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会 <ruby>終演<rt>しゅうえん</rt></ruby></p>
+              <h2 id="ending-title" class="paper-title" style="margin-bottom:0;">5ヶ月で育てた、はじまりの夜空</h2>
+            </div>
+            <div class="ending-tabs" role="tablist" aria-label="終演レポート切替">
+              <button type="button" class="ending-tab active" data-etab="0" role="tab" aria-selected="true">ハイライト</button>
+              <button type="button" class="ending-tab" data-etab="1" role="tab" aria-selected="false">みんなの感想</button>
+              <button type="button" class="ending-tab" data-etab="2" role="tab" aria-selected="false">見比べ・図鑑</button>
+            </div>
+          </div>
+
+          <!-- 左右スワイプ＆タブ切替対応パネル（1画面内にスッキリ収まる） -->
+          <div id="ending-swipe-stage" class="ending-swipe-stage">
+            <button type="button" class="ending-arrow left" id="btn-ending-prev" aria-label="前のページ">◀</button>
+            <div class="ending-panes" id="ending-panes">
+              <div class="ending-pane active" data-epane="0">
+                <div id="ending-spotlight" class="ending-spotlight"></div>
+                <div id="ending-quick-stats" class="ending-quick-stats"></div>
+              </div>
+              <div class="ending-pane" data-epane="1">
+                <div id="ending-reactions" class="ending-quotes ending-quotes-grid"></div>
+              </div>
+              <div class="ending-pane" data-epane="2">
+                <div id="ending-compare" class="compare-grid"></div>
+                <div id="ending-collection-bar" class="ending-collection-bar"></div>
+              </div>
+            </div>
+            <button type="button" class="ending-arrow right" id="btn-ending-next" aria-label="次のページ">▶</button>
+          </div>
+
+          <div id="ending-verify" class="verify-line" hidden></div>
+
+          <div class="action-row ending-footer-actions">
+            <button id="btn-ending-replay" type="button" class="vn-action-btn primary">
+              同じ大会をもう一度観る
+            </button>
+            <button id="btn-ending-retry-ch5" type="button" class="vn-action-btn">
+              別プランを試す
+            </button>
+            <button id="btn-ending-watch" type="button" class="vn-action-btn">
+              花火鑑賞へ
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 終演画面・1画面で別プランを組み替えられる専用モーダル -->
+      <div id="ending-plan-overlay" class="vn-status-overlay" hidden>
+        <div class="ending-plan-sheet" role="dialog" aria-modal="true" aria-labelledby="ep-title">
+          <div class="ep-head">
+            <div>
+              <p class="sb-eyebrow"><ruby>演出<rt>えんしゅつ</rt></ruby>カスタム — 1<ruby>画面<rt>がめん</rt></ruby>で<ruby>切替<rt>きりかえ</rt></ruby></p>
+              <h3 id="ep-title" class="ep-title"><ruby>別<rt>べつ</rt></ruby>プランを<ruby>組<rt>く</rt></ruby>み<ruby>替<rt>か</rt></ruby>える</h3>
+            </div>
+            <button type="button" class="vn-icon-btn" id="btn-ep-close">閉じる</button>
+          </div>
+          <div id="ep-form" class="ep-form"></div>
+          <div class="ep-actions">
+            <button type="button" class="vn-action-btn primary" id="btn-ep-launch">このプランで今すぐ<ruby>開演<rt>かいえん</rt></ruby>する！</button>
+            <button type="button" class="vn-action-btn" id="btn-ep-program"><ruby>番組表<rt>ばんぐみひょう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 花火鑑賞ラッパー（従来の本編 ./watch/index.html を無改変のままiframe表示） ========== -->
+    <section id="screen-watch" class="screen screen-watch" aria-label="花火鑑賞" hidden>
+      <div class="watch-return-bar">
+        <button id="btn-watch-to-ending" type="button" class="vn-icon-btn watch-return-primary" hidden>ストーリー終演へ戻る</button>
+        <button id="btn-watch-to-title" type="button" class="vn-icon-btn">タイトルへ戻る</button>
+      </div>
+      <iframe
+        id="watchFrame"
+        class="watch-frame"
+        title="月渡川花火大会（花火鑑賞）"
+        allow="autoplay"
+      ></iframe>
+    </section>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

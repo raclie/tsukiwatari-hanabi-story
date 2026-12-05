@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "repository": "fuma85/Hanabi",
+  "localRepoPath": "C:/Users/Master/Documents/Hanabi/hanabi-app",
+  "sourcePath": "works/hanabi/index.html",
+  "commitSha": "64a854394813e5f5dc1d59fd589bbe62392f7de1",
+  "expectedSha256": "d39f86385f0f19974efb5cd9c5d85b9fbaa057fe802f796e94311a98538c0b56",
+  "notes": "公式リポジトリの指定Gitオブジェクトから読み取り専用で取得する。通常鑑賞用は原本そのまま、ミニゲーム再生用のみビルド時に接続ブリッジを注入する。"
+}
