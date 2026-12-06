@@ -378,7 +378,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch1-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
       </div>
       <div class="mg-timebar" aria-hidden="true"><i id="ch1-timebar-fill" style="width:100%;"></i></div>
-      <div id="ch1-feedback" class="feedback-line">特別協賛（+2）はすぐ消える！入れ替わりの通行人に注意！</div>
+      <div id="ch1-feedback" class="feedback-line">特別協賛（+2）はすぐ消える！次々と入れ替わる通行人に注意！</div>
       <div id="ch1-grid" class="catch-grid"></div>
     `;
 
@@ -582,8 +582,8 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         sfx.tapGreat();
         fbEl.className = 'feedback-line';
         fbEl.textContent = comboBonus
-          ? `★ ${combo}連続ボーナス(+1点)！${p.name}から特別協賛 (+2点)`
-          : `ナイス反応！${p.name}から特別協賛 (+2点)`;
+          ? `★ ${combo}連続ボーナス（+1点）！${p.name}から特別協賛（+2点）`
+          : `よく見つけたな！${p.name}から特別協賛（+2点）`;
       } else if (p.kind === 'good') {
         score = Math.min(99, score + 1);
         combo += 1;
@@ -595,8 +595,8 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         sfx.tapGood();
         fbEl.className = 'feedback-line';
         fbEl.textContent = comboBonus
-          ? `★ ${combo}連続ボーナス(+1点)！${p.name}から協賛 (+1点)`
-          : `正解！${p.name}から協賛 (+1点)`;
+          ? `★ ${combo}連続ボーナス（+1点）！${p.name}から協賛（+1点）`
+          : `よし！${p.name}から協賛（+1点）`;
       } else if (p.kind === 'hazard') {
         score = Math.max(0, score - 3);
         timeLeftMs = Math.max(0, timeLeftMs - 3000);
@@ -607,7 +607,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         void grid.offsetWidth;
         grid.classList.add('ui-shake-heavy');
         fbEl.className = 'feedback-line bad';
-        fbEl.textContent = `大痛手！！${p.name}に捕まってしまった（−3点 ＆ −3秒損失！）`;
+        fbEl.textContent = `大失敗だ！${p.name}に捕まってしまった（−3点、−3秒）`;
       } else {
         timeLeftMs = Math.max(0, timeLeftMs - 1000);
         combo = 0;
@@ -617,7 +617,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         void grid.offsetWidth;
         grid.classList.add('ui-shake');
         fbEl.className = 'feedback-line bad';
-        fbEl.textContent = `しまった！${p.name}を引いてしまった（−1秒損失）`;
+        fbEl.textContent = `しまった！${p.name}を引いてしまった（−1秒）`;
       }
 
       const comboEl = host.querySelector('#ch1-combo');
@@ -993,16 +993,16 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         fbEl.className = 'feedback-line';
         const hype =
           solved <= 2
-            ? `ナイス！Lv.${solved} クリア！次は横棒が2本増え、難易度が上がります！`
+            ? `よし！レベル${solved}突破！次は横棒が2本増え、難易度が上がるぞ！`
             : solved <= 4
-              ? `いい調子！Lv.${solved} クリア！次は横棒が2本増え、さらに難しくなります！`
+              ? `いい調子だ！レベル${solved}突破！次は横棒が2本増え、さらに難しくなるぞ！`
               : solved === 5
-                ? 'すごいっ！Lv.5 クリア！次は横棒が2本増え、一気に難易度アップ！'
+                ? 'すごい！レベル5突破！次は横棒が2本増え、一気に手強くなるぞ！'
                 : solved === 6
-                  ? 'お見事！！Lv.6 クリア！次を突破すれば満点（全18品目）だ！！'
+                  ? 'お見事！レベル6突破！次を抜ければ満点（18品目）だ！'
                   : solved === 7
-                    ? 'やったー！！MAX達成！Lv.7 クリア（全18品目）！！さらに上にも挑戦だ！'
-                    : `神業すぎっ！！Lv.${solved} クリア！次は横棒がさらに2本増えます！！`;
+                    ? 'やった！MAX達成・レベル7突破（18品目）！さらに上にも挑戦だ！'
+                    : `見事だ！レベル${solved}突破！次は横棒がさらに2本増えるぞ！`;
         fbEl.textContent = hype;
       } else {
         sfx.amidaNg();

@@ -136,26 +136,26 @@ export const SURVEY_QUESTIONS = [
   },
   {
     id: 'q2',
-    title: 'Q2. プログラムの「時間コース」はどうしますか？',
+    title: 'Q2. 番組全体の「時間配分」はどの構成にしますか？',
     options: [
       {
         id: 'sec100',
-        label: '100秒コース（序25・中25・目玉25・終25秒）',
-        hint: '4幕すべて25秒ずつでテンポ良く展開する100秒コースです',
+        label: '100秒構成（序25・中25・目玉25・終25秒）',
+        hint: '4景すべて25秒ずつでテンポ良く展開する構成です',
         rhythm: 'brisk',
         durationSec: 100,
       },
       {
         id: 'sec120',
-        label: '120秒コース（中盤45秒）',
-        hint: '中盤を45秒に広げて多彩な品目をじっくり味わう120秒コースです',
+        label: '120秒構成（序25・中45・目玉25・終25秒）',
+        hint: '中盤を45秒に広げて多彩な品目をじっくり味わう構成です',
         rhythm: 'wave',
         durationSec: 120,
       },
       {
         id: 'sec140',
-        label: '140秒コース（中盤45秒・終盤45秒）',
-        hint: '中盤45秒・終盤45秒でクライマックスまでたっぷり堪能する140秒の大長編です',
+        label: '140秒構成（序25・中45・目玉25・終45秒）',
+        hint: '中盤・終盤を45秒ずつに広げ、クライマックスまで堪能する構成です',
         rhythm: 'stately',
         durationSec: 140,
       },
@@ -167,17 +167,17 @@ export const SURVEY_QUESTIONS = [
     options: [
       {
         id: 'mizuhanabi',
-        label: '水上花火（川面から半円に咲く目玉玉）',
+        label: '水上花火（川面から半円に咲く目玉）',
         hint: '月渡川の水面で扇状に広がる特別仕込み玉を組み込みます',
       },
       {
         id: 'senrin',
-        label: '千輪（無数の小花が一斉に弾ける目玉玉）',
+        label: '千輪（無数の小花が一斉に開く目玉）',
         hint: '親玉のあとに夜空いっぱいの小花が咲く特別仕込み玉です',
       },
       {
         id: 'mangekyo',
-        label: '万華鏡（多彩な星が宝石のように瞬く目玉玉）',
+        label: '万華鏡（多彩な星が宝石のように瞬く目玉）',
         hint: '色とりどりの星が一玉に詰まった特別仕込み玉です',
       },
     ],
@@ -188,9 +188,9 @@ export const SURVEY_QUESTIONS = [
     options: [
       {
         id: 'single_grand',
-        label: '大玉揃い踏みフィナーレ（大玉を一斉に並べて余韻で締める）',
+        label: '大玉揃い打ちフィナーレ（大玉を一斉に並べて余韻で締める）',
         hint: '終景で大玉が一斉に並んで夜空を彩る構成になります',
-        climaxLabel: '大玉揃い踏みフィナーレ',
+        climaxLabel: '大玉揃い打ちフィナーレ',
       },
       {
         id: 'starmine_rush',
@@ -200,9 +200,9 @@ export const SURVEY_QUESTIONS = [
       },
       {
         id: 'wide_bloom',
-        label: 'ワイド同時咲フィナーレ（夜空いっぱいに光を重ねる）',
-        hint: '終景で夜空いっぱいに光が広がるワイド同時咲き構成になります',
-        climaxLabel: '夜空ワイド同時咲フィナーレ',
+        label: 'ワイド一斉打ちフィナーレ（夜空いっぱいに光を重ねる）',
+        hint: '終景で夜空いっぱいに光が広がるワイド一斉打ち構成になります',
+        climaxLabel: '夜空ワイド一斉打ちフィナーレ',
       },
     ],
   },
@@ -254,9 +254,9 @@ export const TASTES = {
 };
 
 export const CLIMAX_LABELS = {
-  single_grand: '大玉揃い踏みフィナーレ',
+  single_grand: '大玉揃い打ちフィナーレ',
   starmine_rush: '左右畳みかけ連発→一斉締め',
-  wide_bloom: '夜空ワイド同時咲フィナーレ',
+  wide_bloom: '夜空ワイド一斉打ちフィナーレ',
 };
 
 /* ================= Ch.1 Characters (42 lively shopping-street characters!) ================= */
@@ -291,25 +291,25 @@ export const CH1_PEOPLE = [
   { id: 'p_patron', name: '花火好きの資産家', quote: '大玉の分も任せて！', kind: 'great', pts: 2, icon: '💎' },
 
   // 通行人 (-1秒) x10
-  { id: 'p_busy', name: '急ぐ通勤客', quote: '電車に遅れる〜！', kind: 'bad', pts: 0, icon: '💼' },
+  { id: 'p_busy', name: '急ぐ通勤客', quote: '電車に遅れる！', kind: 'bad', pts: 0, icon: '💼' },
   { id: 'p_tourist', name: '道に迷った旅人', quote: '駅はどっち？', kind: 'bad', pts: 0, icon: '🗺️' },
-  { id: 'p_jogger', name: 'ランニング中の人', quote: '今タイム計測中！', kind: 'bad', pts: 0, icon: '🏃' },
-  { id: 'p_music', name: 'イヤホンで夢中な人', quote: '♪〜（聴こえてない）', kind: 'bad', pts: 0, icon: '🎧' },
-  { id: 'p_phone', name: '電話中の会社員', quote: 'はい、ただいま向かって…', kind: 'bad', pts: 0, icon: '📱' },
-  { id: 'p_delivery', name: '急ぎの配達員', quote: '時間指定なんです！', kind: 'bad', pts: 0, icon: '📦' },
-  { id: 'p_student', name: '寝坊した大学生', quote: '1限に間に合わない！', kind: 'bad', pts: 0, icon: '🎒' },
-  { id: 'p_dogwalk', name: '犬に引かれる人', quote: 'ちょっと待ってポチ〜！', kind: 'bad', pts: 0, icon: '🐕' },
-  { id: 'p_bus', name: 'バスを追う人', quote: '待ってー乗せてー！', kind: 'bad', pts: 0, icon: '🚌' },
-  { id: 'p_shopping', name: '特売に急ぐ主婦', quote: '卵のタイムセールが！', kind: 'bad', pts: 0, icon: '🛍️' },
+  { id: 'p_jogger', name: '走る青年', quote: '今タイムを計ってるんだ！', kind: 'bad', pts: 0, icon: '🏃' },
+  { id: 'p_music', name: 'ラジオを持った人', quote: '♪〜（聞こえてない）', kind: 'bad', pts: 0, icon: '📻' },
+  { id: 'p_phone', name: '公衆電話を探す人', quote: '十円玉どこだ…！', kind: 'bad', pts: 0, icon: '☎️' },
+  { id: 'p_delivery', name: '出前の兄ちゃん', quote: '麺がのびちまう！', kind: 'bad', pts: 0, icon: '🍜' },
+  { id: 'p_student', name: '寝坊した学生', quote: '朝一の講義に間に合わない！', kind: 'bad', pts: 0, icon: '🎒' },
+  { id: 'p_dogwalk', name: '犬に引かれる人', quote: '待てポチ！', kind: 'bad', pts: 0, icon: '🐕' },
+  { id: 'p_bus', name: 'バスを追う人', quote: '待て、乗せてくれ！', kind: 'bad', pts: 0, icon: '🚌' },
+  { id: 'p_shopping', name: '特売に急ぐ主婦', quote: '卵の特売が！', kind: 'bad', pts: 0, icon: '🛍️' },
 
   // 邪魔な相手 (-3点 & -3秒) x7
   { id: 'p_auditor', name: '堅物の役員', quote: '予算の無駄は許さん！', kind: 'hazard', pts: -3, icon: '💢' },
-  { id: 'p_complainer', name: '花火反対のクレーマー', quote: '音がうるさいんだよ！', kind: 'hazard', pts: -3, icon: '⚠️' },
-  { id: 'p_advisor', name: '厳格な町内顧問', quote: '前例がないから却下だ！', kind: 'hazard', pts: -3, icon: '📋' },
-  { id: 'p_noise', name: '騒音計を持つ人', quote: 'デシベル測ってるぞ！', kind: 'hazard', pts: -3, icon: '📢' },
-  { id: 'p_paperwork', name: '書類不備を責める係', quote: 'ハンコが斜めです！', kind: 'hazard', pts: -3, icon: '📑' },
-  { id: 'p_cut', name: '予算削減派の議員', quote: '花火より道路修繕だ！', kind: 'hazard', pts: -3, icon: '🏛️' },
-  { id: 'p_preacher', name: '説教が長いご隠居', quote: 'わしが若い頃はなぁ…', kind: 'hazard', pts: -3, icon: '🗯️' },
+  { id: 'p_complainer', name: '花火反対の頑固者', quote: '音がうるさいんだよ！', kind: 'hazard', pts: -3, icon: '⚠️' },
+  { id: 'p_advisor', name: '厳格な町内顧問', quote: '前例がない。却下だ！', kind: 'hazard', pts: -3, icon: '📋' },
+  { id: 'p_noise', name: '騒音計を持つ人', quote: '騒音を測ってるぞ！', kind: 'hazard', pts: -3, icon: '📢' },
+  { id: 'p_paperwork', name: '書類不備を責める係', quote: '印鑑がずれてる！', kind: 'hazard', pts: -3, icon: '📑' },
+  { id: 'p_cut', name: '予算を削る議員', quote: '花火より道路修繕だ！', kind: 'hazard', pts: -3, icon: '🏛️' },
+  { id: 'p_preacher', name: '説教が長いご隠居', quote: 'わしの若い頃は…', kind: 'hazard', pts: -3, icon: '🗯️' },
 ];
 
 /* ================= Ch.4 Flash Items (2 flyers + 2 lanterns) ================= */

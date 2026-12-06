@@ -71,24 +71,24 @@ export function calcCh4Crowd(roundsCleared) {
 }
 
 const Q2_DURATION_MAP = {
-  sec100: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒コース（序25・中25・目玉25・終25秒）' },
-  sec120: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒コース（中盤45秒）' },
-  sec140: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒コース（中盤45秒・終盤45秒）' },
+  sec100: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒構成（序25・中25・目玉25・終25秒）' },
+  sec120: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒構成（序25・中45・目玉25・終25秒）' },
+  sec140: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒構成（序25・中45・目玉25・終45秒）' },
   // Backwards compatibility with earlier saves
-  sec60: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒コース（序25・中25・目玉25・終25秒）' },
-  sec70: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒コース（中盤45秒）' },
-  sec80: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒コース（中盤45秒・終盤45秒）' },
-  sec30: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒コース（序25・中25・目玉25・終25秒）' },
-  sec40: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒コース（中盤45秒）' },
-  sec50: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒コース（中盤45秒・終盤45秒）' },
-  brisk: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒コース（序25・中25・目玉25・終25秒）' },
-  wave: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒コース（中盤45秒）' },
-  stately: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒コース（中盤45秒・終盤45秒）' },
+  sec60: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒構成（序25・中25・目玉25・終25秒）' },
+  sec70: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒構成（序25・中45・目玉25・終25秒）' },
+  sec80: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒構成（序25・中45・目玉25・終45秒）' },
+  sec30: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒構成（序25・中25・目玉25・終25秒）' },
+  sec40: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒構成（序25・中45・目玉25・終25秒）' },
+  sec50: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒構成（序25・中45・目玉25・終45秒）' },
+  brisk: { durationSec: 100, act1Sec: 25, act2Sec: 25, act3Sec: 25, act4Sec: 25, rhythm: 'brisk', label: '100秒構成（序25・中25・目玉25・終25秒）' },
+  wave: { durationSec: 120, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 25, rhythm: 'wave', label: '120秒構成（序25・中45・目玉25・終25秒）' },
+  stately: { durationSec: 140, act1Sec: 25, act2Sec: 45, act3Sec: 25, act4Sec: 45, rhythm: 'stately', label: '140秒構成（序25・中45・目玉25・終45秒）' },
 };
 
 const MOOD_SUBTITLES = {
   mizuhanabi: '川面に咲く水上花火の夜',
-  senrin: '無数の小花が弾ける千輪の夜',
+  senrin: '無数の小花が開く千輪の夜',
   mangekyo: '多彩な星が瞬く万華鏡の夜',
   joy: '笑顔がはじける夏の夜',
   nostalgia: '故郷の夏を思い出す夜',

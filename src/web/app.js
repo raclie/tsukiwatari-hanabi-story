@@ -1701,9 +1701,9 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
     const answers = {};
 
     const minamiReplies = [
-      '「わぁ、いいですね！想像しただけでワクワクします。では2つ目の質問です！」',
-      '「なるほど、リズムにもこだわりが光りますね！続いて3つ目の質問です！」',
-      '「素敵な想いです…きっと町のみなさんにも届きますよ！さあ、いよいよ最後の質問です！」',
+      '「わぁ、いいですね！想像しただけで胸が躍ります。では2つ目の質問です！」',
+      '「なるほど、リズムへのこだわりが伝わってきますね！続いて3つ目の質問です！」',
+      '「素敵なお気持ちです。きっと町の皆さんにも届きますよ！さあ、いよいよ最後の質問です！」',
     ];
 
     function askSurveyQuestion(qIdx) {
@@ -1750,7 +1750,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
           {
             char: 'hero',
             speaker: '主人公',
-            text: `「今夜の大会の副題は『${outcome.moodSubtitle}』ですね。さあ、いよいよ開演のとき——春から積み上げてきた番組表を確かめましょう！」`,
+            text: `「今夜の大会の副題は『${outcome.moodSubtitle}』ですね。さあ、いよいよ開会のとき——春から積み上げてきた番組表を確かめましょう！」`,
           },
         ],
         {
@@ -2130,7 +2130,7 @@ function renderEnding({ record = true } = {}) {
             badge: '最高評価 Sランク！',
             speaker: '月渡みなみ',
             avatarHtml: '<img src="./assets/portraits/minami.png" alt="月渡みなみ">',
-            quote: `「大成功です！！全${cur.totalShots}発・観客動員 約${Number(cur.audienceCount || 120).toLocaleString('ja-JP')}人なんて地元新聞やラジオでも大評判ですよ！この夏が、ずっと先まで語り継がれる月渡川大花火のはじまりですね！」`,
+            quote: `「大成功です！！全${cur.totalShots}発、観客動員約${Number(cur.audienceCount || 120).toLocaleString('ja-JP')}人とは地元新聞やラジオでも大評判ですよ！この夏は、ずっと先まで語り継がれる月渡川の大花火のはじまりですね！」`,
             voice: 'minami-s',
           }
         : rank === 'A'
@@ -2139,7 +2139,7 @@ function renderEnding({ record = true } = {}) {
               badge: '大盛況 Aランク！',
               speaker: '先輩委員',
               avatarHtml: '<img src="./assets/portraits/senpai.png" alt="先輩委員">',
-              quote: `「安全確認、異常なし！見事な大会だったな…何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発の夜空、一生忘れないよ！」`,
+              quote: `「安全確認、異常なし！見事な大会だったな…何年も俺たちで届け出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`,
               voice: 'senpai-end',
             }
           : rank === 'B'
@@ -2148,7 +2148,7 @@ function renderEnding({ record = true } = {}) {
                 badge: '健闘 Bランク',
                 speaker: '花火師・源さん',
                 avatarHtml: '<img src="./assets/portraits/gensan.png" alt="花火師・源さん">',
-                quote: `「よし、悪くない夜空だったな！昨年の3発から${cur.totalShots}発までしっかり土台ができた。来年はもっとすごい大玉をぶち上げようぜ！」`,
+                quote: `「よし、悪くない夜空だったな！昨年の3発から${cur.totalShots}発までしっかり土台ができた。来年はもっとでかい大玉を打ち上げようぜ！」`,
                 voice: 'gensan-short',
               }
             : {
@@ -2156,7 +2156,7 @@ function renderEnding({ record = true } = {}) {
                 badge: '辛口評価 Cランク',
                 speaker: '商店街のクレーマーおじさん',
                 avatarHtml: '<img src="./assets/portraits/complainer.jpg" alt="商店街のクレーマーおじさん">',
-                quote: `「ほーら見ろ！${cur.totalShots}発そこらでドヤ顔しやがって、俺たちの商店街に花火大会なんて贅沢すぎるんだ！……ま、悔しかったら来年はもうちっとマシな玉を見せてみろよな！」`,
+                quote: `「ほら見ろよ！${cur.totalShots}発そこらで得意げな顔しやがって、うちの商店街に花火大会なんて贅沢すぎるんだ！……ま、悔しかったら来年はもうちょっとマシな玉を見せてみろよな！」`,
                 voice: 'complainer',
               };
 
@@ -2184,26 +2184,26 @@ function renderEnding({ record = true } = {}) {
     [
       '先輩委員',
       rank === 'A'
-        ? `「打ち上げから片付けまで、事故ゼロ・笑顔満点だ。来年からもこの体制でしっかり続けていこう！」`
+        ? `「打ち上げから片付けまで、事故ゼロ、笑顔満点だ。来年もこの調子でしっかり続けていこう！」`
         : cur.totalShots >= 70
-          ? `「安全確認、異常なし！…いやぁ、何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発の夜空、一生忘れないよ。」`
-          : `「安全確認、異常なし！昨年の3発から${cur.totalShots}発へ——確かに一歩、月渡川に灯が戻ってきたな。おつかれさま！」`,
+          ? `「安全確認、異常なし！…いやぁ、何年も俺たちで届け出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`
+          : `「安全確認、異常なし！昨年の3発から${cur.totalShots}発へ——確かに一歩だ、月渡川に灯が戻ってきたな。よくやった。」`,
     ],
     [
       '商店街のみんな',
       cur.totalShots >= 70
-        ? `「クライマックスの${cur.climaxShots}発一気打ち、鳥肌が立ったよ！全${cur.totalShots}発、本当にありがとう！」`
-        : `「昨年の3発から${cur.totalShots}発まで増えたんだね、胸がいっぱいだよ！」`,
+        ? `「クライマックスの${cur.climaxShots}発連打、鳥肌が立ったよ！全${cur.totalShots}発、本当にありがとう！」`
+        : `「昨年の3発から${cur.totalShots}発まで増えたんだね。胸がいっぱいだよ！」`,
     ],
     [
       '花火師・源さん',
       cur.bigShellCount >= 6
-        ? `「大玉${cur.bigShellCount}発、どれも気持ちよく開いたな。お前と組めてよかったよ！」`
-        : '「いい夜空だったな。また来年も一緒にいい玉を上げよう！」',
+        ? `「大玉${cur.bigShellCount}発、どれも気持ちよく開いたな。お前と組めてよかった。」`
+        : '「いい夜空だったな。また来年も一緒に立派な玉を上げよう！」',
     ],
     [
       '月渡みなみ',
-      `「観客動員 約${audText}人（${cur.crowdLabel}）の大歓声！月渡川の忘れられない夏になりました！」`,
+      `「観客動員約${audText}人！会場から大歓声が上がりました！月渡川の忘れられない夏になりました！」`,
     ],
   ];
 
@@ -2424,7 +2424,7 @@ function downloadCommemorationCard(prog) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#f5d38c';
   ctx.font = `700 22px ${serif}`;
-  ctx.fillText('月渡川河川敷　開催記念証', w / 2, 98);
+  ctx.fillText('月渡川花火大会　開催記念証', w / 2, 98);
 
   ctx.fillStyle = '#fff8ea';
   ctx.font = `700 54px ${serif}`;
@@ -2512,7 +2512,7 @@ function downloadCommemorationCard(prog) {
 
   ctx.fillStyle = 'rgba(200, 210, 232, 0.64)';
   ctx.font = `400 17px ${sans}`;
-  ctx.fillText('月渡川花火大会 — はじまりの夏  #月渡川花火大会', w / 2, 566);
+  ctx.fillText('月渡川花火大会 — はじまりの夏', w / 2, 566);
 
   const link = document.createElement('a');
   link.download = `tsukiwatari-hanabi-rank-${rank}.png`;
@@ -2522,10 +2522,10 @@ function downloadCommemorationCard(prog) {
 
 function shareEndingToX(prog) {
   const rank = prog.evaluation?.overallRank || 'C';
-  const secretPart = prog.secret?.name ? `／目玉玉「${prog.secret.name}」` : '';
+  const secretPart = prog.secret?.name ? `｜目玉は「${prog.secret.name}」` : '';
   const lines = [
     `『月渡川花火大会 — はじまりの夏』をクリア！`,
-    `総合評価【${rank}ランク】 全${prog.totalShots}発・${prog.varietyCount}品目・大玉${prog.bigShellCount}発・動員約${Number(prog.audienceCount || 120).toLocaleString('ja-JP')}人${secretPart}`,
+    `総合評価【${rank}ランク】｜全${prog.totalShots}発・${prog.varietyCount}品目・大玉${prog.bigShellCount}発・動員約${Number(prog.audienceCount || 120).toLocaleString('ja-JP')}人${secretPart}`,
     `#月渡川花火大会 #デプロイナウ`,
   ];
   const loc = window.location.href;
