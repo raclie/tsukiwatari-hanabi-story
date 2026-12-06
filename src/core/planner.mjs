@@ -487,28 +487,38 @@ export function buildStoryProgram(storyState = createInitialStoryState(), seed =
   //    Followed by +16s after actsTotalMs (~6s final shell finish + 10s quiet wait!)
   const climaxStartAt = act3EndMs + 200;
   const finaleEndAt = actsTotalMs - 1000;
-  const finalSalvoCount = Math.min(climaxCount, totalShots >= 20 ? 5 : totalShots >= 6 ? 3 : 2);
+  const finalSalvoCount =
+    survey.climaxId === 'single_grand'
+      ? 1
+      : survey.climaxId === 'starmine_rush'
+        ? Math.min(climaxCount, totalShots >= 12 ? 3 : 2)
+        : Math.min(climaxCount, totalShots >= 20 ? 5 : totalShots >= 6 ? 3 : 2);
   const preSalvoCount = Math.max(0, climaxCount - finalSalvoCount);
 
   for (let j = 0; j < climaxCount; j++) {
     if (j >= preSalvoCount) {
-      times.push(finaleEndAt);
+      if (survey.climaxId === 'starmine_rush') {
+        const offsetFromEnd = climaxCount - 1 - j;
+        times.push(Math.max(climaxStartAt, finaleEndAt - offsetFromEnd * 220));
+      } else {
+        times.push(finaleEndAt);
+      }
       continue;
     }
     if (survey.climaxId === 'single_grand') {
-      const swellEnd = Math.max(climaxStartAt + 400, finaleEndAt - 1200);
+      const swellEnd = Math.max(climaxStartAt + 400, finaleEndAt - 2200);
       const frac = preSalvoCount <= 1 ? 0 : j / (preSalvoCount - 1);
-      times.push(climaxStartAt + Math.round((swellEnd - climaxStartAt) * Math.pow(frac, 0.85)));
+      times.push(climaxStartAt + Math.round((swellEnd - climaxStartAt) * frac));
     } else if (survey.climaxId === 'wide_bloom') {
       const waveIdx = Math.floor(j / 3);
       const waveCount = Math.max(1, Math.ceil(preSalvoCount / 3));
-      const swellEnd = Math.max(climaxStartAt + 400, finaleEndAt - 900);
+      const swellEnd = Math.max(climaxStartAt + 400, finaleEndAt - 1400);
       const frac = waveCount <= 1 ? 1 : waveIdx / (waveCount - 1);
       times.push(climaxStartAt + Math.round((swellEnd - climaxStartAt) * frac));
     } else {
-      const swellEnd = Math.max(climaxStartAt + 400, finaleEndAt - 450);
+      const swellEnd = Math.max(climaxStartAt + 400, finaleEndAt - 700);
       const frac = preSalvoCount <= 1 ? 0 : j / (preSalvoCount - 1);
-      const curved = 1 - Math.pow(1 - frac, 1.45);
+      const curved = 1 - Math.pow(1 - frac, 2.2);
       times.push(climaxStartAt + Math.round((swellEnd - climaxStartAt) * curved));
     }
   }
@@ -611,12 +621,18 @@ export function buildStoryProgram(storyState = createInitialStoryState(), seed =
 
     let lane;
     if (i >= totalShots - finalSalvoCount) {
-      const salvoLanes = ['left', 'center', 'right', 'left', 'right'];
-      lane = salvoLanes[(i - (totalShots - finalSalvoCount)) % salvoLanes.length];
+      if (survey.climaxId === 'single_grand') {
+        lane = 'center';
+      } else {
+        const salvoLanes = ['left', 'center', 'right', 'left', 'right'];
+        lane = salvoLanes[(i - (totalShots - finalSalvoCount)) % salvoLanes.length];
+      }
     } else if (isFeature) {
       // Spread Act 3 special shells wide across left / center / right so each wave fills the sky!
       const featLanes = isMangekyoFeature ? ['left', 'center', 'right'] : ['center', 'left', 'right', 'center'];
       lane = featLanes[(i - act2Boundary) % featLanes.length];
+    } else if (isClimax && survey.climaxId === 'single_grand') {
+      lane = isBig ? 'center' : ['center', 'left', 'right'][(i - mainCount) % 3];
     } else if (isClimax && survey.climaxId === 'wide_bloom') {
       lane = ['left', 'center', 'right'][(i - mainCount) % 3];
     } else if (isClimax) {

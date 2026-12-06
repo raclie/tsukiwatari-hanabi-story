@@ -116,19 +116,19 @@ export const SURVEY_QUESTIONS = [
     options: [
       {
         id: 'warm',
-        label: '赤・桃・橙多め（にぎやかな夏祭り色）',
+        label: 'にぎやかな夏祭り色（赤・桃・橙多め）',
         hint: '紅・桃・橙金などの暖色系がメインの構成です',
         taste: 'festival',
       },
       {
         id: 'gold',
-        label: '金・銀多め（しっとり黄金の余韻色）',
+        label: 'しっとり黄金の余韻色（金・銀多め）',
         hint: '黄金・銀・白金などの落ち着いた光がメインの構成です',
         taste: 'golden',
       },
       {
         id: 'cool',
-        label: '青・緑・紫多め（涼しげな星空の色）',
+        label: '涼しげな星空の色（青・緑・紫多め）',
         hint: '青・翠・紫などの寒色系がメインの構成です',
         taste: 'starlight',
       },
@@ -188,21 +188,21 @@ export const SURVEY_QUESTIONS = [
     options: [
       {
         id: 'single_grand',
-        label: '大玉揃い打ちフィナーレ（大玉を一斉に並べて余韻で締める）',
-        hint: '終景で大玉が一斉に並んで夜空を彩る構成です',
-        climaxLabel: '大玉揃い打ちフィナーレ',
+        label: '一発ずつ、大玉でじっくり締める（余韻フィナーレ）',
+        hint: '間合いをとって中央に大玉を上げ、最後の1発で静かに余韻を残す構成です',
+        climaxLabel: '一発ずつ大玉で締める（余韻フィナーレ）',
       },
       {
         id: 'starmine_rush',
-        label: '連発スターマイン（左右から中央へ畳みかけて一斉締め）',
-        hint: '終景で左右から中央へ畳みかける連発構成です',
-        climaxLabel: '左右畳みかけ連発→一斉締め',
+        label: 'だんだん速くなる連発スターマイン（加速ラッシュ）',
+        hint: '左右から中央へテンポがどんどん加速し、一気に畳みかける構成です',
+        climaxLabel: '加速する連発スターマイン（畳みかけ）',
       },
       {
         id: 'wide_bloom',
-        label: 'ワイド一斉打ちフィナーレ（夜空いっぱいに光を重ねる）',
-        hint: '終景で夜空いっぱいに光が広がるワイド一斉打ち構成です',
-        climaxLabel: '夜空ワイド一斉打ちフィナーレ',
+        label: '左・中央・右の3発同時ワイド一斉打ち（大団円）',
+        hint: '3か所同時打ちを繰り返し、最後は5発同時打ちで夜空を埋め尽くす構成です',
+        climaxLabel: '3か所同時ワイド一斉打ち（大団円）',
       },
     ],
   },
@@ -254,9 +254,9 @@ export const TASTES = {
 };
 
 export const CLIMAX_LABELS = {
-  single_grand: '大玉揃い打ちフィナーレ',
-  starmine_rush: '左右畳みかけ連発→一斉締め',
-  wide_bloom: '夜空ワイド一斉打ちフィナーレ',
+  single_grand: '一発ずつ大玉で締める（余韻フィナーレ）',
+  starmine_rush: '加速する連発スターマイン（畳みかけ）',
+  wide_bloom: '3か所同時ワイド一斉打ち（大団円）',
 };
 
 /* ================= Ch.1 Characters (42 lively shopping-street characters!) ================= */
