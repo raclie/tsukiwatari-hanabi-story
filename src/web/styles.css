@@ -4922,12 +4922,13 @@ body.ruby-off .choice-hint {
   .vn-title-screen {
     padding: 64px 14px 20px;
   }
-  /* 花火鑑賞の「タイトルへ戻る」をモバイル時は上端中央へ（左上HUD・右上設定・下部モーダルすべてと非干渉） */
+  /* 花火鑑賞の「タイトルへ戻る」をモバイル時は右上「設定」のすぐ左へ（左上景タイトル・右上設定・下部モーダルすべてと非干渉） */
   .watch-return-bar {
     top: calc(10px + env(safe-area-inset-top, 0px));
-    left: 50%;
+    left: auto;
+    right: 88px;
     bottom: auto;
-    transform: translateX(-50%);
+    transform: none;
   }
   /* 会話画面（#screen-story）上部バーの縦割れ防止 */
   .vn-topbar {
@@ -4949,9 +4950,12 @@ body.ruby-off .choice-hint {
     font-size: 0.74rem;
     padding: 5px 10px;
   }
-  /* 立ち絵が会話ウィンドウで隠れないよう少し上へ引き上げ */
+  /* 立ち絵が375×667の会話ウィンドウで隠れないよう顔〜肩をしっかり上に配置 */
   .vn-character-layer {
-    bottom: 228px;
+    bottom: min(44dvh, 305px);
+  }
+  .vn-portrait-img {
+    max-height: 36dvh;
   }
   /* 会話ウィンドウの話者名バッジとオート/履歴/早送りボタンの非干渉化 */
   .vn-textbox {
