@@ -25,7 +25,7 @@ import {
   setBgmTheme,
   stopVoice,
   unlockAudio,
-} from './audio-manager.js';
+} from './audio-manager.js?v=20261206e';
 import { createAtmosphereRenderer } from './atmosphere.js';
 import { LANTERN_GARLAND_SVG, STATUS_ICON_SVG, UI_SVG } from './icons.js';
 import { applyRubyHtml, tokenizeRubyText } from './ruby.js';
