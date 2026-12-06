@@ -415,6 +415,10 @@ function updateTitleResumeButton() {
   resumeBtn.classList.toggle('primary', inProgress);
   resumeBtn.classList.toggle('secondary', !inProgress);
   openBtn.classList.toggle('primary', !inProgress);
+  const firstTip = $('title-first-tip');
+  if (firstTip) {
+    firstTip.hidden = inProgress || (rec.playCount || 0) > 0;
+  }
   openBtn.classList.toggle('secondary', inProgress);
   if (chSel) {
     const clearedAll = (rec.playCount || 0) > 0;
@@ -1730,6 +1734,29 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         text: `「${q.title.replace(/^Q\d+\.\s*/, '')}」`,
       });
 
+      const CH5_MEMORY_REPLIES = {
+        q1: {
+          warm: '「四月の商店街で、甘味処の女将さんが『昔は赤い花火がいちばん人気だった』と笑っていたんです。あの賑わいを夜空いっぱいに咲かせます！」',
+          gold: '「六月の川辺で源さんが見せてくれた、黄金の余韻が忘れられなくて。静かに胸へ沁みる光を主役にしました！」',
+          cool: '「五月の煙火店で工場長が並べてくれた、澄んだ青や緑の玉に惚れ込みました。夏の夜風が涼しく感じる星空にします！」',
+        },
+        q2: {
+          sec100: '「七月に町じゅうへビラを配った若手たちが『最初から最後まで飽きさせない大会にしよう』と張り切ってくれて。テンポ良く駆け抜ける100秒構成です！」',
+          sec120: '「五月に必死で集めた多彩な花火を、お客さんに一つずつ味わってほしくて。中盤をたっぷり取った120秒構成にしました！」',
+          sec140: '「春からずっと裏方を支えてくれた先輩たちの想いも乗せて、中盤も終盤も惜しみなく見せる140秒構成です！」',
+        },
+        q3: {
+          mizuhanabi: '「昨年の寂しい川面を見て、今年こそ月渡川の水面いっぱいに光の花を咲かせたいと思ったんです。目玉は水上花火です！」',
+          senrin: '「商店街の子どもたちが『いっぺんにいっぱい咲くのが見たい！』と目を輝かせていて。夜空じゅうに小花が開く千輪を用意しました！」',
+          mangekyo: '「町のみんなの想いが色とりどりに重なり合ってここまで来たから——宝石みたいに多彩な星が瞬く万華鏡を、今夜の目玉にしました！」',
+        },
+        q4: {
+          single_grand: '「六月の試し打ちで源さんから託された大玉を、一発ずつ噛みしめてほしくて。最後は中央の一発で、静かな余韻を残して締めます！」',
+          starmine_rush: '「春から夏へ、町のみんなと駆け抜けた勢いをそのまま夜空へ乗せたくて。だんだん速くなる連発スターマインで一気に畳みかけます！」',
+          wide_bloom: '「川岸を埋め尽くしてくれた町の人たち全員の頭上に届くように——左・中央・右の3方向同時打ちで、夜空いっぱいの大団円にします！」',
+        },
+      };
+
       playVnScript(lines, () => {
         renderVnChoices(
           q.options.map((opt) => ({
@@ -1737,10 +1764,20 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
             hint: opt.hint,
             onClick: () => {
               answers[q.id] = opt.id;
-              if (qIdx + 1 < SURVEY_QUESTIONS.length) {
-                askSurveyQuestion(qIdx + 1);
+              const memLine = CH5_MEMORY_REPLIES[q.id]?.[opt.id];
+              const proceed = () => {
+                if (qIdx + 1 < SURVEY_QUESTIONS.length) {
+                  askSurveyQuestion(qIdx + 1);
+                } else {
+                  finishSurvey();
+                }
+              };
+              if (memLine) {
+                playVnScript([{ char: 'hero', speaker: '主人公', text: memLine }], proceed, {
+                  waitTapAfterLast: true,
+                });
               } else {
-                finishSurvey();
+                proceed();
               }
             },
           })),
@@ -2402,6 +2439,23 @@ function commitEndingPlanDraft() {
   saveProgress();
 }
 
+let watchBridgeTimer = null;
+
+function hideWatchBridge() {
+  if (watchBridgeTimer) {
+    clearTimeout(watchBridgeTimer);
+    watchBridgeTimer = null;
+  }
+  const el = $('watch-era-bridge');
+  if (!el) return;
+  el.classList.add('fading');
+  watchBridgeTimer = setTimeout(() => {
+    el.hidden = true;
+    el.classList.remove('fading');
+    watchBridgeTimer = null;
+  }, 420);
+}
+
 function openWatchMode(from = 'entry') {
   stopPlayerShow();
   stopTelop();
@@ -2410,6 +2464,22 @@ function openWatchMode(from = 'entry') {
   const wf = $('watchFrame');
   if (wf) wf.src = './watch/index.html';
   showScreen('watch');
+
+  const bridge = $('watch-era-bridge');
+  if (bridge) {
+    if (watchBridgeTimer) {
+      clearTimeout(watchBridgeTimer);
+      watchBridgeTimer = null;
+    }
+    if (from === 'ending') {
+      bridge.classList.remove('fading');
+      bridge.hidden = false;
+      watchBridgeTimer = setTimeout(() => hideWatchBridge(), 2400);
+    } else {
+      bridge.hidden = true;
+      bridge.classList.remove('fading');
+    }
+  }
 }
 
 function downloadCommemorationCard(prog) {
@@ -2988,6 +3058,7 @@ function bindEvents() {
     sfx.vnClick();
     openWatchMode('entry');
   });
+  $('watch-era-bridge')?.addEventListener('click', () => hideWatchBridge());
   $('btn-ending-watch')?.addEventListener('click', () => {
     sfx.vnClick();
     openWatchMode('ending');
