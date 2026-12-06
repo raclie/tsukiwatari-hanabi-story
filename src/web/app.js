@@ -1465,6 +1465,11 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                     [
                       { char: 'senpai', speaker: '先輩委員', text: senpaiReact },
                       {
+                        char: 'minami',
+                        speaker: '月渡みなみ',
+                        text: '「はじめまして！地域レポーターの月渡みなみです。商店街のみなさんが『今年は花火を復活させるんだ』って沸いていましたよ！本番までずっと追いかけさせてくださいね！」',
+                      },
+                      {
                         char: 'hero',
                         speaker: '主人公',
                         text: `「${totalShots}発ぶんも…！商店街のみなさんの温かい気持ちが伝わってきました。次は5月、花火を作る専門のお店『煙火店』へ行って、いろんな種類の花火をお願いしてきましょう！」`,
@@ -1690,6 +1695,11 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                         char: 'senpai',
                         speaker: '先輩委員',
                         text: '「よくやってくれたな！役場への許可も当日の警備体制も、俺達のほうで全部整えたぞ。これで今回の花火大会の規模が全部決まったな！」',
+                      },
+                      {
+                        char: 'minami',
+                        speaker: '月渡みなみ',
+                        text: '「商店街の提灯、町じゅうで噂になっていますよ！次は八月の大会当日——開会直前のインタビュー、よろしくお願いしますね！」',
                       },
                     ],
                     () =>
