@@ -26,6 +26,14 @@
 - `dist/watch/index.html`：上流花火プログラムを無改変のまま複製（花火鑑賞モード）
 - `dist/player/index.html`：上流花火プログラムに `src/adapter/player-bridge.js` を注入（ストーリー本番・タイトル背景再生用）
 
+## 制作体制（AI協働）
+それぞれの得意領域を活かし、複数のAIツールを組み合わせて制作・推敲しています。
+
+- **本編『月渡川花火大会』初期構築**：Claude Code
+- **本編『月渡川花火大会』継続改善**：Codex
+- **本ゲーム版の設計・実装・演出**：Antigravity
+- **日本語文章添削・昭和時代考証校閲**：Sakana AI（Namazu）
+
 ## セットアップ＆実行
 
 ```bash
