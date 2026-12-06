@@ -2448,7 +2448,9 @@ body.ruby-off .choice-hint {
 /* S-rank Ending Event CG Still */
 .ending-cg-still {
   width: 100%;
+  height: 220px;
   max-height: 220px;
+  background: #0a1024;
   object-fit: cover;
   object-position: center 24%;
   border-radius: 8px;
@@ -2456,6 +2458,21 @@ body.ruby-off .choice-hint {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   margin-bottom: 10px;
   display: block;
+}
+
+#screen-ending.active .ending-card-fit {
+  animation: endingCardReveal 0.65s ease both;
+}
+
+@keyframes endingCardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .title-logo {

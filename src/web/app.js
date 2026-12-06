@@ -1107,6 +1107,8 @@ function preloadPortraits() {
     const img = new Image();
     img.src = `./assets/portraits/${id}.png`;
   }
+  const endingStill = new Image();
+  endingStill.src = './assets/bg/title-keyvisual.jpg';
 }
 
 function renderVnChoices(buttons, opts = {}) {
