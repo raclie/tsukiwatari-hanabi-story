@@ -4,9 +4,13 @@ import {
   buildBaselineProgram,
   buildStoryProgram,
   calcCh1Shots,
+  calcCh2BonusShots,
   calcCh2Varieties,
   calcCh3BigShells,
+  calcCh3BonusShots,
+  calcCh4BonusShots,
   calcCh4Crowd,
+  calcStoryShotBreakdown,
   createInitialStoryState,
   resolveSurveyOutcome,
 } from '../src/core/planner.mjs';
@@ -20,31 +24,56 @@ test('baseline prologue program is 15s with 3 shots', () => {
   assert.equal(validateShowPlan(base.playbackPlan).ok, true);
 });
 
-test('Ch.1..Ch.4 calculators map scores cleanly to shots(3..100), varieties(2..12), big shells, and yakatabune', () => {
+test('Ch.1..Ch.4 calculators map scores cleanly to base shots(3..60), S-rank bonuses(+10 each +10 All-S -> 100), varieties(2..18), big shells, and crowd', () => {
   assert.equal(calcCh1Shots(0), 3);
-  assert.equal(calcCh1Shots(33), 52);
-  assert.equal(calcCh1Shots(65), 100);
-  assert.equal(calcCh1Shots(99), 100);
+  assert.equal(calcCh1Shots(33), 32);
+  assert.equal(calcCh1Shots(65), 60);
+  assert.equal(calcCh1Shots(99), 60);
 
   assert.equal(calcCh2Varieties(0), 2);
   assert.equal(calcCh2Varieties(7), 18);
   assert.equal(calcCh2Varieties(99), 18);
+  assert.equal(calcCh2BonusShots(15), 0);
+  assert.equal(calcCh2BonusShots(16), 10);
 
   assert.equal(calcCh3BigShells(0.48), 12);
   assert.equal(calcCh3BigShells(0.70), 10);
   assert.equal(calcCh3BigShells(1.20), 8);
   assert.equal(calcCh3BigShells(3.20), 1);
+  assert.equal(calcCh3BonusShots(8), 0);
+  assert.equal(calcCh3BonusShots(10), 10);
 
   assert.equal(calcCh4Crowd(0).telopLevel, 0);
   assert.equal(calcCh4Crowd(0).audienceCount, 120);
   assert.equal(calcCh4Crowd(4).telopLevel, 4);
   assert.equal(calcCh4Crowd(4).audienceCount, 1200);
+  assert.equal(calcCh4BonusShots(3), 0);
+  assert.equal(calcCh4BonusShots(4), 10);
+
+  const partial = calcStoryShotBreakdown({
+    ch1: { played: true, totalShots: 60 },
+    ch2: { played: true, varietyCount: 16 },
+    ch3: { played: true, bigShellCount: 8 },
+    ch4: { played: true, telopLevel: 4 },
+  });
+  assert.equal(partial.allS, false);
+  assert.equal(partial.totalShots, 80); // 60 + 10(Ch2) + 0(Ch3) + 10(Ch4) + 0(All-S)
+
+  const perfect = calcStoryShotBreakdown({
+    ch1: { played: true, totalShots: 60 },
+    ch2: { played: true, varietyCount: 18 },
+    ch3: { played: true, bigShellCount: 12 },
+    ch4: { played: true, telopLevel: 4 },
+  });
+  assert.equal(perfect.allS, true);
+  assert.equal(perfect.allSBonus, 10);
+  assert.equal(perfect.totalShots, 100); // 60 + 10 + 10 + 10 + 10
 });
 
 test('MAX 100-shot story program uses 15/25/25/35 split, 1:3 8-go big shells in mid/climax, all 4 mangekyo styles, and 10s wait after Act 4', () => {
   const story = {
-    ch1: { played: true, score: 22, totalShots: 100 },
-    ch2: { played: true, solved: 5, varietyCount: 12 },
+    ch1: { played: true, score: 65, totalShots: 60 },
+    ch2: { played: true, solved: 7, varietyCount: 18 },
     ch3: { played: true, stoppedSec: 10.04, diffSec: 0.04, bigShellCount: 12 },
     ch4: { played: true, roundsCleared: 4, telopLevel: 4, audienceCount: 1200, crowdLabel: '満員御礼・大熱狂！' },
     ch5: {

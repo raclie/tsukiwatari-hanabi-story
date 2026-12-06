@@ -6,6 +6,7 @@ import {
   calcCh2Varieties,
   calcCh3BigShells,
   calcCh4Crowd,
+  calcStoryShotBreakdown,
   createInitialStoryState,
   resolveSurveyOutcome,
 } from './core/planner.mjs';
@@ -1451,9 +1452,9 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                   state.story.ch1 = { played: true, score, totalShots };
                   clearActiveMinigame();
                   const senpaiReact =
-                    totalShots >= 90
-                      ? `「うそだろ…本当に ${totalShots}発 分も集めてきたのか！？ 商店街の旦那衆が『あの子に賭けてみよう』って動いてくれたんだな！」`
-                      : totalShots >= 40
+                    totalShots >= 52
+                      ? `「うそだろ…本当に ${totalShots}発 分も集めてきたのか！？ 商店街の旦那衆が『あの子に賭けてみよう』って動いてくれたんだな！ この先の準備でSランクを重ねれば、夢の100発も見えてくるぞ！」`
+                      : totalShots >= 35
                         ? `「おお、すごいじゃないか！商店街のみんなが応援してくれて、今年は一気に ${totalShots}発 も上げられるぞ！」`
                         : `「よく頑張ったな！昨年の3発から ${totalShots}発 へ確かに前へ進んだ。ここからの種目や大玉の工夫で、まだまだ立派な大会にできるぞ！」`;
                   playVnScript(
@@ -1778,13 +1779,14 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       );
     }
 
+    const currentShots = calcStoryShotBreakdown(state.story).totalShots;
     playVnScript(
       [
         {
           char: 'minami',
           speaker: '月渡みなみ',
           voice: 'minami',
-          text: `「こんばんは！地域レポーターの月渡みなみです。4月から追いかけてきた月渡川花火大会、ついに ${ch1Shots}発・観客動員 約${Number(ch4Aud).toLocaleString('ja-JP')}人 までの規模に整いましたね！」`,
+          text: `「こんばんは！地域レポーターの月渡みなみです。4月から追いかけてきた月渡川花火大会、ついに ${currentShots}発・観客動員 約${Number(ch4Aud).toLocaleString('ja-JP')}人 までの規模に整いましたね！」`,
         },
         {
           char: 'minami',
@@ -1874,10 +1876,18 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
     })
     .join('');
 
-  const shots = s.ch1.played ? s.ch1.totalShots : 3;
+  const sb = calcStoryShotBreakdown(s);
+  const shots = sb.totalShots;
   const varieties = s.ch2.played ? s.ch2.varietyCount : 2;
   const bigs = s.ch3.played ? s.ch3.bigShellCount : 0;
   const audience = s.ch4.played ? s.ch4.audienceCount : 120;
+
+  const bonusParts = [];
+  if (sb.ch2Bonus > 0) bonusParts.push('5月S +10発');
+  if (sb.ch3Bonus > 0) bonusParts.push('6月S +10発');
+  if (sb.ch4Bonus > 0) bonusParts.push('7月S +10発');
+  if (sb.allSBonus > 0) bonusParts.push('全S制覇 +10発');
+  const shotsBonusSummary = bonusParts.length > 0 ? `（土台 ${sb.ch1Shots}発 ＋ ${bonusParts.join('・')}）` : '';
 
   const rows = [
     {
@@ -1887,9 +1897,13 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
       before: '3発',
       after: `${shots}発`,
       delta: shots > 3 ? `+${shots - 3}発` : '変化なし',
-      sub: chapterNum === 1 ? `協賛スコア ${s.ch1.score}点` : '4月・商店街の協賛集めで決定',
+      sub:
+        chapterNum === 1
+          ? `協賛スコア ${s.ch1.score}点（土台最大60発 ／ 2〜4話の各S＆全Sで最大100発！）`
+          : shotsBonusSummary || '4月・商店街の協賛集めで決定',
       pendingNote: '4月で決定',
       metric: ev.metrics.shots,
+      bonusNote: chapterNum > 1 && bonusParts.length > 0 ? shotsBonusSummary : '',
     },
     {
       num: 2,
@@ -1954,7 +1968,7 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
             ${rankPill}
           </div>
           <div class="sb-row-val">${valHtml}</div>
-          ${isUpdated ? `<div class="sb-row-sub">${applyRubyHtml(r.sub)}</div>` : ''}
+          ${isUpdated ? `<div class="sb-row-sub">${applyRubyHtml(r.sub)}</div>` : r.bonusNote ? `<div class="sb-row-sub">${applyRubyHtml(r.bonusNote)}</div>` : ''}
         </div>
       `;
     })

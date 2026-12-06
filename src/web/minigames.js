@@ -1,8 +1,11 @@
 import { CH1_PEOPLE, CH4_ITEMS } from './core/constants.mjs';
 import {
   calcCh1Shots,
+  calcCh2BonusShots,
   calcCh2Varieties,
   calcCh3BigShells,
+  calcCh3BonusShots,
+  calcCh4BonusShots,
   calcCh4Crowd,
 } from './core/planner.mjs';
 import { CH1_KIND_SVG, CH4_ITEM_SVG, CH4_THEME_CLASS } from './icons.js';
@@ -341,10 +344,10 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           `,
         },
         {
-          tag: '③ 目標：100発',
+          tag: '③ 目標：60発（Sランク）',
           html: `
             <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
-            <div class="guide-goal">★ 30<ruby>秒<rt>びょう</rt></ruby>で65<ruby>点以上<rt>てんいじょう</rt></ruby> → MAX 100<ruby>発<rt>ぱつ</rt></ruby>！（キー 1〜6 も<ruby>対応<rt>たいおう</rt></ruby>）</div>
+            <div class="guide-goal">★ 65<ruby>点以上<rt>てんいじょう</rt></ruby>でMAX 60<ruby>発<rt>はつ</rt></ruby>！（2〜4<ruby>話<rt>わ</rt></ruby>の各S＋<ruby>全<rt>ぜん</rt></ruby>Sで<ruby>最大<rt>さいだい</rt></ruby>100<ruby>発<rt>ぱつ</rt></ruby>へ！）</div>
           `,
         },
       ],
@@ -538,8 +541,8 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           fromVal: 3,
           toVal: totalShots,
           unit: '発',
-          maxVal: 100,
-          subText: `獲得スコア：${score}点`,
+          maxVal: 60,
+          subText: `獲得スコア：${score}点${totalShots >= 52 ? ' ／ ★ Sランク達成！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って先輩へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ score }),
           secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
@@ -888,7 +891,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
           toVal: varieties,
           unit: '品目',
           maxVal: 18,
-          subText: `達成あみだくじ：Lv.${solved}${maxRungsCleared ? `（横棒${maxRungsCleared}本クリア）` : '（未クリア）'}`,
+          subText: `達成あみだくじ：Lv.${solved}${maxRungsCleared ? `（横棒${maxRungsCleared}本クリア）` : '（未クリア）'}${calcCh2BonusShots(varieties) > 0 ? ' ／ ★ Sランクボーナス：花火＋10発！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って工場長へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ solved, maxRungsCleared }),
           secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
@@ -1415,7 +1418,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
           toVal: bigShells,
           unit: '発',
           maxVal: 12,
-          subText: `記録 ${stoppedSec.toFixed(2)}秒（誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`,
+          subText: `記録 ${stoppedSec.toFixed(2)}秒（誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）${calcCh3BonusShots(bigShells) > 0 ? ' ／ ★ Sランクボーナス：花火＋10発！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って源さんへ報告する →',
           onCommit: isFree
             ? () => opts.onRetry?.()
@@ -1726,7 +1729,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
           toVal: crowd.audienceCount,
           unit: '人',
           maxVal: 1200,
-          subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア（${crowd.crowdLabel}）`,
+          subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア（${crowd.crowdLabel}）${calcCh4BonusShots(crowd.telopLevel) > 0 ? ' ／ ★ Sランクボーナス：花火＋10発！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って青年会へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ roundsCleared }),
           secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
