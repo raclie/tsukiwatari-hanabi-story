@@ -3570,7 +3570,7 @@ body.ruby-off .choice-hint {
     radial-gradient(circle at 50% 45%, #0c1228 0%, #03050d 78%);
   cursor: pointer;
   opacity: 1;
-  transition: opacity 0.75s ease;
+  transition: opacity 1.8s ease;
 }
 
 .vn-prologue-intro.fading {
