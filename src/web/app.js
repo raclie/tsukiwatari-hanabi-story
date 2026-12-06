@@ -9,7 +9,7 @@ import {
   calcStoryShotBreakdown,
   createInitialStoryState,
   resolveSurveyOutcome,
-} from './core/planner.mjs';
+} from './core/planner.mjs?v=20261206v';
 import { validateShowPlan } from './core/validator.mjs';
 import {
   mountCh1SponsorCatch,

@@ -386,17 +386,24 @@ export function buildStoryProgram(storyState = createInitialStoryState(), seed =
   const survey = resolveSurveyOutcome(storyState.ch5?.answers);
   const taste = TASTES[survey.tasteId];
 
-  // 4-Act structure (100s / 120s / 140s courses):
-  //   Act 1 (序盤): 25s | Act 2 (中盤): 25s or 35s | Act 3 (目玉): 25s | Act 4 (終盤): 25s or 35s
-  //   After Act 4 finishes: 10s quiet wait + ~6s final shell bloom/fade (+16s after final launch!)
-  const act1Sec = survey.act1Sec || 25;
-  const act2Sec = survey.act2Sec || 35;
-  const act3Sec = survey.act3Sec || 25;
-  const act4Sec = survey.act4Sec || 25;
-  const durationSec = survey.durationSec || (act1Sec + act2Sec + act3Sec + act4Sec);
+  // 4-Act structure:
+  //   50+ shots: full 100s / 120s / 140s survey courses (+16s afterglow wait)
+  //   <50 shots: proportionally compact duration so modest shows never leave long empty black sky
+  let act1Sec = survey.act1Sec || 25;
+  let act2Sec = survey.act2Sec || 35;
+  let act3Sec = survey.act3Sec || 25;
+  let act4Sec = survey.act4Sec || 25;
+  let durationSec = survey.durationSec || (act1Sec + act2Sec + act3Sec + act4Sec);
+  if (totalShots < 50) {
+    durationSec = clampInt(Math.round(10 + totalShots * 1.3), 12, 76);
+    act1Sec = Math.max(3, Math.round(durationSec * 0.22));
+    act2Sec = Math.max(3, Math.round(durationSec * 0.26));
+    act3Sec = Math.max(3, Math.round(durationSec * 0.26));
+    act4Sec = Math.max(3, durationSec - act1Sec - act2Sec - act3Sec);
+  }
   const actsTotalMs = (act1Sec + act2Sec + act3Sec + act4Sec) * 1000;
-  // Wait 10 full seconds after the last shell finishes (~6s rise+fade + 10s quiet wait = +16s)
-  const AFTERGLOW_EXTRA_MS = 16000;
+  // Wait 10 full seconds after the last shell finishes (~6s rise+fade + 10s quiet wait = +16s for 50+ shots)
+  const AFTERGLOW_EXTRA_MS = totalShots < 50 ? 10000 : 16000;
   const durationMs = actsTotalMs + AFTERGLOW_EXTRA_MS;
 
   const act1EndMs = act1Sec * 1000;
