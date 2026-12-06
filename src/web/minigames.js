@@ -341,10 +341,10 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           `,
         },
         {
-          tag: '③ 満点（MAX 100発）のコツ',
+          tag: '③ 目標：100発',
           html: `
             <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>のゲージが<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとグンと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
-            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：30<ruby>秒<rt>びょう</rt></ruby>で65<ruby>点以上<rt>てんいじょう</rt></ruby> → MAX 100<ruby>発<rt>ぱつ</rt></ruby>！（キー 1〜6 も<ruby>対応<rt>たいおう</rt></ruby>）</div>
+            <div class="guide-goal">★ 30<ruby>秒<rt>びょう</rt></ruby>で65<ruby>点以上<rt>てんいじょう</rt></ruby> → MAX 100<ruby>発<rt>ぱつ</rt></ruby>！（キー 1〜6 も<ruby>対応<rt>たいおう</rt></ruby>）</div>
           `,
         },
       ],
@@ -352,11 +352,11 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
     );
     host.querySelector('#btn-ch1-start').addEventListener('click', () => {
       practiceMode = false;
-      runCountdown(host, '第1話・協賛集め（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+      runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
     });
     host.querySelector('#btn-ch1-practice').addEventListener('click', () => {
       practiceMode = true;
-      runCountdown(host, '第1話・協賛集め（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+      runCountdown(host, '練習 15秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
     });
   }
 
@@ -520,11 +520,11 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         `;
         host.querySelector('#btn-ch1-go-real').addEventListener('click', () => {
           practiceMode = false;
-          runCountdown(host, '第1話・協賛集め（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+          runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
         });
         host.querySelector('#btn-ch1-more-practice').addEventListener('click', () => {
           practiceMode = true;
-          runCountdown(host, '第1話・協賛集め（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+          runCountdown(host, '練習 15秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
         });
         return;
       }
@@ -532,7 +532,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
       showRouletteResult(
         host,
         {
-          heading: isFree ? 'フリープレイ結果・第1話' : '第1話・結果発表！',
+          heading: isFree ? 'フリープレイ結果' : '結果発表',
           label: '総発数',
           fromText: '3発',
           fromVal: 3,
@@ -756,10 +756,10 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
           `,
         },
         {
-          tag: '③ 満点（MAX 全18品目）の目標',
+          tag: '③ 目標：18品目',
           html: `
             <p class="guide-lead"><ruby>制限時間<rt>せいげんじかん</rt></ruby>30<ruby>秒<rt>びょう</rt></ruby>！<ruby>解<rt>と</rt></ruby>いたレベルに応じて、<ruby>柳<rt>やなぎ</rt></ruby>・クロセット・<ruby>冠菊<rt>かむろぎく</rt></ruby>など<ruby>花火<rt>はなび</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>がどんどん<ruby>増<rt>ふ</rt></ruby>えるよ！</p>
-            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：Lv.7（<ruby>横棒<rt>よこぼう</rt></ruby>15<ruby>本<rt>ほん</rt></ruby>）クリアで MAX <ruby>全<rt>ぜん</rt></ruby>18<ruby>品目<rt>ひんもく</rt></ruby>！</div>
+            <div class="guide-goal">★ Lv.7（<ruby>横棒<rt>よこぼう</rt></ruby>15<ruby>本<rt>ほん</rt></ruby>）クリアで MAX 18<ruby>品目<rt>ひんもく</rt></ruby>！</div>
           `,
         },
       ],
@@ -767,11 +767,11 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     );
     host.querySelector('#btn-ch2-start').addEventListener('click', () => {
       practiceMode = false;
-      runCountdown(host, '第2話・あみだくじ早当て（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+      runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
     });
     host.querySelector('#btn-ch2-practice').addEventListener('click', () => {
       practiceMode = true;
-      runCountdown(host, '第2話・あみだくじ早当て（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+      runCountdown(host, '練習 15秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
     });
   }
 
@@ -868,11 +868,11 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         `;
         host.querySelector('#btn-ch2-go-real').addEventListener('click', () => {
           practiceMode = false;
-          runCountdown(host, '第2話・あみだくじ早当て（本番 30秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+          runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
         });
         host.querySelector('#btn-ch2-more-practice').addEventListener('click', () => {
           practiceMode = true;
-          runCountdown(host, '第2話・あみだくじ早当て（練習 15秒）', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+          runCountdown(host, '練習 15秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
         });
         return;
       }
@@ -881,7 +881,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       showRouletteResult(
         host,
         {
-          heading: isFree ? 'フリープレイ結果・第2話' : '第2話・結果発表！',
+          heading: isFree ? 'フリープレイ結果' : '結果発表',
           label: '花火種目',
           fromText: '2品目',
           fromVal: 2,
@@ -1092,10 +1092,10 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
           `,
         },
         {
-          tag: '③ 満点（MAX 大玉12発）の目標',
+          tag: '③ 目標：大玉12発',
           html: `
             <p class="guide-lead">10.00<ruby>秒<rt>びょう</rt></ruby>との<ruby>誤差<rt>ごさ</rt></ruby>が小さいほど、<br><ruby>源<rt>げん</rt></ruby>さんが<ruby>特選<rt>とくせん</rt></ruby>の8<ruby>号玉<rt>ごうだま</rt></ruby>をたくさん<ruby>預<rt>あず</rt></ruby>けてくれるよ！</p>
-            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：<ruby>誤差<rt>ごさ</rt></ruby> ±0.20<ruby>秒以内<rt>びょういない</rt></ruby>の<ruby>神業<rt>かみわざ</rt></ruby>で<br>MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>！</div>
+            <div class="guide-goal">★ <ruby>誤差<rt>ごさ</rt></ruby> ±0.20<ruby>秒以内<rt>びょういない</rt></ruby>の<ruby>神業<rt>かみわざ</rt></ruby>で<br>MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>！</div>
           `,
         },
       ],
@@ -1343,7 +1343,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
       const absDiff = Math.abs(diffSec);
       const rankLabel =
         absDiff <= 0.20
-          ? '★ 神業！完璧な体内時計！（MAX）'
+          ? '★ 神業！完璧な体内時計！'
           : absDiff <= 0.45
             ? '◎ 見事！抜群の間合い感覚！'
             : absDiff <= 0.85
@@ -1392,7 +1392,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
       showRouletteResult(
         actions,
         {
-          heading: isFree ? 'フリープレイ結果・第3話' : '第3話・結果発表！',
+          heading: isFree ? 'フリープレイ結果' : '結果発表',
           label: '大玉（8号玉）',
           fromText: '0発',
           fromVal: 0,
@@ -1525,10 +1525,10 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
           `,
         },
         {
-          tag: '③ 満点（MAX 動員1,200人）の目標',
+          tag: '③ 目標：動員1,200人',
           html: `
             <p class="guide-lead">1<ruby>問<rt>もん</rt></ruby>ごとに <strong>3<ruby>個<rt>こ</rt></ruby> → 4<ruby>個<rt>こ</rt></ruby> → 5<ruby>個<rt>こ</rt></ruby> → 6<ruby>個<rt>こ</rt></ruby></strong> と<ruby>長<rt>なが</rt></ruby>くなる<ruby>全<rt>ぜん</rt></ruby>4ラウンド！<br>クリアするほど<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>観覧客<rt>かんらんきゃく</rt></ruby>とテロップが<ruby>大賑<rt>おおにぎ</rt></ruby>わいになるよ！</p>
-            <div class="guide-goal">★ <ruby>全<rt>ぜん</rt></ruby>4ラウンド制覇で MAX <ruby>動員<rt>どういん</rt></ruby>1,200<ruby>人<rt>にん</rt></ruby> ＆ 賑やかさLv.4！</div>
+            <div class="guide-goal">★ <ruby>全<rt>ぜん</rt></ruby>4ラウンド制覇で MAX <ruby>観客動員<rt>かんきゃくどういん</rt></ruby>1,200<ruby>人<rt>にん</rt></ruby>！</div>
           `,
         },
       ],
@@ -1537,7 +1537,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
     host.querySelector('#btn-ch4-start').addEventListener('click', () => {
       roundIdx = 0;
       roundsCleared = 0;
-      runCountdown(host, '第4話・フラッシュ順番記憶（全4ラウンド）', 'スタート！', startRound, (fn) => cleanups.push(fn));
+      runCountdown(host, '全4ラウンド', 'スタート！', startRound, (fn) => cleanups.push(fn));
     });
   }
 
@@ -1703,15 +1703,15 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
       showRouletteResult(
         host,
         {
-          heading: isFree ? 'フリープレイ結果・第4話' : '第4話・結果発表！',
-          label: '動員見込み',
+          heading: isFree ? 'フリープレイ結果' : '結果発表',
+          label: '観客動員',
           fromText: '約120人',
           fromVal: 120,
           toVal: crowd.audienceCount,
           unit: '人',
           maxVal: 1200,
           subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア（${crowd.crowdLabel}）`,
-          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って報告する →',
+          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って青年会へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ roundsCleared }),
           secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
           onSecondary: isFree ? () => opts.onBack?.() : undefined,

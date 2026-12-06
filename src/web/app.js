@@ -676,7 +676,7 @@ function updateStageShotHud(actualLaunches, program, kind, elapsedMs = 0, durati
     if (remBadge) remBadge.hidden = true;
     if (climaxBadge) climaxBadge.hidden = true;
     if (track) track.hidden = true;
-    if (metaLine) metaLine.textContent = `打揚 ${actualLaunches}発`;
+    if (metaLine) metaLine.textContent = `打ち上げ ${actualLaunches}発`;
     return;
   }
 
@@ -696,11 +696,11 @@ function updateStageShotHud(actualLaunches, program, kind, elapsedMs = 0, durati
     remBadge.classList.toggle('done', remaining === 0 && totalShots > 0);
     remBadge.innerHTML =
       remaining === 0 && totalShots > 0
-        ? '★ 全発打揚完了！'
+        ? '★ 全発打ち上げ完了！'
         : `残り <strong>${remaining}</strong>発`;
   }
   if (metaLine) {
-    metaLine.textContent = `打揚 ${actualLaunches} / ${totalShots}発`;
+    metaLine.textContent = `打ち上げ ${actualLaunches} / ${totalShots}発`;
   }
   if (climaxBadge) {
     if (remaining === 0 && totalShots > 0) {
@@ -1876,7 +1876,7 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
       before: '3発',
       after: `${shots}発`,
       delta: shots > 3 ? `+${shots - 3}発` : '変化なし',
-      sub: chapterNum === 1 ? `協賛スコア ${s.ch1.score}点（最大100発）` : '4月・商店街の協賛集めで決定',
+      sub: chapterNum === 1 ? `協賛スコア ${s.ch1.score}点` : '4月・商店街の協賛集めで決定',
       pendingNote: '4月で決定',
       metric: ev.metrics.shots,
     },
@@ -1887,7 +1887,7 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
       before: '2品目',
       after: `${varieties}品目`,
       delta: varieties > 2 ? `+${varieties - 2}品目` : '変化なし',
-      sub: chapterNum === 2 ? `あみだくじ Lv.${s.ch2.solved} 達成（最大18品目）` : '5月・煙火店の発注ルートで決定',
+      sub: chapterNum === 2 ? `あみだくじ Lv.${s.ch2.solved} 達成` : '5月・煙火店の発注ルートで決定',
       pendingNote: '5月で決定',
       metric: ev.metrics.variety,
     },
@@ -1900,7 +1900,7 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
       delta: bigs > 0 ? `+${bigs}発` : '変化なし',
       sub:
         chapterNum === 3 && s.ch3.stoppedSec != null
-          ? `記録 ${s.ch3.stoppedSec.toFixed(2)}秒（8号玉 最大12発）`
+          ? `記録 ${s.ch3.stoppedSec.toFixed(2)}秒（8号玉）`
           : '6月・源さんの試し打ちで決定',
       pendingNote: '6月で決定',
       metric: ev.metrics.big,
@@ -1908,11 +1908,11 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
     {
       num: 4,
       icon: STATUS_ICON_SVG.crowd,
-      label: '観客動員数',
+      label: '観客動員',
       before: '約120人',
       after: `約${audience.toLocaleString('ja-JP')}人`,
       delta: audience > 120 ? `+${(audience - 120).toLocaleString('ja-JP')}人` : '変化なし',
-      sub: chapterNum === 4 ? `${s.ch4.crowdLabel}（本番テロップ Lv.${s.ch4.telopLevel}）` : '7月・町じゅうの広告で決定',
+      sub: chapterNum === 4 ? s.ch4.crowdLabel : '7月・町じゅうの広告で決定',
       pendingNote: '7月で決定',
       metric: ev.metrics.crowd,
     },
@@ -2130,7 +2130,7 @@ function renderEnding({ record = true } = {}) {
             badge: '最高評価 Sランク！',
             speaker: '月渡みなみ',
             avatarHtml: '<img src="./assets/portraits/minami.png" alt="月渡みなみ">',
-            quote: `「大成功です！！全${cur.totalShots}発・動員約${cur.audienceCount}人なんて地元新聞やラジオでも大評判ですよ！この5ヶ月が、ずっと先まで語り継がれる月渡川大花火のはじまりですね！」`,
+            quote: `「大成功です！！全${cur.totalShots}発・観客動員 約${Number(cur.audienceCount || 120).toLocaleString('ja-JP')}人なんて地元新聞やラジオでも大評判ですよ！この5ヶ月が、ずっと先まで語り継がれる月渡川大花火のはじまりですね！」`,
             voice: 'minami-s',
           }
         : rank === 'A'
@@ -2179,12 +2179,15 @@ function renderEnding({ record = true } = {}) {
     if (spotlightConfig.voice) playVoice(spotlightConfig.voice);
   }
 
+  const audText = Number(cur.audienceCount || 120).toLocaleString('ja-JP');
   const reactionLines = [
     [
       '先輩委員',
-      cur.totalShots >= 70
-        ? `「安全確認、異常なし！…いやぁ、何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発の夜空、一生忘れないよ。」`
-        : `「安全確認、異常なし！昨年の3発から${cur.totalShots}発へ——確かに一歩、月渡川に灯が戻ってきたな。おつかれさま！」`,
+      rank === 'A'
+        ? `「打ち上げから片付けまで、事故ゼロ・笑顔満点だ。来年からもこの体制でしっかり続けていこう！」`
+        : cur.totalShots >= 70
+          ? `「安全確認、異常なし！…いやぁ、何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発の夜空、一生忘れないよ。」`
+          : `「安全確認、異常なし！昨年の3発から${cur.totalShots}発へ——確かに一歩、月渡川に灯が戻ってきたな。おつかれさま！」`,
     ],
     [
       '商店街のみんな',
@@ -2200,7 +2203,7 @@ function renderEnding({ record = true } = {}) {
     ],
     [
       '月渡みなみ',
-      `「動員約${cur.audienceCount}人（${cur.crowdLabel}）の大歓声！月渡川の忘れられない夏になりました！」`,
+      `「観客動員 約${audText}人（${cur.crowdLabel}）の大歓声！月渡川の忘れられない夏になりました！」`,
     ],
   ];
 
@@ -2218,7 +2221,7 @@ function renderEnding({ record = true } = {}) {
         <li>総発数: ${base.totalShots}発</li>
         <li>花火種目: 2品目（菊・牡丹）</li>
         <li>大玉: 0発</li>
-        <li>動員 / 賑やかさ: 約120人（Lv.0）</li>
+        <li>観客動員: 約120人（静かな川辺）</li>
       </ul>
     </div>
     <div class="compare-card highlight">
@@ -2227,7 +2230,7 @@ function renderEnding({ record = true } = {}) {
         <li>総発数: <strong>${cur.totalShots}発（終景 ${cur.climaxShots}発集中）</strong></li>
         <li>花火種目: <strong>${cur.varietyCount}品目${cur.secret ? ` ＋ 特別仕込み玉「${cur.secret.name}」` : ''}</strong></li>
         <li>大玉: <strong>${cur.bigShellCount}発</strong></li>
-        <li>動員 / 賑やかさ: <strong>約${cur.audienceCount}人（${cur.crowdLabel}）</strong></li>
+        <li>観客動員: <strong>約${audText}人（${cur.crowdLabel}）</strong></li>
         <li>演出: <strong>${cur.tasteLabel} ／ ${cur.climaxLabel}</strong></li>
       </ul>
     </div>
@@ -2257,7 +2260,7 @@ function renderEnding({ record = true } = {}) {
       <div class="eqs-chip"><span>${applyRubyHtml('総発数')}</span><strong>3発 → ${cur.totalShots}発</strong></div>
       <div class="eqs-chip"><span>${applyRubyHtml('花火種目')}</span><strong>2品目 → ${cur.varietyCount}品目</strong></div>
       <div class="eqs-chip"><span>${applyRubyHtml('大玉')}</span><strong>0発 → ${cur.bigShellCount}発</strong></div>
-      <div class="eqs-chip"><span>${applyRubyHtml('動員')}</span><strong>約120人 → 約${cur.audienceCount}人</strong></div>
+      <div class="eqs-chip"><span>${applyRubyHtml('観客動員')}</span><strong>約120人 → 約${audText}人</strong></div>
     `;
   }
 
