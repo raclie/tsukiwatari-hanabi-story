@@ -1,0 +1,5 @@
+.env
+.env.*
+.hanabi-local.json
+node_modules/
+dist/

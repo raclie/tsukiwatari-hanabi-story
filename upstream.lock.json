@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "repository": "raclie/tsukiwatari-hanabi",
+  "sourcePath": "works/hanabi/index.html",
+  "commitSha": "872853ec2dac41f2e2df6990207faff906f8075c",
+  "expectedSha256": "687b9a5e74c24a82ac2d037847aba04c8678051f42484ff1132763d322e07e1a",
+  "notes": "正本リポジトリ raclie/tsukiwatari-hanabi の指定コミットから読み取り専用で取得する。通常鑑賞用（dist/watch/）は原本そのまま（現代の月渡川）、ストーリー・タイトル再生用（dist/player/）のみビルド時に接続ブリッジを注入し ?background=1970s で1970年代の川辺を表示する。"
+}

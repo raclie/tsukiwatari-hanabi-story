@@ -1,0 +1,14 @@
+{
+  "name": "tsukiwatari-hanabi-story",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "月渡川花火大会 — はじまりの夏（GMOペパボ「デプロイナウコンテスト」出品作）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify:swap": "node scripts/verify-upstream-swap.mjs"
+  }
+}
