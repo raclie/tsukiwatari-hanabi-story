@@ -12,6 +12,7 @@
       'ui',
       'setBtn',
       'setPanel',
+      'capBar',
       'sceneTitle',
       'cards',
       'startOverlay',
@@ -21,6 +22,10 @@
       'billPreview',
       'openingChoices',
     ];
+    const hideStyle = document.createElement('style');
+    hideStyle.textContent =
+      '#ui,#setBtn,#setPanel,#capBar,#sceneTitle,#cards,#startOverlay,#dbg,#programmeDoor,#programmePanel,#billPreview,#openingChoices{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+    document.head.appendChild(hideStyle);
     for (const id of hideIds) {
       const el = document.getElementById(id);
       if (el) {
@@ -99,6 +104,7 @@
     'ui',
     'setBtn',
     'setPanel',
+    'capBar',
     'sceneTitle',
     'cards',
     'startOverlay',
@@ -108,6 +114,10 @@
     'billPreview',
     'openingChoices',
   ];
+  const hideStyle = document.createElement('style');
+  hideStyle.textContent =
+    '#ui,#setBtn,#setPanel,#capBar,#sceneTitle,#cards,#startOverlay,#dbg,#programmeDoor,#programmePanel,#billPreview,#openingChoices{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  document.head.appendChild(hideStyle);
   for (const id of hideIds) {
     const el = document.getElementById(id);
     if (el) {

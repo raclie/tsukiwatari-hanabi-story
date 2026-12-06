@@ -458,9 +458,16 @@ function startTelop(program, kind = 'final') {
     ? '昨年の月渡川 ・ まばらな観覧客'
     : `動員 約${program.audienceCount}人 ・ ${program.crowdLabel || '川辺の観覧席'}`;
 
-  const laneCount = isPrologue ? 1 : level >= 4 ? 3 : level >= 2 ? 2 : 1;
-  const intervalMs = isPrologue ? 5400 : [4800, 3400, 2300, 1600, 1150][level] || 4800;
-  const durationSec = isPrologue ? 18 : [16.5, 15.5, 14.5, 13.5, 12.5][level] || 16;
+  const isNarrow = window.innerWidth <= 640;
+  const laneCount = isPrologue ? 1 : isNarrow ? (level >= 3 ? 2 : 1) : level >= 4 ? 3 : level >= 2 ? 2 : 1;
+  const baseInterval = isPrologue ? 5400 : [4800, 3400, 2300, 1600, 1150][level] || 4800;
+  // スマホ幅では1レーンあたりの間隔を十分空け、文字同士が絶対に重ならないようにする
+  const intervalMs = isNarrow ? Math.max(baseInterval, laneCount === 2 ? 3200 : 5200) : baseInterval;
+  const durationSec = isPrologue
+    ? isNarrow
+      ? 12
+      : 18
+    : (isNarrow ? [11.5, 11, 10.5, 10, 9.5][level] : [16.5, 15.5, 14.5, 13.5, 12.5][level]) || 12;
 
   const lanesWrap = $('telop-lanes');
   lanesWrap.innerHTML = '';
