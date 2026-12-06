@@ -378,7 +378,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
       <div class="game-hud">
         <span class="hud-stat" id="ch1-time-hud">${practiceMode ? '【練習】残り <strong>15.0秒</strong>' : '残り <strong>30.0秒</strong>'}</span>
         <span class="hud-stat">スコア <strong id="ch1-score">0点</strong></span>
-        <span id="ch1-combo" class="combo-pill" hidden>0 COMBO</span>
+        <span id="ch1-combo" class="combo-pill">0 連続！</span>
         ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch1-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
       </div>
       <div class="mg-timebar" aria-hidden="true"><i id="ch1-timebar-fill" style="width:100%;"></i></div>
@@ -638,7 +638,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
 
       const comboEl = host.querySelector('#ch1-combo');
       if (comboEl) {
-        comboEl.hidden = combo < 3;
+        comboEl.classList.toggle('is-visible', combo >= 3);
         if (combo >= 3) comboEl.textContent = `${combo} 連続！`;
       }
 
