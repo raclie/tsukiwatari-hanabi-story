@@ -2318,7 +2318,8 @@ function renderEnding({ record = true } = {}) {
     if (spotlightConfig.voice) playVoice(spotlightConfig.voice);
   }
 
-  const audText = Number(cur.audienceCount || 120).toLocaleString('ja-JP');
+  const audCount = Number(cur.audienceCount || 120);
+  const audText = audCount.toLocaleString('ja-JP');
   const reactionLines = [
     [
       '先輩委員',
@@ -2326,23 +2327,35 @@ function renderEnding({ record = true } = {}) {
         ? `「打ち上げから片付けまで、事故ゼロ、笑顔満点だ。来年もこの調子でしっかり続けていこう！」`
         : cur.totalShots >= 70
           ? `「安全確認、異常なし！…いやぁ、何年も俺たちで届け出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`
-          : `「安全確認、異常なし！昨年の3発から${cur.totalShots}発へ——確かに一歩だ、月渡川に灯が戻ってきたな。よくやった。」`,
+          : cur.totalShots > 3
+            ? `「安全確認、異常なし！昨年の3発から${cur.totalShots}発へ——確かに一歩だ、月渡川に灯が戻ってきたな。よくやった。」`
+            : '「安全確認、異常なし。今年も3発と小さな大会だったが、灯を消さずに繋いだことに意味がある。次こそ大きく立て直そう！」',
     ],
     [
       '商店街のみんな',
       cur.totalShots >= 70
         ? `「クライマックスの${cur.climaxShots}発連打、鳥肌が立ったよ！全${cur.totalShots}発、本当にありがとう！」`
-        : `「昨年の3発から${cur.totalShots}発まで増えたんだね。胸がいっぱいだよ！」`,
+        : cur.totalShots >= 20
+          ? `「昨年の3発から${cur.totalShots}発まで増えたんだね。胸がいっぱいだよ！」`
+          : cur.totalShots > 3
+            ? `「まだ${cur.totalShots}発の小ぶりな大会だけど、昨年より増えたのが嬉しいね。来年も応援するよ！」`
+            : '「今年も3発だったけれど、こうして夜空に上がってくれてほっとしたよ。来年こそ商店街みんなで盛り上げようね！」',
     ],
     [
       '花火師・源さん',
       cur.bigShellCount >= 6
         ? `「大玉${cur.bigShellCount}発、どれも気持ちよく開いたな。お前と組めてよかった。」`
-        : '「いい夜空だったな。また来年も一緒に立派な玉を上げよう！」',
+        : cur.bigShellCount >= 1
+          ? `「大玉${cur.bigShellCount}発、まずは悪くない手応えだ。来年はもっとでかい玉を任せてやるからな！」`
+          : '「今年は大玉までは届かなかったが、火を絶やさなかっただけ上出来だ。次は試し打ちで腕を見せてくれよ！」',
     ],
     [
       '月渡みなみ',
-      `「観客動員約${audText}人！会場から大歓声が上がりました！月渡川の忘れられない夏になりました！」`,
+      audCount >= 900
+        ? `「観客動員約${audText}人！会場から大歓声が上がりました！月渡川の忘れられない夏になりました！」`
+        : audCount >= 400
+          ? `「観客動員約${audText}人！川辺にたくさんの笑顔と拍手が広がっていましたよ。来年がますます楽しみです！」`
+          : `「今夜の観客は約${audText}人。まだ静かな川辺でしたが、集まったみなさんは夜空を見上げて微笑んでいましたよ。次こそ大きく咲かせましょう！」`,
     ],
   ];
 
