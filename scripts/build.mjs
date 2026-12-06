@@ -103,6 +103,21 @@ function copyDirRecursive(srcDir, destDir) {
   }
 }
 
+export function resolveLocalRepoPath(options = {}, lock = {}) {
+  if (options.localRepoPath) return options.localRepoPath;
+  if (process.env.HANABI_LOCAL_REPO) return process.env.HANABI_LOCAL_REPO;
+  const localConfigPath = path.join(ROOT_DIR, '.hanabi-local.json');
+  if (fs.existsSync(localConfigPath)) {
+    try {
+      const localCfg = JSON.parse(fs.readFileSync(localConfigPath, 'utf8'));
+      if (localCfg?.localRepoPath) return localCfg.localRepoPath;
+    } catch {
+      // ignore invalid optional local override
+    }
+  }
+  return lock.localRepoPath || null;
+}
+
 export async function readUpstreamSource({ localRepoPath, repository, commitSha, sourcePath }) {
   if (localRepoPath && fs.existsSync(localRepoPath)) {
     return readUpstreamFromGit({ localRepoPath, commitSha, sourcePath });
@@ -112,7 +127,8 @@ export async function readUpstreamSource({ localRepoPath, repository, commitSha,
   const res = await fetch(rawUrl);
   if (!res.ok) {
     throw new Error(
-      `[build] GitHubからの取得に失敗しました (${res.status} ${res.statusText}): ${rawUrl}`
+      `[build] GitHubからの取得に失敗しました (${res.status} ${res.statusText}): ${rawUrl}\n` +
+      `  ローカルに上流リポジトリがある場合は環境変数 HANABI_LOCAL_REPO または .hanabi-local.json でパスを指定してください。`
     );
   }
   return Buffer.from(await res.arrayBuffer());
@@ -126,7 +142,7 @@ export async function runBuild(options = {}) {
   const commitSha = options.commitSha || lock.commitSha;
   const expectedSha256 =
     options.expectedSha256 !== undefined ? options.expectedSha256 : lock.expectedSha256;
-  const localRepoPath = options.localRepoPath || lock.localRepoPath;
+  const localRepoPath = resolveLocalRepoPath(options, lock);
   const sourcePath = options.sourcePath || lock.sourcePath;
   const repository = lock.repository;
 
@@ -204,6 +220,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     else if (args[i] === '--allow-any-sha') opts.expectedSha256 = null;
     else if (args[i] === '--out' && args[i + 1]) opts.outDir = path.resolve(args[++i]);
     else if (args[i] === '--lock' && args[i + 1]) opts.lockPath = path.resolve(args[++i]);
+    else if (args[i] === '--local-repo' && args[i + 1]) opts.localRepoPath = path.resolve(args[++i]);
   }
   try {
     const manifest = await runBuild(opts);

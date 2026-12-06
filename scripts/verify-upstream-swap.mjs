@@ -1,13 +1,16 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT_DIR, runBuild } from './build.mjs';
+import { ROOT_DIR, resolveLocalRepoPath, runBuild } from './build.mjs';
 
 const PRIMARY_COMMIT = '64a854394813e5f5dc1d59fd589bbe62392f7de1';
 const SECONDARY_COMMIT = 'c9f16dd209bb27b4c967b154462ad324b8714300';
 
 const lock = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'upstream.lock.json'), 'utf8'));
-const repo = lock.localRepoPath;
+const repo = resolveLocalRepoPath({}, lock);
+if (!repo) {
+  throw new Error('ローカルの上流リポジトリパスが設定されていません（HANABI_LOCAL_REPO または .hanabi-local.json を指定してください）。');
+}
 
 function gitStatusSnapshot() {
   return execFileSync('git', ['-C', repo, 'status', '--porcelain'], { encoding: 'utf8' });
@@ -16,10 +19,10 @@ function gitStatusSnapshot() {
 const statusBefore = gitStatusSnapshot();
 
 console.log('1) 初期候補版 (64a85439) でビルド...');
-const m1 = runBuild({ commitSha: PRIMARY_COMMIT, expectedSha256: null, outDir: path.join(ROOT_DIR, 'dist-verify-v1') });
+const m1 = await runBuild({ commitSha: PRIMARY_COMMIT, expectedSha256: null, outDir: path.join(ROOT_DIR, 'dist-verify-v1') });
 
 console.log('2) 比較用旧版 (c9f16dd2) へ参照のみ差し替えてビルド...');
-const m2 = runBuild({ commitSha: SECONDARY_COMMIT, expectedSha256: null, outDir: path.join(ROOT_DIR, 'dist-verify-v2') });
+const m2 = await runBuild({ commitSha: SECONDARY_COMMIT, expectedSha256: null, outDir: path.join(ROOT_DIR, 'dist-verify-v2') });
 
 if (m1.sourceSha256 === m2.sourceSha256) {
   throw new Error('2つの版の原本SHA-256が同一のため更新検証になりません。');
@@ -30,7 +33,7 @@ if (m1.watchSha256 !== m1.sourceSha256 || m2.watchSha256 !== m2.sourceSha256) {
 }
 
 console.log('3) 元の初期候補版 (64a85439) へ戻して標準 dist/ を再ビルド...');
-const mRestored = runBuild();
+const mRestored = await runBuild();
 
 if (mRestored.sourceSha256 !== m1.sourceSha256) {
   throw new Error('元の版へ戻した再ビルドのSHA-256が一致しません。');
