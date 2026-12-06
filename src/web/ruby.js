@@ -3,6 +3,7 @@ const RUBY_DICT = [
   // Longer compounds first so longest match always wins
   ['月渡川花火大会', 'つきわたりがわはなびたいかい'],
   ['桟敷席', 'さじきせき'],
+  ['見守っ', 'みまもっ'],
   ['町内会長', 'ちょうないかいちょう'],
   ['任され', 'まかされ'],
   ['復活', 'ふっかつ'],

@@ -1468,12 +1468,12 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                       {
                         char: 'minami-casual',
                         speaker: 'みなみ',
-                        text: '「あ、さっき商店街のみなさんと話していた方ですよね？ 私、町内会長の娘のみなみといいます。父から『若い人が花火大会を立て直そうとしてる』って聞いて嬉しくなっちゃって……影ながら応援してますね！」',
+                        text: '「あ、さっき商店街のみなさんと話していた方ですよね？ 私、町内会長の娘のみなみといいます。父から『若い人が花火大会を立て直そうとしてる』って聞いて嬉しくなってしまって……影ながら応援していますね！」',
                       },
                       {
                         char: 'hero',
                         speaker: '主人公',
-                        text: `「${totalShots}発ぶんも…！商店街のみなさんの温かい気持ちが伝わってきました。次は5月、花火を作る専門のお店『煙火店』へ行って、いろんな種類の花火をお願いしてきましょう！」`,
+                        text: `「ありがとうございます、みなみさん！${totalShots}発ぶんも集まって、商店街のみなさんの温かい気持ちが伝わってきました。次は5月、花火を作る専門のお店『煙火店』へ行って、いろんな種類の花火をお願いしてきましょう！」`,
                       },
                     ],
                     () =>
@@ -1834,7 +1834,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
           char: 'minami',
           speaker: '月渡みなみ',
           voice: 'minami',
-          text: `「こんばんは！地域レポーターの月渡みなみです。4月から追いかけてきた月渡川花火大会、ついに ${currentShots}発・観客動員 約${Number(ch4Aud).toLocaleString('ja-JP')}人 までの規模に整いましたね！」`,
+          text: `「こんばんは！地域レポーターの月渡みなみです。春からずっと見守ってきた月渡川花火大会、ついに ${currentShots}発・観客動員 約${Number(ch4Aud).toLocaleString('ja-JP')}人 までの規模に整いましたね！」`,
         },
         {
           char: 'minami',
