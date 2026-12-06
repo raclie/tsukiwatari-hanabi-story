@@ -33,6 +33,7 @@
       </div>
 
       <div class="title-quick-tools">
+        <button id="btn-open-about" type="button" class="vn-icon-btn title-about-btn" title="制作の裏側・フリー素材について">制作の裏側</button>
         <button type="button" class="vn-icon-btn js-global-ruby" aria-pressed="true" title="ふりがなの表示を切り替え">ふりがな ON</button>
         <button type="button" class="vn-icon-btn js-global-mute" aria-pressed="false" title="音のオン・オフを切り替え">音あり</button>
       </div>
@@ -66,7 +67,7 @@
             </span>
             <span class="menu-copy">
               <span class="vn-menu-main">ストーリー <span id="title-first-tip" class="title-first-tip">はじめての方はここから</span></span>
-              <span class="vn-menu-sub">消えかけた花火大会をよみがえらせる転機となる過去の物語と花火大会</span>
+              <span class="vn-menu-sub">1970年代の川辺で花火大会をよみがえらせる物語（約10分）</span>
             </span>
             <span class="menu-chevron" aria-hidden="true">›</span>
           </button>
@@ -80,8 +81,8 @@
               </svg>
             </span>
             <span class="menu-copy">
-              <span class="vn-menu-main">花火鑑賞</span>
-              <span class="vn-menu-sub">現在の月渡川花火大会を鑑賞する</span>
+              <span class="vn-menu-main">花火鑑賞 <span class="title-quick-badge">すぐ観る</span></span>
+              <span class="vn-menu-sub">物語を飛ばして、月渡川の花火大会を今すぐ鑑賞する</span>
             </span>
             <span class="menu-chevron" aria-hidden="true">›</span>
           </button>
@@ -551,6 +552,48 @@
         allow="autoplay"
       ></iframe>
     </section>
+
+    <!-- ========== 制作の裏側・フリー素材モーダル ========== -->
+    <div id="about-overlay" class="vn-status-overlay" hidden>
+      <div class="about-sheet" role="dialog" aria-modal="true" aria-labelledby="about-title">
+        <div class="about-head">
+          <div>
+            <p class="sb-eyebrow">制作の裏側・フリー素材</p>
+            <h2 id="about-title" class="about-title">月渡川花火大会 — はじまりの夏 について</h2>
+          </div>
+          <button type="button" class="vn-icon-btn" id="btn-about-close">閉じる</button>
+        </div>
+
+        <div class="about-body">
+          <section class="about-card">
+            <h3 class="about-card-title">✦ 花火プログラム本体をフリー素材として公開</h3>
+            <p class="about-text">
+              2026年7月からWebGLで作り続けてきた花火プログラム（<code>tsukiwatari-hanabi</code>）を、誰でも自由にWebサイトへ組み込める<strong>フリー素材（MIT）</strong>として2026年12月に公開しました。「まずは花火そのものの美しさを知ってほしい」という思いから、この1970年代の物語ゲームを制作しています。
+            </p>
+            <p class="about-meta">外部ライブラリ依存ゼロ ／ 花火プログラム本体を改変せず連携 ／ 1970年代の河川敷と現代の夜景、両方に対応</p>
+          </section>
+
+          <section class="about-card">
+            <h3 class="about-card-title">✦ 1970年代を守る「昭和NG校閲」ハイライト</h3>
+            <p class="about-text">
+              AIと制作するなかで昭和の川辺に紛れ込んでしまった令和スラングや現代文明を、日本語校閲と実際のプレイテストで片っ端から修正しました。
+            </p>
+            <ul class="about-ng-list">
+              <li><span class="ng-bad">✕ ドヤ顔しやがって</span><span class="ng-arrow">→</span><span class="ng-good">◎ 得意げな顔しやがって</span></li>
+              <li><span class="ng-bad">✕ 防犯ブザー鳴ってて草</span><span class="ng-arrow">→</span><span class="ng-good">◎ 商店街の犬がいっせいに吠えてる！</span></li>
+              <li><span class="ng-bad">✕ スマホ容量ない・LINEで送ろう</span><span class="ng-arrow">→</span><span class="ng-good">◎ フィルム残り2枚・明日学校で自慢しよう</span></li>
+              <li><span class="ng-bad">✕ 開会10分前に色を決める大会</span><span class="ng-arrow">→</span><span class="ng-good">◎ 準備済みの番組を取材する直前インタビューへ</span></li>
+            </ul>
+          </section>
+
+          <div class="about-links">
+            <a class="vn-icon-btn about-link-btn primary" href="https://github.com/raclie/tsukiwatari-hanabi" target="_blank" rel="noopener noreferrer">花火フリー素材（GitHub） ↗</a>
+            <a class="vn-icon-btn about-link-btn" href="https://github.com/raclie/tsukiwatari-hanabi-story/blob/main/docs/COPYEDIT_NG_LOG.md" target="_blank" rel="noopener noreferrer">昭和NG集 全文 ↗</a>
+            <a class="vn-icon-btn about-link-btn" href="https://note.com/raclie/n/ndaca2a620e1f" target="_blank" rel="noopener noreferrer">制作秘話（note） ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="./app.js"></script>

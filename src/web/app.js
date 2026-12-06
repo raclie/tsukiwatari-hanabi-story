@@ -3065,6 +3065,31 @@ function bindEvents() {
     });
   }
 
+  $('btn-open-about')?.addEventListener('click', () => {
+    sfx.vnClick();
+    const ov = $('about-overlay');
+    if (ov) ov.hidden = false;
+  });
+  $('btn-about-close')?.addEventListener('click', () => {
+    sfx.vnClick();
+    const ov = $('about-overlay');
+    if (ov) ov.hidden = true;
+  });
+  $('about-overlay')?.addEventListener('click', (e) => {
+    if (e.target === $('about-overlay')) {
+      sfx.vnClick();
+      $('about-overlay').hidden = true;
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const ov = $('about-overlay');
+      if (ov && !ov.hidden) {
+        sfx.vnClick();
+        ov.hidden = true;
+      }
+    }
+  });
   $('btn-watch-mode')?.addEventListener('click', () => {
     sfx.vnClick();
     openWatchMode('entry');
