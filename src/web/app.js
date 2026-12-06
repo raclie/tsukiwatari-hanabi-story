@@ -2951,6 +2951,10 @@ function bindEvents() {
     sfx.vnClick();
     openWatchMode('ending');
   });
+  $('btn-ending-home')?.addEventListener('click', () => {
+    sfx.vnClick();
+    showScreen('entry');
+  });
   $('btn-ending-save-card')?.addEventListener('click', () => {
     sfx.vnClick();
     const cur = state.activeProgram || buildStoryProgram(state.story, state.seed);
