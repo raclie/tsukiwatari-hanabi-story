@@ -485,10 +485,10 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
               p.kind === 'great'
                 ? '★ +2'
                 : p.kind === 'good'
-                  ? '+1'
+                  ? '¥ +1'
                   : p.kind === 'hazard'
-                    ? '危険 -3'
-                    : '-1秒';
+                    ? '！ 危険 -3'
+                    : '✕ -1秒';
             btn.className = `catch-slot ${p.kind}`;
             btn.disabled = false;
             btn.innerHTML = `
