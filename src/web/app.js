@@ -1476,7 +1476,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                       { char: 'senpai', speaker: '先輩委員', text: senpaiReact },
                       {
                         char: 'minami-casual',
-                        speaker: 'みなみ',
+                        speaker: '月渡みなみ',
                         text: '「あ、さっき商店街のみなさんと話していた方ですよね？ 私、町内会長の娘のみなみといいます。父から『若い人が花火大会を立て直そうとしてる』って聞いて嬉しくなってしまって……影ながら応援していますね！」',
                       },
                       {
@@ -1708,7 +1708,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                       },
                       {
                         char: 'minami-casual',
-                        speaker: 'みなみ',
+                        speaker: '月渡みなみ',
                         text: '「あっ、またお会いしましたね！商店街の提灯、町じゅうで評判になってますよ。……実は八月の大会当日、私、地域レポーターとして開会前の取材を任されたんです。本番の日、改めてよろしくお願いしますね！」',
                       },
                     ],
