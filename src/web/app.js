@@ -345,77 +345,60 @@ function launchFreeMinigame(kind) {
   if (!ov || !host) return;
   setBgmTheme('minigame');
 
-  const showResult = (headline, detail) => {
-    if (typeof freeMinigameCleanup === 'function') {
-      freeMinigameCleanup();
-      freeMinigameCleanup = null;
-    }
-    setBgmTheme('spring');
-    renderMinigameBests();
-    sfx.rouletteLand(true);
-    host.innerHTML = `
-      <div class="free-mg-result">
-        <p class="sb-eyebrow">${applyRubyHtml('フリープレイ結果')}</p>
-        <h3 class="free-mg-headline">${applyRubyHtml(headline)}</h3>
-        <p class="free-mg-detail">${applyRubyHtml(detail)}</p>
-        <div class="action-row" style="justify-content:center; margin-top:16px;">
-          <button type="button" class="vn-action-btn primary" id="btn-free-mg-again">もう一度遊ぶ</button>
-          <button type="button" class="vn-action-btn" id="btn-free-mg-back">ミニゲーム一覧へ戻る</button>
-        </div>
-      </div>
-    `;
-    host.querySelector('#btn-free-mg-again')?.addEventListener('click', () => {
+  const freeOpts = {
+    mode: 'free',
+    onRetry: () => {
       sfx.vnClick();
       launchFreeMinigame(kind);
-    });
-    host.querySelector('#btn-free-mg-back')?.addEventListener('click', () => {
+    },
+    onBack: () => {
       sfx.vnClick();
       closeFreeMinigame();
-    });
+    },
+  };
+
+  const finishFree = (saveFn) => {
+    saveFn();
+    setBgmTheme('spring');
+    renderMinigameBests();
   };
 
   if (kind === 'ch1') {
     $('title-game-badge').textContent = 'フリープレイ・第1話';
     $('title-game-title').textContent = '商店街で協賛金を出してくれる人を捕まえよう';
     ov.hidden = false;
-    freeMinigameCleanup = mountCh1SponsorCatch(host, ({ score }) => {
-      saveMinigameBest('ch1', score);
-      const shots = calcCh1Shots(score);
-      showResult(`換算発数：${shots}発！`, `獲得スコア ${score}点`);
-    });
+    freeMinigameCleanup = mountCh1SponsorCatch(
+      host,
+      ({ score }) => finishFree(() => saveMinigameBest('ch1', score)),
+      freeOpts
+    );
   } else if (kind === 'ch2') {
     $('title-game-badge').textContent = 'フリープレイ・第2話';
     $('title-game-title').textContent = '8月納品OKの煙火店をあみだくじで選ぼう';
     ov.hidden = false;
-    freeMinigameCleanup = mountCh2Amidakuji(host, ({ solved }) => {
-      saveMinigameBest('ch2', solved);
-      const varieties = calcCh2Varieties(solved);
-      showResult(`換算品目：${varieties}品目！`, `達成あみだくじ Lv.${solved}（MAX 18品目）`);
-    });
+    freeMinigameCleanup = mountCh2Amidakuji(
+      host,
+      ({ solved }) => finishFree(() => saveMinigameBest('ch2', solved)),
+      freeOpts
+    );
   } else if (kind === 'ch3') {
     $('title-game-badge').textContent = 'フリープレイ・第3話';
     $('title-game-title').textContent = '源さん流・10.00秒の勘だめしに挑戦！';
     ov.hidden = false;
-    freeMinigameCleanup = mountCh3TenSeconds(host, ({ stoppedSec, diffSec }) => {
-      saveMinigameBest('ch3', diffSec);
-      const bigs = calcCh3BigShells(diffSec);
-      showResult(
-        `換算大玉（8号玉）：${bigs}発！`,
-        `記録 ${stoppedSec.toFixed(2)}秒（誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`
-      );
-    });
+    freeMinigameCleanup = mountCh3TenSeconds(
+      host,
+      ({ diffSec }) => finishFree(() => saveMinigameBest('ch3', diffSec)),
+      freeOpts
+    );
   } else if (kind === 'ch4') {
     $('title-game-badge').textContent = 'フリープレイ・第4話';
     $('title-game-title').textContent = 'ビラと提灯の順番を覚えよう（3→4→5→6個）';
     ov.hidden = false;
-    freeMinigameCleanup = mountCh4FlashMemory(host, ({ roundsCleared }) => {
-      saveMinigameBest('ch4', roundsCleared);
-      const crowd = calcCh4Crowd(roundsCleared);
-      showResult(
-        `換算動員：約${crowd.audienceCount.toLocaleString('ja-JP')}人！`,
-        `フラッシュ記憶 ${roundsCleared}/4 クリア（${crowd.crowdLabel}）`
-      );
-    });
+    freeMinigameCleanup = mountCh4FlashMemory(
+      host,
+      ({ roundsCleared }) => finishFree(() => saveMinigameBest('ch4', roundsCleared)),
+      freeOpts
+    );
   }
 }
 

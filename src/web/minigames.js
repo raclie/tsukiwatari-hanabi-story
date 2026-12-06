@@ -42,11 +42,14 @@ function mountGuideCarousel(container, slides, registerCleanup) {
   const progEl = container.querySelector('#gc-progress');
   const dotEls = [...container.querySelectorAll('.gc-dot')];
 
+  let paused = false;
+
   function restartProgressBar() {
     if (!progEl) return;
     progEl.classList.remove('filling');
     void progEl.offsetWidth;
     progEl.style.animationDuration = `${SLIDE_MS}ms`;
+    progEl.style.animationPlayState = paused ? 'paused' : 'running';
     progEl.classList.add('filling');
   }
 
@@ -61,8 +64,43 @@ function mountGuideCarousel(container, slides, registerCleanup) {
 
   function resetLoop() {
     if (timerId) clearInterval(timerId);
-    timerId = setInterval(() => renderSlide(idx + 1), SLIDE_MS);
+    if (paused) return;
+    timerId = setInterval(() => {
+      if (!paused) renderSlide(idx + 1);
+    }, SLIDE_MS);
   }
+
+  const setPaused = (next) => {
+    paused = next;
+    if (progEl) progEl.style.animationPlayState = paused ? 'paused' : 'running';
+    if (paused) {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    } else {
+      resetLoop();
+    }
+  };
+
+  const wrapEl = container.querySelector('.guide-carousel');
+  wrapEl?.addEventListener('mouseenter', () => setPaused(true));
+  wrapEl?.addEventListener('mouseleave', () => setPaused(false));
+  wrapEl?.addEventListener('focusin', () => setPaused(true));
+  wrapEl?.addEventListener('focusout', () => setPaused(false));
+
+  const onGuideKey = (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      renderSlide(idx - 1);
+      resetLoop();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      renderSlide(idx + 1);
+      resetLoop();
+    }
+  };
+  window.addEventListener('keydown', onGuideKey);
 
   container.querySelector('#gc-prev').addEventListener('click', () => {
     renderSlide(idx - 1);
@@ -81,7 +119,12 @@ function mountGuideCarousel(container, slides, registerCleanup) {
 
   renderSlide(0);
   resetLoop();
-  if (registerCleanup) registerCleanup(() => clearInterval(timerId));
+  if (registerCleanup) {
+    registerCleanup(() => {
+      clearInterval(timerId);
+      window.removeEventListener('keydown', onGuideKey);
+    });
+  }
 }
 
 /**
@@ -143,6 +186,9 @@ function showRouletteResult(host, opts, registerCleanup) {
     subText,
     buttonLabel,
     onCommit,
+    secondaryButtonLabel,
+    onSecondary,
+    onSettled,
   } = opts;
 
   const isMax = maxVal != null && toVal >= maxVal;
@@ -163,6 +209,7 @@ function showRouletteResult(host, opts, registerCleanup) {
     </div>
     <div class="action-row" style="justify-content:center;">
       <button type="button" class="btn-primary btn-lg" id="btn-roulette-commit" disabled>${buttonLabel}</button>
+      ${secondaryButtonLabel ? `<button type="button" class="btn-secondary" id="btn-roulette-secondary" disabled>${secondaryButtonLabel}</button>` : ''}
     </div>
   `;
 
@@ -172,6 +219,7 @@ function showRouletteResult(host, opts, registerCleanup) {
   const subEl = host.querySelector('#roulette-sub');
   const stampEl = host.querySelector('#roulette-max-stamp');
   const commitBtn = host.querySelector('#btn-roulette-commit');
+  const secondaryBtn = host.querySelector('#btn-roulette-secondary');
 
   let settled = false;
   let rafId = 0;
@@ -191,7 +239,9 @@ function showRouletteResult(host, opts, registerCleanup) {
     if (isMax) stampEl.hidden = false;
     subEl.style.opacity = '1';
     commitBtn.disabled = false;
+    if (secondaryBtn) secondaryBtn.disabled = false;
     sfx.rouletteLand(isMax);
+    if (typeof onSettled === 'function') onSettled();
   }
 
   function tick(now) {
@@ -222,7 +272,8 @@ function showRouletteResult(host, opts, registerCleanup) {
   }
 
   card.addEventListener('click', () => settle());
-  commitBtn.addEventListener('click', () => onCommit());
+  commitBtn.addEventListener('click', () => onCommit?.());
+  if (secondaryBtn) secondaryBtn.addEventListener('click', () => onSecondary?.());
   rafId = requestAnimationFrame(tick);
   if (registerCleanup) registerCleanup(() => cancelAnimationFrame(rafId));
 }
@@ -231,7 +282,8 @@ function showRouletteResult(host, opts, registerCleanup) {
  * 第1話（3月・協賛集め）：協賛金を出してくれる人をタップして捕まえるゲーム（30秒）
  * 正解 +1点 / 大正解 +2点 / 不正解 -1秒（じっくりモード対応）
  */
-export function mountCh1SponsorCatch(host, onComplete) {
+export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
+  const isFree = opts.mode === 'free';
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -400,9 +452,9 @@ export function mountCh1SponsorCatch(host, onComplete) {
         if (btn._entryRef !== entry) {
           btn._entryRef = entry;
           if (!entry) {
-            btn.className = 'catch-slot';
+            btn.className = 'catch-slot empty';
             btn.disabled = true;
-            btn.innerHTML = `<span class="slot-keycap">${i + 1}</span><span class="catch-quote">通り道 (${i + 1})</span>`;
+            btn.innerHTML = `<span class="slot-keycap">${i + 1}</span><span class="catch-empty-dot" aria-hidden="true"></span>`;
             btn._lifeBar = null;
           } else {
             const p = entry.person;
@@ -461,7 +513,7 @@ export function mountCh1SponsorCatch(host, onComplete) {
       showRouletteResult(
         host,
         {
-          heading: '第1話・結果発表！',
+          heading: isFree ? 'フリープレイ結果・第1話' : '第1話・結果発表！',
           label: '総発数',
           fromText: '3発',
           fromVal: 3,
@@ -469,8 +521,11 @@ export function mountCh1SponsorCatch(host, onComplete) {
           unit: '発',
           maxVal: 100,
           subText: `獲得スコア：${score}点`,
-          buttonLabel: '結果を持って先輩へ報告する →',
-          onCommit: () => onComplete({ score }),
+          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って先輩へ報告する →',
+          onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ score }),
+          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
+          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          onSettled: isFree ? () => onComplete({ score }) : undefined,
         },
         (fn) => cleanups.push(fn)
       );
@@ -625,7 +680,8 @@ export function mountCh1SponsorCatch(host, onComplete) {
 /**
  * 第2話（4月・煙火店斡旋）：あみだくじ早当てゲーム（30秒）
  */
-export function mountCh2Amidakuji(host, onComplete) {
+export function mountCh2Amidakuji(host, onComplete, opts = {}) {
+  const isFree = opts.mode === 'free';
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -648,18 +704,21 @@ export function mountCh2Amidakuji(host, onComplete) {
         {
           tag: '① 「8月OK」につながる入口を選ぼう',
           html: `
-            <p class="guide-lead">上の<ruby>木札<rt>きふだ</rt></ruby>（①〜④）から、下の<strong>「★ 8月OK」にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！</p>
+            <p class="guide-lead">上のボタン（1〜4）から、下の<strong>「★ 8月OK」にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！</p>
             <div class="guide-diagram">
-              <svg viewBox="0 0 260 72" width="230" height="62" aria-hidden="true">
-                <line x1="35" y1="12" x2="35" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
-                <line x1="95" y1="12" x2="95" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
-                <line x1="155" y1="12" x2="155" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
-                <line x1="215" y1="12" x2="215" y2="58" stroke="#6b83b5" stroke-width="2.5"/>
-                <line x1="35" y1="26" x2="95" y2="26" stroke="#6b83b5" stroke-width="2.5"/>
-                <line x1="95" y1="42" x2="155" y2="42" stroke="#6b83b5" stroke-width="2.5"/>
-                <path d="M 35 12 L 35 26 L 95 26 L 95 42 L 155 42 L 155 58" fill="none" stroke="#f5d38c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                <text x="35" y="9" fill="#f5d38c" font-size="10" text-anchor="middle">①</text>
-                <text x="155" y="70" fill="#8be5c2" font-size="11" font-weight="bold" text-anchor="middle">OK!</text>
+              <svg viewBox="0 0 260 76" width="236" height="68" aria-hidden="true">
+                <line x1="35" y1="16" x2="35" y2="58" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="95" y1="16" x2="95" y2="58" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="155" y1="16" x2="155" y2="58" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="215" y1="16" x2="215" y2="58" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="35" y1="29" x2="95" y2="29" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="95" y1="44" x2="155" y2="44" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M 35 16 L 35 29 L 95 29 L 95 44 L 155 44 L 155 58" fill="none" stroke="#ffd97d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="35" y="11" fill="#ffe39b" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+                <text x="95" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">2</text>
+                <text x="155" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">3</text>
+                <text x="215" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">4</text>
+                <text x="155" y="72" fill="#8be5c2" font-size="10.5" font-weight="bold" text-anchor="middle">★ 8月OK</text>
               </svg>
             </div>
           `,
@@ -794,16 +853,19 @@ export function mountCh2Amidakuji(host, onComplete) {
       showRouletteResult(
         host,
         {
-          heading: '第2話・結果発表！',
+          heading: isFree ? 'フリープレイ結果・第2話' : '第2話・結果発表！',
           label: '花火種目',
           fromText: '2品目',
           fromVal: 2,
           toVal: varieties,
           unit: '品目',
           maxVal: 18,
-          subText: `達成あみだくじ：Lv.${solved}${maxRungsCleared ? `（4択・横棒${maxRungsCleared}本クリア！）` : '（未クリア）'}`,
-          buttonLabel: '結果を持って工場長へ報告する →',
-          onCommit: () => onComplete({ solved, maxRungsCleared }),
+          subText: `達成あみだくじ：Lv.${solved}${maxRungsCleared ? `（横棒${maxRungsCleared}本クリア）` : '（未クリア）'}`,
+          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って工場長へ報告する →',
+          onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ solved, maxRungsCleared }),
+          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
+          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          onSettled: isFree ? () => onComplete({ solved, maxRungsCleared }) : undefined,
         },
         (fn) => cleanups.push(fn)
       );
@@ -951,7 +1013,8 @@ export function mountCh2Amidakuji(host, onComplete) {
 /**
  * 第3話（5〜6月・花火師への技術供与）：打ち上げモーションと同時にカウント開始 → 10.00秒ピッタリを狙う
  */
-export function mountCh3TenSeconds(host, onComplete) {
+export function mountCh3TenSeconds(host, onComplete, opts = {}) {
+  const isFree = opts.mode === 'free';
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -1006,22 +1069,18 @@ export function mountCh3TenSeconds(host, onComplete) {
   function renderView(isPractice = false) {
     cleanupAll();
     host.innerHTML = `
-      <div class="guide-box compact">
-        <div class="guide-steps">
-          <div class="g-step"><span>1</span>0.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>打<rt>う</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ</div>
-          <div class="g-step"><span>2</span>3.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>数字<rt>すうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える</div>
-          <div class="g-step"><span>3</span><strong>10.00<ruby>秒<rt>びょう</rt></ruby></strong>ピッタリで<ruby>押<rt>お</rt></ruby>す！</div>
-        </div>
-        <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：<ruby>誤差<rt>ごさ</rt></ruby> ±0.20<ruby>秒以内<rt>びょういない</rt></ruby>で MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>（1<ruby>回<rt>かい</rt></ruby>だけやり<ruby>直<rt>なお</rt></ruby>しOK）</div>
+      <div class="game-hud">
+        <span class="hud-stat">${isPractice ? '【練習】秒数表示あり' : '【本番】3.00秒から非表示'}</span>
+        <span class="hud-stat">目標 <strong>10.00秒</strong>（±0.20秒でMAX）</span>
       </div>
       <div class="ten-stage" id="ten-stage">
         <canvas class="ten-canvas" id="ten-canvas" width="640" height="220" aria-hidden="true"></canvas>
         <div class="ten-timer" id="ten-timer">0.00 <ruby>秒<rt>びょう</rt></ruby></div>
-        <div class="ten-hint" id="ten-hint">${isPractice ? '【練習モード】秒数を見ながら10秒の感覚をつかめます' : 'ボタンを押して本番の試し打ち開始'}</div>
+        <div class="ten-hint" id="ten-hint">${isPractice ? '秒数を見ながら10秒の感覚をつかもう' : 'ボタン（またはSpaceキー）で打ち上げ開始！'}</div>
       </div>
       <div class="action-row" id="ten-actions" style="justify-content:center;">
-        <button type="button" class="btn-primary btn-lg" id="btn-ten-action">${isPractice ? '練習の打ち上げを開始！' : '本番の試し打ちを開始！'}</button>
-        ${isPractice ? '<button type="button" class="btn-secondary" id="btn-ten-switch">本番へ切り替え</button>' : '<button type="button" class="btn-secondary" id="btn-ten-switch">練習モード（秒数表示あり）</button>'}
+        <button type="button" class="btn-primary btn-lg" id="btn-ten-action">${isPractice ? '練習の打ち上げを開始！' : '打ち上げ開始！'}</button>
+        ${isPractice ? '<button type="button" class="btn-secondary" id="btn-ten-switch">本番へ切り替え</button>' : '<button type="button" class="btn-secondary" id="btn-ten-switch">練習する</button>'}
       </div>
     `;
 
@@ -1242,7 +1301,9 @@ export function mountCh3TenSeconds(host, onComplete) {
       spawnFireworkBurst(absDiff);
       sfx.burst();
       timerEl.textContent = `${stoppedSec.toFixed(2)} 秒`;
-      hintEl.innerHTML = `<strong>${rankLabel}</strong>（10.00秒との誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`;
+      hintEl.innerHTML = isPractice
+        ? `<strong>${rankLabel}</strong>（10.00秒との誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`
+        : `<strong>${rankLabel}</strong>`;
 
       const stageBox = host.querySelector('#ten-stage');
       if (stageBox) {
@@ -1267,8 +1328,8 @@ export function mountCh3TenSeconds(host, onComplete) {
         return;
       }
 
-      const guideEl = host.querySelector('.guide-box');
-      if (guideEl) guideEl.hidden = true;
+      const hudEl = host.querySelector('.game-hud');
+      if (hudEl) hudEl.hidden = true;
       const stageEl = host.querySelector('#ten-stage');
       if (stageEl) stageEl.classList.add('result-compact');
 
@@ -1277,20 +1338,27 @@ export function mountCh3TenSeconds(host, onComplete) {
       showRouletteResult(
         actions,
         {
-          heading: '第3話・結果発表！',
+          heading: isFree ? 'フリープレイ結果・第3話' : '第3話・結果発表！',
           label: '大玉（8号玉）',
           fromText: '0発',
           fromVal: 0,
           toVal: bigShells,
           unit: '発',
           maxVal: 12,
-          subText: `記録 ${stoppedSec.toFixed(2)}秒（10.00秒との誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`,
-          buttonLabel: '結果を持って源さんへ報告する →',
-          onCommit: () => onComplete({ stoppedSec: Number(stoppedSec.toFixed(2)), diffSec }),
+          subText: `記録 ${stoppedSec.toFixed(2)}秒（誤差 ${diffSec >= 0 ? '+' : ''}${diffSec.toFixed(2)}秒）`,
+          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って源さんへ報告する →',
+          onCommit: isFree
+            ? () => opts.onRetry?.()
+            : () => onComplete({ stoppedSec: Number(stoppedSec.toFixed(2)), diffSec }),
+          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
+          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          onSettled: isFree
+            ? () => onComplete({ stoppedSec: Number(stoppedSec.toFixed(2)), diffSec })
+            : undefined,
         },
         (fn) => cleanups.push(fn)
       );
-      if (retriesLeft > 0) {
+      if (!isFree && retriesLeft > 0) {
         const retryBtn = document.createElement('button');
         retryBtn.type = 'button';
         retryBtn.className = 'btn-secondary';
@@ -1336,12 +1404,13 @@ export function mountCh3TenSeconds(host, onComplete) {
           } else {
             clearInterval(cdId);
             sfx.countdown(true);
+            flashAlpha = 0.55;
             phase = 'running';
             startAt = performance.now();
             actionBtn.disabled = false;
             actionBtn.textContent = '今だ！（10.00秒で開花）';
           }
-        }, 700);
+        }, 750);
         cleanups.push(() => clearInterval(cdId));
       } else if (phase === 'running') {
         stopNow();
@@ -1357,7 +1426,8 @@ export function mountCh3TenSeconds(host, onComplete) {
  * 第4話（7月・広告）：フラッシュ選択ゲーム
  * ビラ2種類＋提灯2種類。1回目3個 → 2回目4個 → 3回目5個 → 4回目6個
  */
-export function mountCh4FlashMemory(host, onComplete) {
+export function mountCh4FlashMemory(host, onComplete, opts = {}) {
+  const isFree = opts.mode === 'free';
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -1477,10 +1547,12 @@ export function mountCh4FlashMemory(host, onComplete) {
       sequence.forEach((itemIdx, pos) => {
         const tOn = setTimeout(() => {
           cards[itemIdx].classList.add('lit');
+          dotEls.forEach((d, idx) => d.classList.toggle('demo-lit', idx === pos));
           sfx.flashNote(itemIdx);
         }, 350 + pos * stepMs);
         const tOff = setTimeout(() => {
           cards[itemIdx].classList.remove('lit');
+          dotEls[pos]?.classList.remove('demo-lit');
         }, 350 + pos * stepMs + Math.round(stepMs * 0.62));
         cleanups.push(() => clearTimeout(tOn));
         cleanups.push(() => clearTimeout(tOff));
@@ -1488,6 +1560,7 @@ export function mountCh4FlashMemory(host, onComplete) {
 
       const tDone = setTimeout(() => {
         accepting = true;
+        dotEls.forEach((d) => d.classList.remove('demo-lit'));
         cards.forEach((c) => (c.disabled = false));
         replayBtn.disabled = replaysLeft <= 0;
         replayBtn.textContent =
@@ -1573,16 +1646,19 @@ export function mountCh4FlashMemory(host, onComplete) {
       showRouletteResult(
         host,
         {
-          heading: '第4話・結果発表！',
+          heading: isFree ? 'フリープレイ結果・第4話' : '第4話・結果発表！',
           label: '動員見込み',
           fromText: '約120人',
           fromVal: 120,
           toVal: crowd.audienceCount,
           unit: '人',
           maxVal: 1200,
-          subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア ・ 賑やかさ Lv.0 → Lv.${crowd.telopLevel}（${crowd.crowdLabel}）`,
-          buttonLabel: '結果を持って報告する →',
-          onCommit: () => onComplete({ roundsCleared }),
+          subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア（${crowd.crowdLabel}）`,
+          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って報告する →',
+          onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ roundsCleared }),
+          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
+          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          onSettled: isFree ? () => onComplete({ roundsCleared }) : undefined,
         },
         (fn) => cleanups.push(fn)
       );
