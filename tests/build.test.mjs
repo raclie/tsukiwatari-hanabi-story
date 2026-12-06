@@ -5,8 +5,8 @@ import { BRIDGE_ANCHOR, injectBridgeIntoHtml } from '../scripts/build.mjs';
 const sampleInfo = {
   repository: 'raclie/tsukiwatari-hanabi',
   sourcePath: 'works/hanabi/index.html',
-  commitSha: '872853ec2dac41f2e2df6990207faff906f8075c',
-  sourceSha256: '687b9a5e74c24a82ac2d037847aba04c8678051f42484ff1132763d322e07e1a',
+  commitSha: '90086ccb247f6837de67fab7a57b26c860244a99',
+  sourceSha256: '71a9aaa2d1d51fbb79df21ea6f5bdb17eb89cd2391af6bc3a119fc909d5a96d3',
   builtAt: '2026-12-06T00:00:00.000Z',
 };
 
@@ -15,7 +15,7 @@ test('injectBridgeIntoHtml injects bridge and metadata cleanly on unique anchor'
   const out = injectBridgeIntoHtml(html, 'console.log("bridge");', sampleInfo);
   assert.match(out, /hanabi-upstream/);
   assert.match(out, /console\.log\("bridge"\);/);
-  assert.match(out, /872853ec2dac41f2e2df6990207faff906f8075c/);
+  assert.match(out, /90086ccb247f6837de67fab7a57b26c860244a99/);
 });
 
 test('injectBridgeIntoHtml throws descriptive error when anchor is missing', () => {
