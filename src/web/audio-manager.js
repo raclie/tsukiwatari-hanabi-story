@@ -1,4 +1,4 @@
-import { setSfxMuted } from './sfx.js';
+import { setSfxMuted } from './sfx.js?v=20261207d';
 
 /**
  * 和風アンビエントBGM統合マネージャー

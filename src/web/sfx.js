@@ -103,7 +103,7 @@ export const sfx = {
   },
   afterglowApplause() {
     const c = ensureCtx();
-    if (!c || isAudioMuted()) return;
+    if (!c || muted) return;
     const now = c.currentTime;
     const len = Math.floor(c.sampleRate * 4.5);
     const buf = c.createBuffer(1, len, c.sampleRate);
