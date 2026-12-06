@@ -713,15 +713,17 @@ a {
 
 ruby {
   ruby-align: center;
+  ruby-position: over;
 }
 
 ruby rt {
   font-family: var(--sans);
-  font-size: clamp(11px, 0.52em, 13.5px);
-  color: #ffe3a3;
-  font-weight: 700;
+  font-size: 0.48em;
+  color: rgba(255, 227, 163, 0.9);
+  font-weight: 500;
   letter-spacing: 0;
-  line-height: 1.15;
+  line-height: 1;
+  user-select: none;
 }
 
 body.ruby-off ruby rt {
@@ -3711,12 +3713,13 @@ body.ruby-off .choice-hint {
 }
 
 .sb-eyebrow {
-  margin: 0 0 4px;
+  margin: 0 0 10px;
   font-family: var(--sans);
   font-size: 0.92rem;
   font-weight: 700;
   color: var(--gold);
   letter-spacing: 0.12em;
+  line-height: 1.85;
 }
 
 .sb-title {
@@ -3726,7 +3729,7 @@ body.ruby-off .choice-hint {
   font-weight: 700;
   color: var(--text);
   letter-spacing: 0.06em;
-  line-height: 1.45;
+  line-height: 1.78;
 }
 
 .sb-steps {
@@ -3736,14 +3739,20 @@ body.ruby-off .choice-hint {
 }
 
 .sb-step-chip {
-  padding: 5px 11px;
+  padding: 6px 12px 5px;
   border-radius: 999px;
   font-family: var(--sans);
   font-size: 0.84rem;
   font-weight: 700;
+  line-height: 1.65;
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: rgba(194, 200, 216, 0.65);
   background: rgba(255, 255, 255, 0.04);
+}
+
+.sb-step-chip ruby rt,
+.sb-pending-pill ruby rt {
+  font-size: 0.62em;
 }
 
 .sb-step-chip.done {
@@ -3837,13 +3846,15 @@ body.ruby-off .choice-hint {
   font-weight: 700;
   color: var(--text);
   letter-spacing: 0.04em;
+  line-height: 1.7;
 }
 
 .sb-pending-pill {
   font-family: var(--sans);
   font-size: 0.78rem;
   color: var(--text-muted);
-  padding: 2px 8px;
+  padding: 4px 10px 3px;
+  line-height: 1.6;
   border-radius: 999px;
   border: 1px dashed rgba(255, 255, 255, 0.2);
 }
@@ -3891,11 +3902,13 @@ body.ruby-off .choice-hint {
   font-size: clamp(1.22rem, 1.9vw, 1.48rem);
   font-weight: 700;
   color: var(--text);
+  line-height: 1.65;
 }
 
 .sb-value-pending {
   font-size: 1.12rem;
   color: var(--text-muted);
+  line-height: 1.65;
 }
 
 .sb-row-sub {

@@ -54,7 +54,7 @@ const PLAYER_CHANNEL = 'hanabi-minigame-player';
 const PLAYER_URL = './player/index.html?minigame=1&background=1970s';
 
 const CHAPTERS = [
-  { id: 'prologue', tag: '四月・プロローグ', scene: 'scene-spring', bgm: 'spring' },
+  { id: 'prologue', tag: 'プロローグ', scene: 'scene-spring', bgm: 'spring' },
   {
     id: 'ch1',
     tag: '第1話・四月',
@@ -2077,7 +2077,7 @@ function renderFinalPrep() {
     <ul class="plan-detail-list">
       <li><span class="plan-tag">配色</span><span class="plan-val">${applyRubyHtml(prog.tasteLabel)}</span></li>
       <li><span class="plan-tag">時間</span><span class="plan-val">${applyRubyHtml(prog.rhythmLabel)}</span></li>
-      ${prog.secret ? `<li><span class="plan-tag">目玉玉</span><span class="plan-val plan-val-gold">${applyRubyHtml(`特別仕込み玉「${prog.secret.name}」`)}</span></li>` : ''}
+      ${prog.secret ? `<li><span class="plan-tag">目玉</span><span class="plan-val plan-val-gold">${applyRubyHtml(`特別仕込み玉「${prog.secret.name}」`)}</span></li>` : ''}
       <li><span class="plan-tag">締め</span><span class="plan-val">${applyRubyHtml(`${prog.climaxLabel}（終景 ${prog.climaxShots}発）`)}</span></li>
     </ul>
   `;
