@@ -1841,9 +1841,16 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
     return;
   }
 
-  const prog = buildStoryProgram(state.story, state.seed);
+  const initS = createInitialStoryState();
+  const s = {
+    ch1: chapterNum >= 1 ? state.story.ch1 : initS.ch1,
+    ch2: chapterNum >= 2 ? state.story.ch2 : initS.ch2,
+    ch3: chapterNum >= 3 ? state.story.ch3 : initS.ch3,
+    ch4: chapterNum >= 4 ? state.story.ch4 : initS.ch4,
+    ch5: chapterNum >= 5 ? state.story.ch5 : initS.ch5,
+  };
+  const prog = buildStoryProgram(s, state.seed);
   const ev = prog.evaluation;
-  const s = state.story;
   const isFinalScale = chapterNum === 4;
 
   const eyebrowMap = {
@@ -2691,7 +2698,15 @@ function bindEvents() {
   document.querySelectorAll('[data-jump-ch]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sfx.vnClick();
-      openChapter(btn.dataset.jumpCh);
+      const targetCh = btn.dataset.jumpCh;
+      const targetNum = Number((targetCh || '').replace('ch', '')) || 1;
+      const fresh = createInitialStoryState();
+      if (targetNum <= 1) state.story.ch1 = fresh.ch1;
+      if (targetNum <= 2) state.story.ch2 = fresh.ch2;
+      if (targetNum <= 3) state.story.ch3 = fresh.ch3;
+      if (targetNum <= 4) state.story.ch4 = fresh.ch4;
+      if (targetNum <= 5) state.story.ch5 = fresh.ch5;
+      openChapter(targetCh);
     });
   });
 
