@@ -4902,7 +4902,15 @@ body.ruby-off .choice-hint {
 
 @media (max-width: 600px) {
   .about-sheet {
-    padding: 18px 16px;
+    padding: 0 16px 18px;
+  }
+  .about-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: linear-gradient(180deg, rgba(16, 24, 48, 0.99) 80%, rgba(16, 24, 48, 0.92));
+    padding: 16px 0 12px;
+    margin-bottom: 12px;
   }
   .about-links {
     flex-direction: column;
@@ -4910,4 +4918,44 @@ body.ruby-off .choice-hint {
   .about-link-btn {
     width: 100%;
   }
+  .vn-title-screen {
+    padding: 64px 14px 20px;
+  }
+  .watch-return-bar {
+    top: auto;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+  }
+}
+
+/* モバイルUX最適化（タップ遅延防止・バッジ折り返し整列・モーダル閉じるボタン保護） */
+button,
+a {
+  touch-action: manipulation;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.vn-menu-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.title-first-tip,
+.title-quick-badge {
+  margin-left: 0;
+}
+
+#btn-about-close {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.about-card-title {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }

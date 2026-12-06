@@ -296,6 +296,7 @@ function showScreen(name) {
   } else if (name === 'finalPrep') {
     atmosphere.setMode('scene-eve');
     setBgmTheme('eve');
+    ensurePlayerFrame(true);
   } else if (name === 'ending') {
     atmosphere.setMode('scene-eve');
     setBgmTheme('ending');
@@ -542,7 +543,7 @@ function startTelop(program, kind = 'final') {
 }
 
 /* ================= Player Iframe Controller ================= */
-function ensurePlayerFrame() {
+function ensurePlayerFrame(silentPrewarm = false) {
   const frame = $('playerFrame');
   if (!state.playerLoaded) {
     state.playerLoaded = true;
@@ -550,11 +551,11 @@ function ensurePlayerFrame() {
     frame.src = PLAYER_URL;
   }
   clearTimeout(state.playerLoadTimer);
-  if (!state.playerReady) {
+  if (!silentPrewarm && !state.playerReady) {
     state.playerLoadTimer = setTimeout(() => {
       if (!state.playerReady && state.screen === 'stage') {
         showStageError(
-          '花火描画ステージの初期化がタイムアウトしました。ローカルサーバーが起動しているか確認して再試行してください。'
+          '花火描画ステージの読み込みに時間がかかっています。通信環境をご確認のうえ再試行してください。'
         );
       }
     }, 8000);
@@ -965,6 +966,7 @@ function showPrologueIntro(onDone) {
     prologueIntroRaf = 0;
   }
   prologueIntroOnDone = onDone || null;
+  ensurePlayerFrame(true);
   setVnPortrait(null);
   if ($('vn-text')) $('vn-text').innerHTML = '';
   if ($('vn-nameplate')) $('vn-nameplate').textContent = '';
