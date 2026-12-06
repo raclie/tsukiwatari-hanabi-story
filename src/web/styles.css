@@ -787,15 +787,18 @@ body.ruby-off .choice-hint {
 .vn-choices.stacked {
   position: fixed;
   left: 50%;
-  bottom: 266px;
+  bottom: 274px;
   transform: translateX(-50%);
   z-index: 8;
-  width: min(780px, calc(100vw - 32px));
-  max-height: calc(100dvh - 328px);
+  width: min(780px, calc(100vw - 24px));
+  max-height: calc(100dvh - 348px);
   overflow-y: auto;
+  overflow-x: hidden;
   flex-direction: column;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   margin-top: 0;
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: rgba(8, 12, 26, 0.86);
   backdrop-filter: blur(10px);
@@ -810,8 +813,9 @@ body.ruby-off .choice-hint {
 .vn-choices.stacked .vn-action-btn {
   display: block;
   width: 100%;
+  flex-shrink: 0;
   text-align: left;
-  padding: 11px 16px 9px;
+  padding: 10px 14px 8px;
 }
 
 .vn-next-caret {
@@ -5095,6 +5099,19 @@ body.ruby-off .choice-hint {
   .combo-pill {
     font-size: 0.74rem;
     padding: 2px 7px;
+  }
+  .vn-choices.stacked {
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  .vn-choices.stacked .vn-action-btn {
+    padding: 8px 12px 7px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .vn-choices.stacked .choice-hint {
+    font-size: 0.78rem;
+    line-height: 1.45;
   }
   .vn-scroll-sheet {
     padding: 8px 10px 24px;
