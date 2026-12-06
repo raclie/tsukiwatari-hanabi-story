@@ -458,8 +458,8 @@ function startTelop(program, kind = 'final') {
     : `動員 約${program.audienceCount}人 ・ ${program.crowdLabel || '川辺の観覧席'}`;
 
   const laneCount = isPrologue ? 1 : level >= 4 ? 3 : level >= 2 ? 2 : 1;
-  const intervalMs = isPrologue ? 5200 : [4600, 3100, 1950, 1250, 780][level] || 4600;
-  const durationSec = isPrologue ? 14 : [13, 11.5, 10.5, 9.5, 8.5][level] || 13;
+  const intervalMs = isPrologue ? 5400 : [4800, 3400, 2300, 1600, 1150][level] || 4800;
+  const durationSec = isPrologue ? 18 : [16.5, 15.5, 14.5, 13.5, 12.5][level] || 16;
 
   const lanesWrap = $('telop-lanes');
   lanesWrap.innerHTML = '';
