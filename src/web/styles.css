@@ -5033,6 +5033,41 @@ body.ruby-off .choice-hint {
     margin-top: 10px;
     gap: 8px;
   }
+  /* 全4ミニゲームのプレイ中ガタつき（縦ブレ）根絶 */
+  .game-hud {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 34px;
+    font-size: 0.78rem;
+  }
+  .hud-stat,
+  .combo-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .feedback-line {
+    height: 52px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .catch-slot {
+    overflow: hidden;
+  }
+}
+
+.game-hud {
+  font-variant-numeric: tabular-nums;
+}
+
+.combo-pill {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.combo-pill.is-visible {
+  visibility: visible;
+  opacity: 1;
 }
 
 .player-frame {
