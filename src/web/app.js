@@ -2320,7 +2320,7 @@ function renderFinalPrep() {
       (e) => `
       <tr>
         <td>${e.index}</td>
-        <td>${e.scene}</td>
+        <td>${String(e.scene || '').split('・')[0]}</td>
         <td>${e.typeLabel}（${e.go}号）</td>
         <td>${e.paletteLabel}</td>
         <td>${e.laneLabel}</td>
