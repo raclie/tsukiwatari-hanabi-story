@@ -325,7 +325,6 @@ function showScreen(name) {
   } else if (name === 'finalPrep') {
     atmosphere.setMode('scene-eve');
     setBgmTheme('eve');
-    if (window.innerWidth > 768) ensurePlayerFrame(true);
   } else if (name === 'ending') {
     atmosphere.setMode('scene-eve');
     setBgmTheme('ending');
@@ -619,7 +618,7 @@ function ensurePlayerFrame(silentPrewarm = false) {
           '花火描画ステージの読み込みに時間がかかっています。通信環境をご確認のうえ再試行してください。'
         );
       }
-    }, 8000);
+    }, 15000);
   }
 }
 
