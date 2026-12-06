@@ -16,7 +16,7 @@ import {
   mountCh2Amidakuji,
   mountCh3TenSeconds,
   mountCh4FlashMemory,
-} from './minigames.js?v=20261206y';
+} from './minigames.js?v=20261206z';
 import {
   fadeOutBgm,
   isAudioMuted,

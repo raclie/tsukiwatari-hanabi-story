@@ -842,6 +842,17 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     const totalTimeMs = practiceMode ? 15000 : 30000;
     let timeLeftMs = totalTimeMs;
     let ended = false;
+    const CH2_LEVEL_SHELLS = [
+      '柳',
+      '冠菊',
+      '蜂・蝶',
+      '千輪',
+      '土星',
+      '飛遊星',
+      '万華鏡',
+    ];
+    const shellForLevel = (lv) => CH2_LEVEL_SHELLS[Math.min(lv - 1, CH2_LEVEL_SHELLS.length - 1)];
+
     let locked = false;
     let puzzle = null;
 
@@ -852,7 +863,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch2-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
       </div>
       <div class="mg-timebar" aria-hidden="true"><i id="ch2-timebar-fill" style="width:100%;"></i></div>
-      <div id="ch2-feedback" class="feedback-line">「納品OK」へ繋がる入口を選ぼう！</div>
+      <div id="ch2-feedback" class="feedback-line">「★ 柳」を仕入れられる煙火店の入口を選ぼう！</div>
       <div id="ch2-board" class="amida-wrap"></div>
     `;
 
@@ -994,8 +1005,9 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
                   ? ' reached-ok'
                   : ' reached-ng'
                 : '';
+            const targetShell = shellForLevel(solved + 1);
             return c === goalCol
-              ? `<span class="amida-goal-ok${reached}">★ 納品OK</span>`
+              ? `<span class="amida-goal-ok${reached}">★ ${targetShell}</span>`
               : `<span class="amida-goal-ng${reached}">満枠</span>`;
           }).join('')}
         </div>
@@ -1033,21 +1045,20 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       renderBoard({ pts: traced.pts, ok, entryCol, endCol: traced.endCol });
 
       if (ok) {
+        const acquiredShell = shellForLevel(solved + 1);
         solved += 1;
+        const nextShell = shellForLevel(solved + 1);
+        const nowVarieties = calcCh2Varieties(solved);
         sfx.amidaOk();
         fbEl.className = 'feedback-line';
         const hype =
-          solved <= 2
-            ? `よし！レベル${solved}突破！次は横棒が2本増え、難易度が上がるぞ！`
-            : solved <= 4
-              ? `いい調子だ！レベル${solved}突破！次は横棒が2本増え、さらに難しくなるぞ！`
-              : solved === 5
-                ? 'すごい！レベル5突破！次は横棒が2本増え、一気に手強くなるぞ！'
-                : solved === 6
-                  ? 'お見事！レベル6突破！次を抜ければ満点（18品目）だ！'
-                  : solved === 7
-                    ? 'やった！MAX達成・レベル7突破（18品目）！さらに上にも挑戦だ！'
-                    : `見事だ！レベル${solved}突破！次は横棒がさらに2本増えるぞ！`;
+          solved < 6
+            ? `よし！「${acquiredShell}」を確保（計${nowVarieties}品目）！次は「★ ${nextShell}」だ！`
+            : solved === 6
+              ? `お見事！「${acquiredShell}」を確保（計${nowVarieties}品目）！次は最高峰「★ 万華鏡」だ！`
+              : solved === 7
+                ? `やった！「万華鏡」まで全18品目を確保！さらに記録を伸ばそう！`
+                : `見事だ！Lv.${solved}突破！さらに上にも挑戦だ！`;
         fbEl.textContent = hype;
       } else {
         sfx.amidaNg();
@@ -1055,7 +1066,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         void board.offsetWidth;
         board.classList.add('ui-shake');
         fbEl.className = 'feedback-line bad';
-        fbEl.textContent = `惜しい！満枠でした。Lv.${solved + 1} に再挑戦！`;
+        fbEl.textContent = `惜しい！この煙火店は満枠でした。「★ ${shellForLevel(solved + 1)}」へ再挑戦！`;
       }
 
       const timer = setTimeout(() => {
