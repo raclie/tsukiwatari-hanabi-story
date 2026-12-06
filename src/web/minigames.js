@@ -842,14 +842,15 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     const totalTimeMs = practiceMode ? 15000 : 30000;
     let timeLeftMs = totalTimeMs;
     let ended = false;
+    // 第2話で実際に解禁される VARIETY_PROGRESSION（18品目）の代表玉（第5話の源さん特別仕込み玉3種とは別枠で完全整合）
     const CH2_LEVEL_SHELLS = [
       '柳',
       '冠菊',
-      '蜂・蝶',
-      '千輪',
-      '土星',
+      '二段咲',
+      '椰子',
+      '八重芯菊',
       '飛遊星',
-      '万華鏡',
+      '虎の尾',
     ];
     const shellForLevel = (lv) => CH2_LEVEL_SHELLS[Math.min(lv - 1, CH2_LEVEL_SHELLS.length - 1)];
 
@@ -1055,9 +1056,9 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
           solved < 6
             ? `よし！「${acquiredShell}」を確保（計${nowVarieties}品目）！次は「★ ${nextShell}」だ！`
             : solved === 6
-              ? `お見事！「${acquiredShell}」を確保（計${nowVarieties}品目）！次は最高峰「★ 万華鏡」だ！`
+              ? `お見事！「${acquiredShell}」を確保（計${nowVarieties}品目）！次は最後の「★ 虎の尾」だ！`
               : solved === 7
-                ? `やった！「万華鏡」まで全18品目を確保！さらに記録を伸ばそう！`
+                ? `やった！「虎の尾」まで全18品目を確保！さらに記録を伸ばそう！`
                 : `見事だ！Lv.${solved}突破！さらに上にも挑戦だ！`;
         fbEl.textContent = hype;
       } else {
