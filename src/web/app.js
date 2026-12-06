@@ -50,7 +50,7 @@ import {
   TELOP_QUIET,
   TELOP_SERIOUS,
   TELOP_WARM,
-} from './telop-comments.js';
+} from './telop-comments.js?v=20261206z3';
 
 const PLAYER_CHANNEL = 'hanabi-minigame-player';
 const PLAYER_URL = './player/index.html?minigame=1&background=1970s';
@@ -1903,6 +1903,11 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
     playVnScript(
       [
         {
+          char: 'gensan',
+          speaker: '花火師・源さん',
+          text: '「花火師は一発の玉に、色と音と光と、水面への返りまで全部込める。お前がこの町に返したい夜空、俺に見せてくれよ。」',
+        },
+        {
           char: 'minami',
           speaker: '月渡みなみ',
           voice: 'minami',
@@ -2731,7 +2736,11 @@ function downloadCommemorationCard(prog) {
 
   ctx.fillStyle = 'rgba(200, 210, 232, 0.64)';
   ctx.font = `400 17px ${sans}`;
-  ctx.fillText('月渡川花火大会 — はじまりの夏', w / 2, 566);
+  ctx.fillText('月渡川花火大会 — はじまりの夏', w / 2, 558);
+
+  ctx.fillStyle = 'rgba(245, 211, 140, 0.72)';
+  ctx.font = `400 15px ${serif}`;
+  ctx.fillText('この夜空は、月渡川の人々の意思を形にしたものです。', w / 2, 588);
 
   // Showa-style vermilion seal stamp at bottom-right
   ctx.save();
