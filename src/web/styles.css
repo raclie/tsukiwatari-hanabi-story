@@ -1746,7 +1746,7 @@ body.ruby-off .choice-hint {
 }
 
 .table-wrap {
-  overflow-x: auto;
+  overflow-x: hidden;
   max-height: 260px;
   overflow-y: auto;
   border-radius: 6px;
@@ -1757,14 +1757,37 @@ body.ruby-off .choice-hint {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.82rem;
-  min-width: 450px;
+  table-layout: fixed;
 }
 
 .schedule-table th,
 .schedule-table td {
-  padding: 6px 8px;
+  padding: 6px 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   text-align: left;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.schedule-table th:nth-child(1),
+.schedule-table td:nth-child(1) { width: 9%; }
+.schedule-table th:nth-child(2),
+.schedule-table td:nth-child(2) { width: 17%; }
+.schedule-table th:nth-child(3),
+.schedule-table td:nth-child(3) { width: 40%; }
+.schedule-table th:nth-child(4),
+.schedule-table td:nth-child(4) { width: 15%; }
+.schedule-table th:nth-child(5),
+.schedule-table td:nth-child(5) { width: 19%; }
+
+.vn-paper-card,
+.final-two-col,
+.final-col-left,
+.final-col-right,
+.schedule-details,
+.table-wrap {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .schedule-table th {
@@ -5052,23 +5075,18 @@ body.ruby-off .choice-hint {
     font-size: 0.74rem;
     padding: 2px 7px;
   }
-  .final-prep-card,
-  .schedule-details,
-  .table-wrap {
-    min-width: 0;
-    max-width: 100%;
+  .vn-scroll-sheet {
+    padding: 8px 10px 24px;
   }
-  .table-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+  .vn-paper-card {
+    padding: 16px 14px 18px;
   }
   .schedule-table {
-    min-width: 0;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
   .schedule-table th,
   .schedule-table td {
-    padding: 4px 5px;
+    padding: 5px 4px;
   }
   .feedback-line {
     height: 52px;
