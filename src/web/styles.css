@@ -4995,6 +4995,44 @@ body.ruby-off .choice-hint {
   .telop-item {
     font-size: 0.78rem;
   }
+  /* 大会規模ステータスボード（月渡川花火大会・開催見込み）の上下見切れ防止＆余白最適化 */
+  .vn-status-overlay {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .status-board-sheet {
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 14px 14px 14px;
+  }
+  .sb-header {
+    gap: 6px 10px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+  .sb-eyebrow {
+    font-size: 0.72rem;
+  }
+  .sb-title {
+    font-size: 1.04rem;
+  }
+  .sb-rows {
+    gap: 7px;
+  }
+  .sb-row {
+    padding: 8px 11px;
+    gap: 3px;
+  }
+  .sb-rank-banner {
+    padding: 8px 12px;
+    margin-top: 10px;
+    gap: 4px;
+  }
+  .sb-actions {
+    margin-top: 10px;
+    gap: 8px;
+  }
 }
 
 .player-frame {
