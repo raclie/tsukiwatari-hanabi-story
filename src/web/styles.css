@@ -5038,6 +5038,7 @@ a {
   padding: 24px 12px calc(14px + env(safe-area-inset-bottom, 0px));
   text-align: center;
   background: linear-gradient(180deg, rgba(5, 8, 17, 0) 0%, rgba(5, 8, 17, 0.94) 52%);
+  pointer-events: none;
 }
 
 .nowrap {
