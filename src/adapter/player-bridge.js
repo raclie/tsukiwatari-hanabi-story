@@ -8,11 +8,25 @@
     S.auto = true;
     paused = false;
     started = true;
-    const hideIds = ['ui', 'setBtn', 'setPanel', 'sceneTitle', 'cards', 'startOverlay', 'dbg'];
+    const hideIds = [
+      'ui',
+      'setBtn',
+      'setPanel',
+      'sceneTitle',
+      'cards',
+      'startOverlay',
+      'dbg',
+      'programmeDoor',
+      'programmePanel',
+      'billPreview',
+      'openingChoices',
+    ];
     for (const id of hideIds) {
       const el = document.getElementById(id);
       if (el) {
-        el.style.display = 'none';
+        el.hidden = true;
+        el.inert = true;
+        el.style.setProperty('display', 'none', 'important');
         el.setAttribute('aria-hidden', 'true');
       }
     }
@@ -81,11 +95,25 @@
   S.showTitles = false;
   started = false;
 
-  const hideIds = ['ui', 'setBtn', 'setPanel', 'sceneTitle', 'cards', 'startOverlay', 'dbg'];
+  const hideIds = [
+    'ui',
+    'setBtn',
+    'setPanel',
+    'sceneTitle',
+    'cards',
+    'startOverlay',
+    'dbg',
+    'programmeDoor',
+    'programmePanel',
+    'billPreview',
+    'openingChoices',
+  ];
   for (const id of hideIds) {
     const el = document.getElementById(id);
     if (el) {
-      el.style.display = 'none';
+      el.hidden = true;
+      el.inert = true;
+      el.style.setProperty('display', 'none', 'important');
       el.setAttribute('aria-hidden', 'true');
     }
   }
