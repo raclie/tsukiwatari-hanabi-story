@@ -1889,14 +1889,33 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
   if (sb.allSBonus > 0) bonusParts.push('全S制覇 +10発');
   const shotsBonusSummary = bonusParts.length > 0 ? `（土台 ${sb.ch1Shots}発 ＋ ${bonusParts.join('・')}）` : '';
 
+  const thisChapterShotBonus =
+    chapterNum === 2
+      ? sb.ch2Bonus
+      : chapterNum === 3
+        ? sb.ch3Bonus
+        : chapterNum === 4
+          ? sb.ch4Bonus + sb.allSBonus
+          : 0;
+  const shotsBeforeThisChapter = chapterNum === 1 ? 3 : Math.max(3, shots - thisChapterShotBonus);
+  const shotsDeltaBadge =
+    chapterNum === 1
+      ? shots > 3
+        ? `+${shots - 3}発`
+        : '変化なし'
+      : chapterNum === 4 && sb.allSBonus > 0
+        ? `★ S＋全S制覇 +${thisChapterShotBonus}発`
+        : `★ Sランクボーナス +${thisChapterShotBonus}発`;
+
   const rows = [
     {
       num: 1,
       icon: STATUS_ICON_SVG.shots,
       label: '花火の数',
-      before: '3発',
+      before: `${shotsBeforeThisChapter}発`,
       after: `${shots}発`,
-      delta: shots > 3 ? `+${shots - 3}発` : '変化なし',
+      delta: shotsDeltaBadge,
+      bonusUpdated: chapterNum > 1 && thisChapterShotBonus > 0,
       sub:
         chapterNum === 1
           ? `協賛スコア ${s.ch1.score}点（土台最大60発 ／ 2〜4話の各S＆全Sで最大100発！）`
@@ -1946,8 +1965,8 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
   $('sb-rows').innerHTML = rows
     .map((r) => {
       const isBaseline = chapterNum === 0;
-      const isUpdated = r.num === chapterNum;
-      const isConfirmed = r.num < chapterNum;
+      const isUpdated = r.num === chapterNum || Boolean(r.bonusUpdated);
+      const isConfirmed = !isUpdated && r.num < chapterNum;
       const rowCls = isBaseline ? 'baseline' : isUpdated ? 'updated' : isConfirmed ? 'confirmed' : 'pending';
       const rankPill =
         isUpdated || isConfirmed
