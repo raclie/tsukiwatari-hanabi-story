@@ -1841,6 +1841,33 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
     }
 
     const currentShots = calcStoryShotBreakdown(state.story).totalShots;
+    if (currentShots < 50) {
+      state.story.ch5 = {
+        played: true,
+        answers: { q1: 'gold', q2: 'sec100', q3: 'mizuhanabi', q4: 'single_grand' },
+      };
+      playVnScript(
+        [
+          {
+            char: 'senpai',
+            speaker: '先輩委員',
+            text: `「今夜の打ち上げは ${currentShots}発だ。地元取材が来るほどの規模（50発以上）には届かなかったな……直前インタビューは、また次にお預けだ。」`,
+          },
+          {
+            char: 'hero',
+            speaker: '主人公',
+            text: `「悔しいですね……。でも、今ある ${currentShots}発に春からの想いを全部込めて、今夜の月渡川を照らしましょう！」`,
+          },
+        ],
+        () => {
+          renderVnChoices([
+            { label: '最終話（8月・今夜の番組表）へ →', primary: true, onClick: () => openChapter('final') },
+            { label: '第1話（4月）からやり直して50発以上を目指す', onClick: () => openChapter('ch1') },
+          ]);
+        }
+      );
+      return;
+    }
     playVnScript(
       [
         {
