@@ -98,8 +98,8 @@ const CHAPTERS = [
     tag: '第5話・八月上旬',
     scene: 'scene-eve',
     bgm: 'eve',
-    monthLabel: '八月上旬・直前インタビュー',
-    eyecatchTitle: '開会直前・番組インタビュー',
+    monthLabel: '八月上旬・開会直前',
+    eyecatchTitle: '番組インタビュー',
     eyecatchSub: '4つの質問に答えて、今夜の見どころを町へ伝えよう',
   },
   {
@@ -1015,17 +1015,17 @@ function hideEyecatch(immediate = true) {
   if (immediate) {
     el.classList.remove('fading');
     el.hidden = true;
-    if (state.screen === 'story') setBgmTheme('spring');
     if (typeof cb === 'function') cb();
   } else {
     el.classList.add('fading');
-    fadeOutBgm(1100, state.screen === 'story' ? 'spring' : null);
-    if (typeof cb === 'function') cb();
     state.eyecatchTimer = setTimeout(() => {
       el.classList.remove('fading');
       el.hidden = true;
-      state.eyecatchTimer = null;
-    }, 480);
+      state.eyecatchTimer = setTimeout(() => {
+        state.eyecatchTimer = null;
+        if (typeof cb === 'function') cb();
+      }, 550);
+    }, 1120);
   }
 }
 
