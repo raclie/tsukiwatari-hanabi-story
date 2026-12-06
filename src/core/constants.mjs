@@ -302,8 +302,8 @@ export const CH1_PEOPLE = [
   { id: 'p_bus', name: 'バスを追う人', quote: '待ってー乗せてー！', kind: 'bad', pts: 0, icon: '🚌' },
   { id: 'p_shopping', name: '特売に急ぐ主婦', quote: '卵のタイムセールが！', kind: 'bad', pts: 0, icon: '🛍️' },
 
-  // 危険キャラ (-3点 & -3秒) x7
-  { id: 'p_auditor', name: '堅物の監査役', quote: '予算の無駄は許さん！', kind: 'hazard', pts: -3, icon: '💢' },
+  // 邪魔な相手 (-3点 & -3秒) x7
+  { id: 'p_auditor', name: '堅物の役員', quote: '予算の無駄は許さん！', kind: 'hazard', pts: -3, icon: '💢' },
   { id: 'p_complainer', name: '花火反対のクレーマー', quote: '音がうるさいんだよ！', kind: 'hazard', pts: -3, icon: '⚠️' },
   { id: 'p_advisor', name: '厳格な町内顧問', quote: '前例がないから却下だ！', kind: 'hazard', pts: -3, icon: '📋' },
   { id: 'p_noise', name: '騒音計を持つ人', quote: 'デシベル測ってるぞ！', kind: 'hazard', pts: -3, icon: '📢' },

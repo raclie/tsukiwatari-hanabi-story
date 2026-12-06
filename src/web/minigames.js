@@ -333,17 +333,17 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         {
           tag: '② 赤い枠は絶対に押さない！',
           html: `
-            <p class="guide-lead"><strong><ruby>通行人<rt>つうこうにん</rt></ruby></strong>や<strong><ruby>危険<rt>きけん</rt></ruby>キャラ</strong>を押すと、<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>やスコアが<ruby>減<rt>へ</rt></ruby>ってしまうのでスルーしよう！</p>
+            <p class="guide-lead"><strong><ruby>通行人<rt>つうこうにん</rt></ruby></strong>や<strong><ruby>邪魔<rt>じゃま</rt></ruby>な<ruby>相手<rt>あいて</rt></ruby></strong>を押すと、<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>やスコアが<ruby>減<rt>へ</rt></ruby>ってしまうので<ruby>見送<rt>みおく</rt></ruby>ろう！</p>
             <div class="guide-legend">
               <div class="legend-chip bad"><span class="lg-ico">${CH1_KIND_SVG.bad}</span><strong><ruby>通行人<rt>つうこうにん</rt></ruby></strong><span><ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby> −1<ruby>秒<rt>びょう</rt></ruby></span></div>
-              <div class="legend-chip hazard"><span class="lg-ico">${CH1_KIND_SVG.hazard}</span><strong><ruby>危険<rt>きけん</rt></ruby>キャラ</strong><span>−3<ruby>点<rt>てん</rt></ruby> ＆ −3<ruby>秒<rt>びょう</rt></ruby>の大<ruby>痛手<rt>いたで</rt></ruby>！</span></div>
+              <div class="legend-chip hazard"><span class="lg-ico">${CH1_KIND_SVG.hazard}</span><strong><ruby>邪魔<rt>じゃま</rt></ruby>な<ruby>相手<rt>あいて</rt></ruby></strong><span>−3<ruby>点<rt>てん</rt></ruby> ＆ −3<ruby>秒<rt>びょう</rt></ruby>の大<ruby>痛手<rt>いたで</rt></ruby>！</span></div>
             </div>
           `,
         },
         {
           tag: '③ 目標：100発',
           html: `
-            <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>のゲージが<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとグンと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
+            <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
             <div class="guide-goal">★ 30<ruby>秒<rt>びょう</rt></ruby>で65<ruby>点以上<rt>てんいじょう</rt></ruby> → MAX 100<ruby>発<rt>ぱつ</rt></ruby>！（キー 1〜6 も<ruby>対応<rt>たいおう</rt></ruby>）</div>
           `,
         },
@@ -727,9 +727,9 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       host.querySelector('#ch2-guide-host'),
       [
         {
-          tag: '① 「8月OK」につながる入口を選ぼう',
+          tag: '① 「納品OK」につながる入口を選ぼう',
           html: `
-            <p class="guide-lead">上のボタン（1〜4）から、下の<strong>「★ 8月OK」にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！</p>
+            <p class="guide-lead">上のボタン（1〜4）から、下の<strong>「★ <ruby>納品<rt>のうひん</rt></ruby>OK」にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！</p>
             <div class="guide-diagram">
               <svg viewBox="0 0 260 76" width="236" height="68" aria-hidden="true">
                 <line x1="35" y1="16" x2="35" y2="58" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
@@ -743,7 +743,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
                 <text x="95" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">2</text>
                 <text x="155" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">3</text>
                 <text x="215" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">4</text>
-                <text x="155" y="72" fill="#8be5c2" font-size="10.5" font-weight="bold" text-anchor="middle">★ 8月OK</text>
+                <text x="155" y="72" fill="#8be5c2" font-size="10.5" font-weight="bold" text-anchor="middle">★ 納品OK</text>
               </svg>
             </div>
           `,
@@ -751,7 +751,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         {
           tag: '② 下から逆向きにたどるのがコツ！',
           html: `
-            <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2<ruby>本<rt>ほん</rt></ruby>ずつふえて</strong>レベルアップ！<br>下の<strong>「★ 8月OK」から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
+            <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2<ruby>本<rt>ほん</rt></ruby>ずつふえて</strong>レベルアップ！<br>下の<strong>「★ <ruby>納品<rt>のうひん</rt></ruby>OK」から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
             <div class="guide-goal">※ キーボードの 1〜4 キーでも<ruby>選<rt>えら</rt></ruby>べるよ！</div>
           `,
         },
@@ -835,7 +835,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch2-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
       </div>
       <div class="mg-timebar" aria-hidden="true"><i id="ch2-timebar-fill" style="width:100%;"></i></div>
-      <div id="ch2-feedback" class="feedback-line">「8月OK」へ繋がる入口を選ぼう！</div>
+      <div id="ch2-feedback" class="feedback-line">「納品OK」へ繋がる入口を選ぼう！</div>
       <div id="ch2-board" class="amida-wrap"></div>
     `;
 
@@ -959,7 +959,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         <div class="amida-bottom-labels" style="grid-template-columns: repeat(${cols}, 1fr);">
           ${Array.from({ length: cols }, (_, c) =>
             c === goalCol
-              ? '<span class="amida-goal-ok">★ 8月OK</span>'
+              ? '<span class="amida-goal-ok">★ 納品OK</span>'
               : '<span class="amida-goal-ng">満枠</span>'
           ).join('')}
         </div>
@@ -1076,7 +1076,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         {
           tag: '① 10.00秒ピッタリで開花！',
           html: `
-            <p class="guide-lead">ボタンを押すと<ruby>花火<rt>はなび</rt></ruby>の<ruby>玉<rt>たま</rt></ruby>が<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>昇<rt>のぼ</rt></ruby>りはじめるよ！<br><ruby>体内時計<rt>たいないどけい</rt></ruby>で<strong>10.00<ruby>秒<rt>びょう</rt></ruby>ピッタリ</strong>をねらって<ruby>押<rt>お</rt></ruby>そう！</p>
+            <p class="guide-lead">ボタンを押すと<ruby>花火<rt>はなび</rt></ruby>の<ruby>玉<rt>たま</rt></ruby>が<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>昇<rt>のぼ</rt></ruby>りはじめるよ！<br><ruby>腹時計<rt>はらどけい</rt></ruby>で<strong>10.00<ruby>秒<rt>びょう</rt></ruby>ピッタリ</strong>をねらって<ruby>押<rt>お</rt></ruby>そう！</p>
             <div class="guide-steps">
               <div class="g-step"><span>1</span>0.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>打<rt>う</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ</div>
               <div class="g-step"><span>2</span>3.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>数字<rt>すうじ</rt></ruby>が<ruby>隠<rt>かく</rt></ruby>れる</div>
@@ -1343,7 +1343,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
       const absDiff = Math.abs(diffSec);
       const rankLabel =
         absDiff <= 0.20
-          ? '★ 神業！完璧な体内時計！'
+          ? '★ 神業！完璧な腹時計！'
           : absDiff <= 0.45
             ? '◎ 見事！抜群の間合い感覚！'
             : absDiff <= 0.85
@@ -1509,7 +1509,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
         {
           tag: '① 光る順番と音階を覚えよう',
           html: `
-            <p class="guide-lead">4つのビラと<ruby>提灯<rt>ちょうちん</rt></ruby>が<ruby>順番<rt>じゅんばん</rt></ruby>にピカッと<ruby>光<rt>ひか</rt></ruby>るよ！<br>光るときの<strong>ド・ミ・ソ・高いドの<ruby>音<rt>おと</rt></ruby></strong>も<ruby>覚<rt>おぼ</rt></ruby>えるヒントになるよ！</p>
+            <p class="guide-lead">4つのビラと<ruby>提灯<rt>ちょうちん</rt></ruby>が<ruby>順番<rt>じゅんばん</rt></ruby>にぴかっと<ruby>光<rt>ひか</rt></ruby>るよ！<br>光るときの<strong>ド・ミ・ソ・高いドの<ruby>音<rt>おと</rt></ruby></strong>も<ruby>覚<rt>おぼ</rt></ruby>えるヒントになるよ！</p>
           `,
         },
         {
@@ -1527,7 +1527,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
         {
           tag: '③ 目標：動員1,200人',
           html: `
-            <p class="guide-lead">1<ruby>問<rt>もん</rt></ruby>ごとに <strong>3<ruby>個<rt>こ</rt></ruby> → 4<ruby>個<rt>こ</rt></ruby> → 5<ruby>個<rt>こ</rt></ruby> → 6<ruby>個<rt>こ</rt></ruby></strong> と<ruby>長<rt>なが</rt></ruby>くなる<ruby>全<rt>ぜん</rt></ruby>4ラウンド！<br>クリアするほど<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>観覧客<rt>かんらんきゃく</rt></ruby>とテロップが<ruby>大賑<rt>おおにぎ</rt></ruby>わいになるよ！</p>
+            <p class="guide-lead">1<ruby>問<rt>もん</rt></ruby>ごとに <strong>3<ruby>個<rt>こ</rt></ruby> → 4<ruby>個<rt>こ</rt></ruby> → 5<ruby>個<rt>こ</rt></ruby> → 6<ruby>個<rt>こ</rt></ruby></strong> と<ruby>長<rt>なが</rt></ruby>くなる<ruby>全<rt>ぜん</rt></ruby>4ラウンド！<br>クリアするほど<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>観客<rt>かんきゃく</rt></ruby>も、<ruby>画面<rt>がめん</rt></ruby>の<ruby>声援<rt>せいえん</rt></ruby>も<ruby>大賑<rt>おおにぎ</rt></ruby>わいになるよ！</p>
             <div class="guide-goal">★ <ruby>全<rt>ぜん</rt></ruby>4ラウンド制覇で MAX <ruby>観客動員<rt>かんきゃくどういん</rt></ruby>1,200<ruby>人<rt>にん</rt></ruby>！</div>
           `,
         },
