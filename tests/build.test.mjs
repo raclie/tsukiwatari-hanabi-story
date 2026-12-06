@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { BRIDGE_ANCHOR, injectBridgeIntoHtml } from '../scripts/build.mjs';
 
 const sampleInfo = {
-  repository: 'fuma85/Hanabi',
+  repository: 'raclie/tsukiwatari-hanabi',
   sourcePath: 'works/hanabi/index.html',
-  commitSha: '64a854394813e5f5dc1d59fd589bbe62392f7de1',
-  sourceSha256: 'd39f86385f0f19974efb5cd9c5d85b9fbaa057fe802f796e94311a98538c0b56',
-  builtAt: '2026-11-27T00:00:00.000Z',
+  commitSha: '872853ec2dac41f2e2df6990207faff906f8075c',
+  sourceSha256: '687b9a5e74c24a82ac2d037847aba04c8678051f42484ff1132763d322e07e1a',
+  builtAt: '2026-12-06T00:00:00.000Z',
 };
 
 test('injectBridgeIntoHtml injects bridge and metadata cleanly on unique anchor', () => {
@@ -15,7 +15,7 @@ test('injectBridgeIntoHtml injects bridge and metadata cleanly on unique anchor'
   const out = injectBridgeIntoHtml(html, 'console.log("bridge");', sampleInfo);
   assert.match(out, /hanabi-upstream/);
   assert.match(out, /console\.log\("bridge"\);/);
-  assert.match(out, /64a854394813e5f5dc1d59fd589bbe62392f7de1/);
+  assert.match(out, /872853ec2dac41f2e2df6990207faff906f8075c/);
 });
 
 test('injectBridgeIntoHtml throws descriptive error when anchor is missing', () => {

@@ -21,10 +21,10 @@
   - 漢字ふりがな ON / OFF 切替、VNオート進行・会話履歴、PCキーボード操作（`1〜6` / `1〜4` / `Space` / `Enter` / `Escape`）、Web Audio API による和風アンビエントBGM・効果音に対応しています。
 
 ## アーキテクチャ（上流花火プログラムとの分離構成）
-本リポジトリはストーリー・ミニゲーム・番組編成ロジックおよび接続ブリッジ（`src/`）を管理し、花火描画エンジン本体は別管理の `fuma85/Hanabi`（`works/hanabi/index.html`）からビルド時に読み取り専用で複製・結合する構成を維持しています。
+本リポジトリはストーリー・ミニゲーム・番組編成ロジックおよび接続ブリッジ（`src/`）を管理し、花火描画エンジン本体は正本リポジトリ [raclie/tsukiwatari-hanabi](https://github.com/raclie/tsukiwatari-hanabi)（`works/hanabi/index.html`）の固定コミット（`872853e`）からビルド時に読み取り専用で取得・検証・結合する構成を維持しています。
 
-- `dist/watch/index.html`：上流花火プログラムを無改変のまま複製（花火鑑賞モード）
-- `dist/player/index.html`：上流花火プログラムに `src/adapter/player-bridge.js` を注入（ストーリー本番・タイトル背景再生用）
+- `dist/watch/index.html`：上流花火プログラムを無改変のまま複製（**現代の月渡川**・通常鑑賞モード）
+- `dist/player/index.html`：上流花火プログラムに `src/adapter/player-bridge.js` を注入し、`?background=1970s` で**1970年代の商店街・町工場・銭湯の煙突が並ぶ川辺**を表示（ストーリー本番・タイトル背景再生用）
 
 ## 制作体制（AI協働）
 企画・世界観設計・演出判断・最終検証は制作者自身が行い、その「意思」を形にする実装・改善・文章推敲の各工程で複数のAIツールを役割分担して活用しています。
@@ -54,4 +54,4 @@ npm run serve
 
 ## ライセンス
 本リポジトリ内のストーリー・ミニゲーム・番組編成ロジック・接続ブリッジ（`src/` / `scripts/` / `tests/`）は [MIT License](./LICENSE) のもとで公開しています。  
-上流の花火描画エンジン本体（`fuma85/Hanabi`）は別リポジトリにて管理・公開しています。
+上流の花火描画エンジン本体（[raclie/tsukiwatari-hanabi](https://github.com/raclie/tsukiwatari-hanabi)）は別リポジトリにて管理・公開しています。

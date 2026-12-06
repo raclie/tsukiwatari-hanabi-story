@@ -4089,7 +4089,7 @@ body.ruby-off .choice-hint {
 .watch-return-bar {
   position: fixed;
   top: 12px;
-  right: 16px;
+  left: 16px;
   z-index: 30;
   display: flex;
   align-items: center;

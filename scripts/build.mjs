@@ -120,10 +120,14 @@ export function resolveLocalRepoPath(options = {}, lock = {}) {
 
 export async function readUpstreamSource({ localRepoPath, repository, commitSha, sourcePath }) {
   if (localRepoPath && fs.existsSync(localRepoPath)) {
-    return readUpstreamFromGit({ localRepoPath, commitSha, sourcePath });
+    try {
+      return readUpstreamFromGit({ localRepoPath, commitSha, sourcePath });
+    } catch {
+      console.log(`[build] ローカル参照元に指定コミットがないため GitHub から取得します (${commitSha.slice(0, 7)})`);
+    }
   }
   const rawUrl = `https://raw.githubusercontent.com/${repository}/${commitSha}/${sourcePath}`;
-  console.log(`[build] ローカル参照元がないため GitHub から取得します: ${rawUrl}`);
+  console.log(`[build] GitHub から上流原本を取得します: ${rawUrl}`);
   const res = await fetch(rawUrl);
   if (!res.ok) {
     throw new Error(

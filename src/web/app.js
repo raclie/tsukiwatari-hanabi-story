@@ -51,7 +51,7 @@ import {
 } from './telop-comments.js';
 
 const PLAYER_CHANNEL = 'hanabi-minigame-player';
-const PLAYER_URL = './player/index.html?minigame=1';
+const PLAYER_URL = './player/index.html?minigame=1&background=1970s';
 
 const CHAPTERS = [
   { id: 'prologue', tag: '四月・プロローグ', scene: 'scene-spring', bgm: 'spring' },
@@ -283,7 +283,7 @@ function showScreen(name) {
     const tbg = $('titleBgFrame');
     if (tbg && (!tbg.src || tbg.src === 'about:blank' || !tbg.src.includes('titlebg=1'))) {
       tbg.classList.remove('loaded');
-      tbg.src = './player/index.html?titlebg=1';
+      tbg.src = './player/index.html?titlebg=1&background=1970s';
     }
     atmosphere.setMode('none');
     setBgmTheme('spring');
@@ -751,13 +751,19 @@ function launchProgramOnStage(program, kind) {
   state.pendingPlay = {
     plan: check.plan,
     muted: state.muted,
+    hideBoats: kind === 'prologue',
   };
 
   ensurePlayerFrame();
   if (state.playerReady) {
     const payload = state.pendingPlay;
     state.pendingPlay = null;
-    sendToPlayer({ type: 'play', plan: payload.plan, muted: payload.muted });
+    sendToPlayer({
+      type: 'play',
+      plan: payload.plan,
+      muted: payload.muted,
+      hideBoats: payload.hideBoats,
+    });
   } else {
     sendToPlayer({ type: 'ping' });
   }
@@ -781,7 +787,12 @@ window.addEventListener('message', (event) => {
     if (state.pendingPlay && state.screen === 'stage') {
       const payload = state.pendingPlay;
       state.pendingPlay = null;
-      sendToPlayer({ type: 'play', plan: payload.plan, muted: payload.muted });
+      sendToPlayer({
+        type: 'play',
+        plan: payload.plan,
+        muted: payload.muted,
+        hideBoats: payload.hideBoats,
+      });
     }
   } else if (msg.type === 'started') {
     hideStageError();
@@ -2951,7 +2962,7 @@ if (initTitleBg) {
       initTitleBg.classList.add('loaded');
     }
   });
-  initTitleBg.src = './player/index.html?titlebg=1';
+  initTitleBg.src = './player/index.html?titlebg=1&background=1970s';
 }
 atmosphere.setMode('none');
 setBgmTheme('spring');

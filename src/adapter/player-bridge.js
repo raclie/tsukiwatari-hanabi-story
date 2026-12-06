@@ -105,6 +105,59 @@
   let progressTimer = null;
   let showStartSimTime = 0;
   let launchedLog = [];
+  let boatsHidden = false;
+
+  function applyBoatsVisibility(hide) {
+    try {
+      if (hide) {
+        boatsHidden = true;
+        if (Array.isArray(boats)) boats.length = 0;
+        if (Array.isArray(lanternStreaks)) lanternStreaks.length = 0;
+        if (Array.isArray(lanternPools)) lanternPools.length = 0;
+        if (typeof waterOccs !== 'undefined' && typeof waterOccN !== 'undefined') {
+          waterOccN = 0;
+          const addOcc = (x0, y0, x1, y1) => {
+            if (waterOccN >= 10) return;
+            waterOccs[waterOccN * 4] = x0 / W;
+            waterOccs[waterOccN * 4 + 1] = 1 - y1 / H;
+            waterOccs[waterOccN * 4 + 2] = x1 / W;
+            waterOccs[waterOccN * 4 + 3] = 1 - y0 / H;
+            waterOccN++;
+          };
+          if (smallBoat) {
+            addOcc(
+              smallBoat.x - 14 * smallBoat.k,
+              smallBoat.y - 6 * smallBoat.k,
+              smallBoat.x + 14 * smallBoat.k,
+              smallBoat.y + 2 * smallBoat.k
+            );
+          }
+          if (typeof rockingOccN !== 'undefined') rockingOccN = waterOccN;
+          if (Array.isArray(barges)) {
+            for (const bg of barges) {
+              addOcc(bg.x - bg.w / 2, bg.y0 - 9 * bg.k, bg.x + bg.w / 2, bg.y0 + 4 * bg.k);
+            }
+          }
+          if (typeof industry !== 'undefined' && industry && industry.pier) {
+            const pjx = industry.x + industry.w * industry.pier.dx;
+            addOcc(pjx - 2, WATER_Y, pjx + industry.pier.len + 4, WATER_Y + 10);
+          }
+        }
+        withVirtualFrame(() => {
+          drawSky();
+          drawMask();
+        });
+        uploadSky();
+        uploadMask();
+        buildSolidMask();
+      } else if (boatsHidden) {
+        boatsHidden = false;
+        rebuildStatic();
+      }
+    } catch (e) {
+      console.warn('[minigame-bridge] boats visibility warning:', e);
+    }
+  }
 
   function postToParent(payload) {
     if (!window.parent || window.parent === window) return;
@@ -195,6 +248,7 @@
     }
 
     clearStageAndTimers();
+    applyBoatsVisibility(Boolean(opts.hideBoats) || plan.shots.length <= 5);
     const mySession = activeSessionId;
     isMuted = Boolean(opts.muted);
 
@@ -317,7 +371,7 @@
     if (msg.type === 'ping') {
       postToParent({ type: 'ready', upstream: __HANABI_UPSTREAM_INFO__ });
     } else if (msg.type === 'play') {
-      playShow(msg.plan, { muted: msg.muted });
+      playShow(msg.plan, { muted: msg.muted, hideBoats: Boolean(msg.hideBoats) });
     } else if (msg.type === 'stop') {
       clearStageAndTimers();
       postToParent({ type: 'stopped', sessionId: activeSessionId });
