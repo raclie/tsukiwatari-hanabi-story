@@ -276,7 +276,7 @@ export function mountCh1SponsorCatch(host, onComplete) {
           tag: '③ 満点（MAX 100発）のコツ',
           html: `
             <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>のゲージが<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとグンと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
-            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：30<ruby>秒<rt>びょう</rt></ruby>で50<ruby>点以上<rt>てんいじょう</rt></ruby> → MAX 100<ruby>発<rt>ぱつ</rt></ruby>！（キー 1〜6 も<ruby>対応<rt>たいおう</rt></ruby>）</div>
+            <div class="guide-goal">★ <ruby>満点目標<rt>まんてんもくひょう</rt></ruby>：30<ruby>秒<rt>びょう</rt></ruby>で65<ruby>点以上<rt>てんいじょう</rt></ruby> → MAX 100<ruby>発<rt>ぱつ</rt></ruby>！（キー 1〜6 も<ruby>対応<rt>たいおう</rt></ruby>）</div>
           `,
         },
       ],
@@ -331,9 +331,9 @@ export function mountCh1SponsorCatch(host, onComplete) {
         forceKind ||
         (() => {
           const r = Math.random();
-          if (r < (isFever ? 0.44 : 0.28)) return 'great';
-          if (r < (isFever ? 0.84 : 0.70)) return 'good';
-          if (r < 0.90) return 'bad';
+          if (r < (isFever ? 0.28 : 0.20)) return 'great';
+          if (r < (isFever ? 0.72 : 0.64)) return 'good';
+          if (r < 0.86) return 'bad';
           return 'hazard';
         })();
       const activeIds = new Set(slots.filter(Boolean).map((s) => s.person.id));
@@ -345,10 +345,10 @@ export function mountCh1SponsorCatch(host, onComplete) {
 
     function lifetimeFor(kind) {
       // Higher-point people vanish much faster!
-      if (kind === 'great') return 900 + Math.random() * 220;   // ~0.90-1.12s
-      if (kind === 'good') return 1550 + Math.random() * 400;   // ~1.55-1.95s
-      if (kind === 'hazard') return 2100 + Math.random() * 550; // ~2.10-2.65s
-      return 2200 + Math.random() * 600;                        // ~2.20-2.80s
+      if (kind === 'great') return 720 + Math.random() * 180;   // ~0.72-0.90s
+      if (kind === 'good') return 1200 + Math.random() * 320;   // ~1.20-1.52s
+      if (kind === 'hazard') return 2000 + Math.random() * 500; // ~2.00-2.50s
+      return 2100 + Math.random() * 500;                        // ~2.10-2.60s
     }
 
     function spawnInSlot(idx, now, forceKind = null) {
@@ -468,7 +468,7 @@ export function mountCh1SponsorCatch(host, onComplete) {
           toVal: totalShots,
           unit: '発',
           maxVal: 100,
-          subText: `獲得スコア：${score}点（MAX 100発）`,
+          subText: `獲得スコア：${score}点`,
           buttonLabel: '結果を持って先輩へ報告する →',
           onCommit: () => onComplete({ score }),
         },
@@ -496,10 +496,10 @@ export function mountCh1SponsorCatch(host, onComplete) {
       let popText = '';
       let comboBonus = false;
       if (p.kind === 'great') {
-        score += 2;
+        score = Math.min(99, score + 2);
         combo += 1;
         if (combo % 5 === 0) {
-          score += 1;
+          score = Math.min(99, score + 1);
           comboBonus = true;
         }
         popText = comboBonus ? '+2 & 5連続+1!' : '+2!';
@@ -509,10 +509,10 @@ export function mountCh1SponsorCatch(host, onComplete) {
           ? `★ ${combo}連続ボーナス(+1点)！${p.name}から特別協賛 (+2点)`
           : `ナイス反応！${p.name}から特別協賛 (+2点)`;
       } else if (p.kind === 'good') {
-        score += 1;
+        score = Math.min(99, score + 1);
         combo += 1;
         if (combo % 5 === 0) {
-          score += 1;
+          score = Math.min(99, score + 1);
           comboBonus = true;
         }
         popText = comboBonus ? '+1 & 5連続+1!' : '+1';
@@ -603,14 +603,14 @@ export function mountCh1SponsorCatch(host, onComplete) {
 
       const activeCount = slots.filter(Boolean).length;
       const targetCount = slots.filter((s) => s && (s.person.kind === 'good' || s.person.kind === 'great')).length;
-      if (now >= nextSpawnAt || activeCount < 3 || targetCount < 2) {
+      if (now >= nextSpawnAt || activeCount < 2 || targetCount < 1) {
         const emptyIndices = slots.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0);
         if (emptyIndices.length > 0 && activeCount < 5) {
           const pickIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-          const forceSponsor = targetCount < 2 ? (Math.random() < 0.35 ? 'great' : 'good') : null;
+          const forceSponsor = targetCount < 1 ? (Math.random() < 0.25 ? 'great' : 'good') : null;
           spawnInSlot(pickIdx, now, forceSponsor);
         }
-        nextSpawnAt = now + 260 + Math.random() * 160;
+        nextSpawnAt = now + 460 + Math.random() * 200;
       }
 
       drawGrid(now);
@@ -828,13 +828,13 @@ export function mountCh2Amidakuji(host, onComplete) {
 
       const vLines = Array.from({ length: cols }, (_, c) => {
         const x = xFor(c);
-        return `<line x1="${x}" y1="10" x2="${x}" y2="180" stroke="#7d8fb8" stroke-width="3.2" stroke-linecap="round"/>`;
+        return `<line x1="${x}" y1="6" x2="${x}" y2="184" stroke="rgba(162, 184, 224, 0.72)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
       }).join('');
 
       const hLines = rungs
         .map((r) => {
           const y = yFor(r.yNorm);
-          return `<line x1="${xFor(r.col)}" y1="${y}" x2="${xFor(r.col + 1)}" y2="${y}" stroke="#7d8fb8" stroke-width="3.2" stroke-linecap="round"/>`;
+          return `<line x1="${xFor(r.col)}" y1="${y}" x2="${xFor(r.col + 1)}" y2="${y}" stroke="rgba(162, 184, 224, 0.72)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
         })
         .join('');
 
@@ -843,17 +843,15 @@ export function mountCh2Amidakuji(host, onComplete) {
         const d = highlightTrace.pts
           .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFor(p.col)} ${yFor(p.yNorm)}`)
           .join(' ');
-        traceSvg = `<path class="amida-trace-path" pathLength="100" d="${d}" fill="none" stroke="${highlightTrace.ok ? '#ffd97d' : '#ff8293'}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        traceSvg = `<path class="amida-trace-path" pathLength="100" d="${d}" fill="none" stroke="${highlightTrace.ok ? '#ffd97d' : '#ff8293'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
       }
 
-      const kanjiNums = ['壱', '弐', '参', '肆'];
-      const nums = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨'];
       board.innerHTML = `
         <div class="amida-top-btns" style="grid-template-columns: repeat(${cols}, 1fr);">
           ${Array.from(
             { length: cols },
             (_, c) =>
-              `<button type="button" class="amida-kifuda" data-entry="${c}"><span>${kanjiNums[c] || ''}</span> ${nums[c] || c + 1}</button>`
+              `<button type="button" class="amida-kifuda" data-entry="${c}">${c + 1}</button>`
           ).join('')}
         </div>
         <svg class="amida-svg" viewBox="0 0 ${svgW} 190" preserveAspectRatio="none" aria-hidden="true">

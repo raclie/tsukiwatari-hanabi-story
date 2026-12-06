@@ -10,6 +10,10 @@
   <meta property="og:title" content="月渡川花火大会 — 花火鑑賞・はじまりの5ヶ月">
   <meta property="og:description" content="協賛集め・煙火店手配・10秒の勘だめし・宣伝を経て、あなただけの花火番組を夜空へ打ち上げよう。">
   <meta property="og:image" content="./assets/bg/title-keyvisual.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="月渡川花火大会 — 花火鑑賞・はじまりの5ヶ月">
+  <meta name="twitter:description" content="もう一度、この川の夜空に夏を咲かせる。和風ノベル＆4種のミニゲーム＋WebGL花火大会シミュレーター。">
+  <meta name="twitter:image" content="./assets/bg/title-keyvisual.jpg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1024'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23f5d38c' stroke-width='2' stroke-dasharray='4 4' opacity='0.7'/%3E%3Cpath d='M36 16 A16 16 0 1 0 36 48 A12 12 0 1 1 36 16 Z' fill='%23f5d38c'/%3E%3Cpath d='M43 22 L45 27 L50 29 L45 31 L43 36 L41 31 L36 29 L41 27 Z' fill='%23fff2c2'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -139,13 +143,13 @@
           </button>
 
           <div id="title-chapter-select" class="title-chapter-select" hidden>
-            <span class="tcs-label">章セレクト（好きな月からやり直す）</span>
+            <span class="tcs-label">話セレクト（到達した話からやり直す）</span>
             <div class="tcs-pills">
-              <button type="button" class="tcs-pill" data-jump-ch="ch1">4月・1話</button>
-              <button type="button" class="tcs-pill" data-jump-ch="ch2">5月・2話</button>
-              <button type="button" class="tcs-pill" data-jump-ch="ch3">6月・3話</button>
-              <button type="button" class="tcs-pill" data-jump-ch="ch4">7月・4話</button>
-              <button type="button" class="tcs-pill" data-jump-ch="ch5">8月・5話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch1">1話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch2">2話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch3">3話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch4">4話</button>
+              <button type="button" class="tcs-pill" data-jump-ch="ch5">5話</button>
             </div>
           </div>
         </div>
@@ -443,6 +447,11 @@
       <div class="vn-backdrop" aria-hidden="true"></div>
 
       <header class="vn-topbar">
+        <div class="vn-topbar-left">
+          <button type="button" class="vn-icon-btn" id="btn-ending-entry">← タイトル</button>
+          <button type="button" class="vn-icon-btn js-global-mute" aria-pressed="false">音あり</button>
+          <button type="button" class="vn-icon-btn js-global-ruby" aria-pressed="true">ふりがな ON</button>
+        </div>
         <span class="vn-chapter-pill"><span>終演・8月の夜</span></span>
       </header>
 
@@ -488,14 +497,16 @@
             <button id="btn-ending-retry-ch5" type="button" class="vn-action-btn">
               別プランを試す
             </button>
-            <button id="btn-ending-save-card" type="button" class="vn-action-btn">
-              記念カードを保存
-            </button>
-            <button id="btn-ending-share-x" type="button" class="vn-action-btn">
-              結果をXでシェア
-            </button>
             <button id="btn-ending-watch" type="button" class="vn-action-btn">
               花火鑑賞へ
+            </button>
+          </div>
+          <div class="ending-share-row">
+            <button id="btn-ending-save-card" type="button" class="vn-icon-btn">
+              記念カードを保存（PNG）
+            </button>
+            <button id="btn-ending-share-x" type="button" class="vn-icon-btn">
+              結果をXでシェア
             </button>
           </div>
         </div>

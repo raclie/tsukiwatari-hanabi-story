@@ -1435,19 +1435,20 @@ body.ruby-off .choice-hint {
 }
 
 .amida-goal-ok {
-  color: var(--jade);
-  background: rgba(139, 229, 194, 0.14);
-  border: 1px solid rgba(139, 229, 194, 0.5);
+  color: #b8f7de;
+  background: linear-gradient(180deg, rgba(139, 229, 194, 0.24), rgba(24, 62, 54, 0.65));
+  border: 1.5px solid rgba(139, 229, 194, 0.78);
   border-radius: 6px;
-  padding: 4px;
+  padding: 5px 4px;
+  box-shadow: 0 0 14px rgba(139, 229, 194, 0.18);
 }
 
 .amida-goal-ng {
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(194, 200, 216, 0.56);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 6px;
-  padding: 4px;
+  padding: 5px 4px;
 }
 
 /* Ch.3 10.00s Stop */
@@ -2552,31 +2553,31 @@ body.ruby-off .choice-hint {
   }
 }
 
-/* Ch.2 Amidakuji wooden kifuda buttons + animated golden light trace */
+/* Ch.2 Amidakuji clean entry buttons + animated golden light trace */
 .amida-kifuda {
-  min-height: 38px;
+  min-height: 40px;
   padding: 6px 4px;
-  border-radius: 5px;
-  border: 1px solid rgba(245, 211, 140, 0.55);
-  background: linear-gradient(180deg, rgba(66, 48, 28, 0.85), rgba(34, 24, 16, 0.92));
-  color: var(--gold);
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 0.88rem;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 211, 140, 0.52);
+  background: linear-gradient(180deg, rgba(30, 40, 70, 0.92), rgba(14, 20, 40, 0.96));
+  color: #ffe39b;
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 1.05rem;
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255, 238, 190, 0.25), 0 3px 8px rgba(0, 0, 0, 0.4);
-  transition: transform 0.12s ease, border-color 0.12s ease, filter 0.12s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 214, 0.16), 0 4px 12px rgba(0, 0, 0, 0.36);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
 }
 
 .amida-kifuda:hover {
   border-color: #ffe8a3;
-  filter: brightness(1.16);
+  background: linear-gradient(180deg, rgba(245, 211, 140, 0.24), rgba(24, 34, 62, 0.96));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 14px rgba(245, 211, 140, 0.22);
   transform: translateY(-1px);
 }
 
-.amida-kifuda span {
-  font-size: 0.78rem;
-  opacity: 0.85;
+.amida-kifuda:active {
+  transform: translateY(1px);
 }
 
 .amida-trace-path {
@@ -4243,6 +4244,34 @@ body.ruby-off .choice-hint {
   border-color: #ffe39b;
   color: #ffe39b;
   background: rgba(245, 211, 140, 0.16);
+}
+
+.tcs-pill:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(194, 200, 216, 0.45);
+  background: rgba(10, 14, 28, 0.55);
+}
+
+.tcs-pill:disabled:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(194, 200, 216, 0.45);
+  background: rgba(10, 14, 28, 0.55);
+}
+
+.ending-share-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.vn-icon-btn.confirm-armed-pill {
+  border-color: rgba(255, 130, 147, 0.9);
+  background: linear-gradient(135deg, rgba(168, 34, 58, 0.72), rgba(32, 16, 28, 0.92));
+  color: #ffdce2;
 }
 
 .tmg-top {

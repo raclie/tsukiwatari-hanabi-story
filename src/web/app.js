@@ -381,7 +381,7 @@ function launchFreeMinigame(kind) {
     freeMinigameCleanup = mountCh1SponsorCatch(host, ({ score }) => {
       saveMinigameBest('ch1', score);
       const shots = calcCh1Shots(score);
-      showResult(`換算発数：${shots}発！`, `獲得スコア ${score}点（MAX 100発）`);
+      showResult(`換算発数：${shots}発！`, `獲得スコア ${score}点`);
     });
   } else if (kind === 'ch2') {
     $('title-game-badge').textContent = 'フリープレイ・第2話';
@@ -432,7 +432,24 @@ function updateTitleResumeButton() {
   resumeBtn.classList.toggle('secondary', !inProgress);
   openBtn.classList.toggle('primary', !inProgress);
   openBtn.classList.toggle('secondary', inProgress);
-  if (chSel) chSel.hidden = !(inProgress || (rec.playCount || 0) > 0);
+  if (chSel) {
+    const clearedAll = (rec.playCount || 0) > 0;
+    const chOrder = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'final'];
+    const curRankIdx = Math.max(0, chOrder.indexOf(state.chapterId));
+    const maxUnlocked = clearedAll
+      ? 5
+      : Math.max(
+          curRankIdx >= 5 ? 5 : curRankIdx,
+          state.story?.ch4?.played ? 5 : state.story?.ch3?.played ? 4 : state.story?.ch2?.played ? 3 : state.story?.ch1?.played ? 2 : state.chapterId === 'ch1' ? 1 : 0
+        );
+    chSel.hidden = maxUnlocked < 1;
+    chSel.querySelectorAll('[data-jump-ch]').forEach((btn) => {
+      const n = Number((btn.dataset.jumpCh || '').replace('ch', '')) || 1;
+      const unlocked = n <= maxUnlocked;
+      btn.disabled = !unlocked;
+      btn.title = unlocked ? `${n}話からやり直す` : `${n}話は未到達です`;
+    });
+  }
   renderMinigameBests();
   if (inProgress) {
     const meta = CHAPTERS.find((c) => c.id === state.chapterId);
@@ -659,6 +676,7 @@ function hydrateUiIcons() {
   };
   setBtn('btn-story-entry', UI_SVG.back, 'タイトル');
   setBtn('btn-final-entry', UI_SVG.back, 'タイトル');
+  setBtn('btn-ending-entry', UI_SVG.back, 'タイトル');
   setBtn('btn-vn-backlog', UI_SVG.history, '履歴');
   setBtn('btn-vn-skip', UI_SVG.skip, '早送り');
   setBtn('btn-game-close', UI_SVG.close, '閉じる');
@@ -2702,6 +2720,7 @@ function bindEvents() {
 
   $('btn-story-entry').addEventListener('click', () => showScreen('entry'));
   $('btn-final-entry').addEventListener('click', () => showScreen('entry'));
+  $('btn-ending-entry')?.addEventListener('click', () => showScreen('entry'));
 
   // Tap/click or Enter/Space on VN dialogue box advances text
   $('vn-textbox').addEventListener('click', () => advanceVnLine());
@@ -2763,7 +2782,29 @@ function bindEvents() {
     launchProgramOnStage(prog, 'final');
   });
 
-  $('btn-restart-story').addEventListener('click', () => resetStory());
+  let finalRestartArmed = false;
+  let finalRestartTimer = null;
+  $('btn-restart-story').addEventListener('click', () => {
+    sfx.vnClick();
+    const btn = $('btn-restart-story');
+    if (!finalRestartArmed) {
+      finalRestartArmed = true;
+      btn.textContent = '本当に4月からやり直す？';
+      btn.classList.add('confirm-armed-pill');
+      clearTimeout(finalRestartTimer);
+      finalRestartTimer = setTimeout(() => {
+        finalRestartArmed = false;
+        btn.textContent = '4月からやり直す';
+        btn.classList.remove('confirm-armed-pill');
+      }, 4500);
+      return;
+    }
+    finalRestartArmed = false;
+    clearTimeout(finalRestartTimer);
+    btn.textContent = '4月からやり直す';
+    btn.classList.remove('confirm-armed-pill');
+    resetStory();
+  });
 
   $('btn-redo-ch5-program')?.addEventListener('click', () => {
     sfx.vnClick();

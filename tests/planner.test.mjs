@@ -22,8 +22,8 @@ test('baseline prologue program is 15s with 3 shots', () => {
 
 test('Ch.1..Ch.4 calculators map scores cleanly to shots(3..100), varieties(2..12), big shells, and yakatabune', () => {
   assert.equal(calcCh1Shots(0), 3);
-  assert.equal(calcCh1Shots(25), 52);
-  assert.equal(calcCh1Shots(50), 100);
+  assert.equal(calcCh1Shots(33), 52);
+  assert.equal(calcCh1Shots(65), 100);
   assert.equal(calcCh1Shots(99), 100);
 
   assert.equal(calcCh2Varieties(0), 2);

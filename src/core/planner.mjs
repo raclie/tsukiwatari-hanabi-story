@@ -27,12 +27,12 @@ export function createInitialStoryState() {
 
 /**
  * Ch.1 score -> total shots (3 .. 100)
- * 50 points reaches MAX 100 shots (~1.94 shots per point).
+ * 65 points reaches MAX 100 shots (~1.49 shots per point).
  */
 export function calcCh1Shots(score) {
   const s = Math.max(0, Math.floor(Number(score) || 0));
   if (s === 0) return BASE_SHOTS;
-  return Math.min(MAX_SHOTS, Math.max(BASE_SHOTS, Math.round(BASE_SHOTS + s * 1.94)));
+  return Math.min(MAX_SHOTS, Math.max(BASE_SHOTS, Math.round(BASE_SHOTS + (s * 97) / 65)));
 }
 
 /**
