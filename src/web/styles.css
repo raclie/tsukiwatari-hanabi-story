@@ -5053,6 +5053,17 @@ body.ruby-off .choice-hint {
   .catch-slot {
     overflow: hidden;
   }
+  /* スマホでのGPU負荷・フリーズ防止（フルスクリーンblur readbackを無効化） */
+  .vn-menu-btn,
+  .vn-textbox,
+  .vn-status-overlay,
+  .vn-game-overlay,
+  .vn-backlog-overlay,
+  .stage-hud-top,
+  .stage-act-banner {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
 .game-hud {

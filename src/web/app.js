@@ -258,6 +258,13 @@ function showScreen(name) {
       tbg.src = 'about:blank';
     }
   }
+  if (state.screen === 'stage' && name !== 'stage') {
+    stopPlayerShow();
+    const pf = $('playerFrame');
+    if (pf) pf.src = 'about:blank';
+    state.playerLoaded = false;
+    state.playerReady = false;
+  }
   if (state.screen === 'watch' && name !== 'watch') {
     const wf = $('watchFrame');
     if (wf) wf.src = 'about:blank';
@@ -296,7 +303,7 @@ function showScreen(name) {
   } else if (name === 'finalPrep') {
     atmosphere.setMode('scene-eve');
     setBgmTheme('eve');
-    ensurePlayerFrame(true);
+    if (window.innerWidth > 768) ensurePlayerFrame(true);
   } else if (name === 'ending') {
     atmosphere.setMode('scene-eve');
     setBgmTheme('ending');
@@ -998,7 +1005,6 @@ function showPrologueIntro(onDone) {
     prologueIntroRaf = 0;
   }
   prologueIntroOnDone = onDone || null;
-  ensurePlayerFrame(true);
   setVnPortrait(null);
   if ($('vn-text')) $('vn-text').innerHTML = '';
   if ($('vn-nameplate')) $('vn-nameplate').textContent = '';
