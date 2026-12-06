@@ -4962,6 +4962,9 @@ body.ruby-off .choice-hint {
     padding-top: 34px;
     padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   }
+  .vn-text {
+    min-height: 7.2em;
+  }
   .vn-nameplate {
     top: -17px;
     left: 10px;
@@ -4986,6 +4989,16 @@ body.ruby-off .choice-hint {
   .vn-action-btn {
     min-height: 46px;
   }
+  .telop-lane {
+    height: 26px;
+  }
+  .telop-item {
+    font-size: 0.78rem;
+  }
+}
+
+.player-frame {
+  pointer-events: none;
 }
 
 /* モバイルUX最適化（iOS Safari対策・長押し抑止・タップ遅延防止・ボタン縦割れ防止） */
