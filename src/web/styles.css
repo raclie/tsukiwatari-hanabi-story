@@ -1770,15 +1770,15 @@ body.ruby-off .choice-hint {
 }
 
 .schedule-table th:nth-child(1),
-.schedule-table td:nth-child(1) { width: 9%; }
+.schedule-table td:nth-child(1) { width: 9%; white-space: nowrap; }
 .schedule-table th:nth-child(2),
-.schedule-table td:nth-child(2) { width: 17%; }
+.schedule-table td:nth-child(2) { width: 17%; white-space: nowrap; }
 .schedule-table th:nth-child(3),
-.schedule-table td:nth-child(3) { width: 40%; }
+.schedule-table td:nth-child(3) { width: 41%; }
 .schedule-table th:nth-child(4),
-.schedule-table td:nth-child(4) { width: 15%; }
+.schedule-table td:nth-child(4) { width: 14%; white-space: nowrap; }
 .schedule-table th:nth-child(5),
-.schedule-table td:nth-child(5) { width: 19%; }
+.schedule-table td:nth-child(5) { width: 19%; white-space: nowrap; }
 
 .vn-paper-card,
 .final-two-col,
@@ -4260,6 +4260,8 @@ body.ruby-off .choice-hint {
   background: linear-gradient(135deg, #fce4a6, #d9a74e);
   padding: 2px 10px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sab-name {
@@ -4268,6 +4270,7 @@ body.ruby-off .choice-hint {
   font-weight: 700;
   color: #fff3cc;
   letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
 .hud-stat.fever {
@@ -4725,9 +4728,27 @@ body.ruby-off .choice-hint {
 @media (max-width: 600px) {
   .stage-act-banner {
     top: 96px;
-    max-width: calc(100vw - 24px);
-    padding: 8px 16px;
+    max-width: calc(100vw - 20px);
+    padding: 7px 14px;
     gap: 8px;
+  }
+  .sab-kicker {
+    font-size: 0.76rem;
+    padding: 2px 8px;
+  }
+  .sab-name {
+    font-size: 0.88rem;
+    letter-spacing: 0.03em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #screen-final-prep .act-head {
+    font-size: 0.96rem;
+    line-height: 1.7;
+    word-break: keep-all;
+  }
+  #screen-final-prep .act-count {
+    font-size: 0.98rem;
   }
 }
 
