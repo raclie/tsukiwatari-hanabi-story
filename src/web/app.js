@@ -1580,7 +1580,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'hero',
           speaker: '主人公',
-          text: '「わかりました！源さんに認めてもらえるよう、胸の鼓動をしっかり刻んで挑みます！」',
+          text: '「わかりました！源さんに認めてもらえるよう、腹を据えて一秒ずつしっかり数えて挑みます！」',
         },
       ],
       () => {
