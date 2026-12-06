@@ -97,9 +97,9 @@ const CHAPTERS = [
     tag: '第5話・八月上旬',
     scene: 'scene-eve',
     bgm: 'eve',
-    monthLabel: '八月上旬・番組表づくり',
-    eyecatchTitle: '直前インタビュー・番組表づくり',
-    eyecatchSub: '4つの質問で、今夜の番組表を仕上げよう',
+    monthLabel: '八月上旬・直前インタビュー',
+    eyecatchTitle: '開会直前・番組インタビュー',
+    eyecatchSub: '4つの質問に答えて、今夜の見どころを町へ伝えよう',
   },
   {
     id: 'final',
@@ -1753,23 +1753,23 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       state.story.ch5 = { played: true, answers };
       const outcome = resolveSurveyOutcome(answers);
       const speech = outcome.secret
-        ? `「素敵なお話です！その想いに応えて、源さんが今夜だけの特別仕込み玉『${outcome.secret.name}』を番組に加えてくれるそうですよ！」`
+        ? `「素敵なお話です！『${outcome.tasteLabel}』の彩りに、源さん自慢の特別仕込み玉『${outcome.secret.name}』、そして『${outcome.climaxLabel}』——今夜の月渡川がますます楽しみになりました！」`
         : `「素敵ですね！『${outcome.tasteLabel}』の彩りと『${outcome.rhythmLabel}』、そして『${outcome.climaxLabel}』——今夜の月渡川が楽しみです！」`;
-      const summaryLine = `Q1 彩り：${outcome.tasteLabel} ／ Q2 間合い：${outcome.rhythmLabel} ／ Q3 副題：${outcome.moodSubtitle} ／ Q4 締め：${outcome.climaxLabel}`;
+      const summaryLine = `Q1 彩り：${outcome.tasteLabel} ／ Q2 時間配分：${outcome.rhythmLabel} ／ Q3 副題：${outcome.moodSubtitle} ／ Q4 締め：${outcome.climaxLabel}`;
       playVnScriptThenSummary(
         [
           { char: 'minami', speaker: '月渡みなみ', text: speech },
           {
             char: 'hero',
             speaker: '主人公',
-            text: `「今夜の大会の副題は『${outcome.moodSubtitle}』ですね。さあ、いよいよ開会のとき——春から積み上げてきた番組表を確かめましょう！」`,
+            text: `「今夜の大会の副題は『${outcome.moodSubtitle}』です。さあ、いよいよ開会のとき——春から積み上げてきた番組表を確かめましょう！」`,
           },
         ],
         {
-          plate: '第5話・演出決定',
+          plate: '第5話・直前インタビュー完了',
           big: outcome.secret
-            ? `今夜の特別仕込み玉：「${outcome.secret.name}」決定！`
-            : `今夜の演出：「${outcome.tasteLabel} — ${outcome.moodSubtitle}」`,
+            ? `今夜の目玉：特別仕込み玉「${outcome.secret.name}」`
+            : `今夜の番組：「${outcome.tasteLabel} — ${outcome.moodSubtitle}」`,
           sub: summaryLine,
           choices: [
             { label: '最終話（8月・総合結果＆番組表）へ →', primary: true, onClick: () => openChapter('final') },
@@ -1791,12 +1791,12 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'minami',
           speaker: '月渡みなみ',
-          text: '「まもなく日も暮れて本番です。これから4つの質問にお答えいただき、今夜の『彩り』『間合い』『副題』『クライマックスの締め』を決めましょう！」',
+          text: '「まもなく日も暮れて本番です。開会前に、今夜のために組まれた番組の『彩り』『時間配分』『目玉の特別仕込み玉』『クライマックス』をぜひ教えてください！」',
         },
         {
           char: 'hero',
           speaker: '主人公',
-          text: '「春からずっと、先輩たちや町のみんなと一緒に走ってきた想いを込めて答えます。お願いします！」',
+          text: '「はい！春からずっと、先輩たちや町のみんなと練り上げてきた今夜の番組、しっかりお伝えします！」',
         },
       ],
       () => askSurveyQuestion(0),
