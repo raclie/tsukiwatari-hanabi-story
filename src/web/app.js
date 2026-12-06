@@ -28,7 +28,7 @@ import {
 } from './audio-manager.js?v=20261206e';
 import { createAtmosphereRenderer } from './atmosphere.js';
 import { LANTERN_GARLAND_SVG, STATUS_ICON_SVG, UI_SVG } from './icons.js';
-import { applyRubyHtml, tokenizeRubyText } from './ruby.js?v=20261206f';
+import { applyRubyHtml, tokenizeRubyText } from './ruby.js?v=20261206k';
 import { sfx } from './sfx.js';
 import {
   SECRET_CATALOG,
