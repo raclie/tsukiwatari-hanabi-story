@@ -2747,7 +2747,7 @@ function bindEvents() {
   $('vn-eyecatch')?.addEventListener('click', () => hideEyecatch());
   $('vn-prologue-intro')?.addEventListener('click', () => {
     sfx.vnClick();
-    hidePrologueIntro(false);
+    hidePrologueIntro(true);
   });
 
   $('btn-vn-auto')?.addEventListener('click', (e) => {
@@ -2915,7 +2915,7 @@ function bindEvents() {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
         e.preventDefault();
         sfx.vnClick();
-        hidePrologueIntro(false);
+        hidePrologueIntro(true);
       }
       return;
     }
