@@ -1337,6 +1337,7 @@ body.ruby-off .choice-hint {
 
 /* Ch.1 Tap Catch */
 .catch-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
@@ -4215,6 +4216,49 @@ body.ruby-off .choice-hint {
   border-radius: 50%;
   background: rgba(245, 211, 140, 0.18);
   border: 1px solid rgba(245, 211, 140, 0.25);
+}
+
+.mg-timebar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.mg-timebar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8be5c2, #f5d38c);
+  transition: width 0.1s linear, background 0.25s ease;
+}
+
+.mg-timebar > i.fever {
+  background: linear-gradient(90deg, #ff7c5c, #ff3b5c);
+  box-shadow: 0 0 10px rgba(255, 92, 118, 0.65);
+}
+
+.amida-kifuda.picked-ok {
+  border-color: #ffe39b;
+  background: linear-gradient(180deg, rgba(245, 211, 140, 0.42), rgba(140, 96, 28, 0.85));
+  color: #fff8e2;
+  box-shadow: 0 0 18px rgba(255, 217, 125, 0.55);
+}
+
+.amida-kifuda.picked-ng {
+  border-color: #ff8293;
+  background: linear-gradient(180deg, rgba(210, 48, 78, 0.45), rgba(64, 16, 28, 0.9));
+  color: #ffdce2;
+  box-shadow: 0 0 16px rgba(255, 112, 134, 0.48);
+}
+
+.flash-card.reveal-correct {
+  border-color: #8be5c2 !important;
+  background: rgba(139, 229, 194, 0.28) !important;
+  box-shadow: 0 0 24px rgba(139, 229, 194, 0.68), inset 0 0 14px rgba(184, 247, 222, 0.35);
+  transform: scale(1.03);
 }
 
 .title-chapter-select {

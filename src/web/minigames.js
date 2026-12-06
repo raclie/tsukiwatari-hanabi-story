@@ -274,8 +274,24 @@ function showRouletteResult(host, opts, registerCleanup) {
   card.addEventListener('click', () => settle());
   commitBtn.addEventListener('click', () => onCommit?.());
   if (secondaryBtn) secondaryBtn.addEventListener('click', () => onSecondary?.());
+  const onRouletteKey = (e) => {
+    if (e.repeat) return;
+    if (e.key === 'Enter' || e.code === 'Space') {
+      if (performance.now() - startAt < 250) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (!settled) settle();
+      else if (!commitBtn.disabled) commitBtn.click();
+    }
+  };
+  window.addEventListener('keydown', onRouletteKey);
   rafId = requestAnimationFrame(tick);
-  if (registerCleanup) registerCleanup(() => cancelAnimationFrame(rafId));
+  if (registerCleanup) {
+    registerCleanup(() => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onRouletteKey);
+    });
+  }
 }
 
 /**
@@ -348,7 +364,8 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
     cleanupAll();
     let score = 0;
     let combo = 0;
-    let timeLeftMs = practiceMode ? 15000 : 30000;
+    const totalTimeMs = practiceMode ? 15000 : 30000;
+    let timeLeftMs = totalTimeMs;
     let ended = false;
     // Each slot holds { person, expiresAt, durationMs } or null
     const slots = new Array(6).fill(null);
@@ -360,6 +377,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         <span id="ch1-combo" class="combo-pill" hidden>0 COMBO</span>
         ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch1-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
       </div>
+      <div class="mg-timebar" aria-hidden="true"><i id="ch1-timebar-fill" style="width:100%;"></i></div>
       <div id="ch1-feedback" class="feedback-line">特別協賛（+2）はすぐ消える！入れ替わりの通行人に注意！</div>
       <div id="ch1-grid" class="catch-grid"></div>
     `;
@@ -375,6 +393,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
     const grid = host.querySelector('#ch1-grid');
     const scoreEl = host.querySelector('#ch1-score');
     const timeEl = host.querySelector('#ch1-time-hud');
+    const timeBarFill = host.querySelector('#ch1-timebar-fill');
     const fbEl = host.querySelector('#ch1-feedback');
 
     function pickPerson(forceKind = null) {
@@ -533,11 +552,13 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
 
     function spawnPop(idx, text, cls) {
       const btn = slotEls[idx];
-      if (!btn) return;
+      if (!btn || !grid) return;
       const pop = document.createElement('span');
       pop.className = `float-pop ${cls}`;
       pop.textContent = text;
-      btn.appendChild(pop);
+      pop.style.left = `${btn.offsetLeft + btn.offsetWidth / 2}px`;
+      pop.style.top = `${btn.offsetTop + btn.offsetHeight * 0.36}px`;
+      grid.appendChild(pop);
       pop.addEventListener('animationend', () => pop.remove());
     }
 
@@ -634,6 +655,10 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
       const isFeverNow = !practiceMode && timeLeftMs <= 5500;
       timeEl.classList.toggle('fever', isFeverNow);
       grid.classList.toggle('fever-grid', isFeverNow);
+      if (timeBarFill) {
+        timeBarFill.style.width = `${Math.max(0, (timeLeftMs / totalTimeMs) * 100)}%`;
+        timeBarFill.classList.toggle('fever', isFeverNow);
+      }
       timeEl.innerHTML = practiceMode
         ? `【練習】残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
         : isFeverNow
@@ -797,7 +822,8 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
   function startPlay() {
     cleanupAll();
     let solved = 0;
-    let timeLeftMs = practiceMode ? 15000 : 30000;
+    const totalTimeMs = practiceMode ? 15000 : 30000;
+    let timeLeftMs = totalTimeMs;
     let ended = false;
     let locked = false;
     let puzzle = null;
@@ -808,6 +834,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         <span class="hud-stat">現在 <strong id="ch2-solved">Lv.1（横棒3本）</strong></span>
         ${practiceMode ? '<button type="button" class="btn-ghost" id="btn-ch2-end-practice" style="min-height:32px;padding:4px 10px;">練習を終えて本番へ</button>' : ''}
       </div>
+      <div class="mg-timebar" aria-hidden="true"><i id="ch2-timebar-fill" style="width:100%;"></i></div>
       <div id="ch2-feedback" class="feedback-line">「8月OK」へ繋がる入口を選ぼう！</div>
       <div id="ch2-board" class="amida-wrap"></div>
     `;
@@ -821,6 +848,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     }
 
     const timeEl = host.querySelector('#ch2-time-hud');
+    const timeBarFill = host.querySelector('#ch2-timebar-fill');
     const solvedEl = host.querySelector('#ch2-solved');
     const fbEl = host.querySelector('#ch2-feedback');
     const board = host.querySelector('#ch2-board');
@@ -912,8 +940,15 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         <div class="amida-top-btns" style="grid-template-columns: repeat(${cols}, 1fr);">
           ${Array.from(
             { length: cols },
-            (_, c) =>
-              `<button type="button" class="amida-kifuda" data-entry="${c}">${c + 1}</button>`
+            (_, c) => {
+              const pickedCls =
+                highlightTrace && highlightTrace.entryCol === c
+                  ? highlightTrace.ok
+                    ? ' picked-ok'
+                    : ' picked-ng'
+                  : '';
+              return `<button type="button" class="amida-kifuda${pickedCls}" data-entry="${c}">${c + 1}</button>`;
+            }
           ).join('')}
         </div>
         <svg class="amida-svg" viewBox="0 0 ${svgW} 190" preserveAspectRatio="none" aria-hidden="true">
@@ -950,7 +985,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       locked = true;
       const traced = puzzle.trace(entryCol);
       const ok = traced.endCol === puzzle.goalCol;
-      renderBoard({ pts: traced.pts, ok });
+      renderBoard({ pts: traced.pts, ok, entryCol });
 
       if (ok) {
         solved += 1;
@@ -996,6 +1031,10 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       const isFeverNow = !practiceMode && timeLeftMs <= 5500;
       timeEl.classList.toggle('fever', isFeverNow);
       board.classList.toggle('fever-grid', isFeverNow);
+      if (timeBarFill) {
+        timeBarFill.style.width = `${Math.max(0, (timeLeftMs / totalTimeMs) * 100)}%`;
+        timeBarFill.classList.toggle('fever', isFeverNow);
+      }
       timeEl.innerHTML = practiceMode
         ? `【練習】残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
         : isFeverNow
@@ -1098,11 +1137,26 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     let lastFrameAt = performance.now();
     let rafId = 0;
     let flashAlpha = 0;
+    let cw = 640;
+    let ch = 210;
+
+    function resizeTenCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      cw = Math.max(240, Math.round(rect.width || 640));
+      ch = Math.max(140, Math.round(rect.height || 210));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeTenCanvas();
+    window.addEventListener('resize', resizeTenCanvas);
+    cleanups.push(() => window.removeEventListener('resize', resizeTenCanvas));
 
     // Scrolling starry sky & wind streaks (keeps shell fixed at center so 10s cannot be eyeballed by frame edge!)
     const bgStars = Array.from({ length: 46 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
+      x: Math.random() * cw,
+      y: Math.random() * ch,
       r: 0.7 + Math.random() * 1.6,
       speed: 40 + Math.random() * 130,
       alpha: 0.25 + Math.random() * 0.6,
@@ -1111,8 +1165,8 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     const burstParticles = [];
 
     function spawnFireworkBurst(absDiff) {
-      const cx = canvas.width * 0.5;
-      const cy = canvas.height * 0.48;
+      const cx = cw * 0.5;
+      const cy = ch * 0.48;
       flashAlpha = 0.85;
       const quality = absDiff <= 0.35 ? 1.25 : absDiff <= 0.8 ? 1.0 : 0.72;
       const outerCount = Math.round(78 * quality);
@@ -1161,8 +1215,8 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     function renderCanvas(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000));
       lastFrameAt = now;
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = cw;
+      const h = ch;
       const cx = w * 0.5;
       const cy = h * 0.52;
 
@@ -1622,6 +1676,9 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
           accepting = false;
           syncCh4Dots();
           sfx.amidaNg();
+          const correctIdx = sequence[userStep];
+          const correctItem = CH4_ITEMS[correctIdx];
+          cards[correctIdx]?.classList.add('reveal-correct');
           const ch4Grid = host.querySelector('#ch4-grid');
           if (ch4Grid) {
             ch4Grid.classList.remove('ui-shake');
@@ -1629,12 +1686,12 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
             ch4Grid.classList.add('ui-shake');
           }
           fbEl.className = 'feedback-line bad';
-          fbEl.textContent = `惜しい！順番が違いました（ラウンド${roundIdx + 1}終了）`;
+          fbEl.textContent = `惜しい！正解は「${correctItem?.label || ''}」でした（ラウンド${roundIdx + 1}終了）`;
           const tEnd = setTimeout(() => {
             roundIdx += 1;
             if (roundIdx < ROUND_LENGTHS.length) startRound();
             else showCh4Result();
-          }, 750);
+          }, 1050);
           cleanups.push(() => clearTimeout(tEnd));
         }
       });
