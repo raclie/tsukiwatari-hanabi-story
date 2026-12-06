@@ -1575,12 +1575,12 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'gensan',
           speaker: '花火師・源さん',
-          text: '「大玉を美しく見せるには正確な腹時計がいる。お前の勘が本物かどうか、ここで一つ試させてもらうぞ。見事やってのけたら、蔵の大玉を預けてやろう！」',
+          text: '「大玉を美しく見せるには、どんなときでも平常心で刻める正確な胸の鼓動がいる。お前の勘が本物かどうか、ここで一つ試させてもらうぞ。見事やってのけたら、蔵の大玉を預けてやろう！」',
         },
         {
           char: 'hero',
           speaker: '主人公',
-          text: '「わかりました！源さんに認めてもらえるよう、腹を据えて一秒ずつしっかり数えて挑みます！」',
+          text: '「わかりました！源さんに認めてもらえるよう、平常心で胸の鼓動をしっかり刻んで挑みます！」',
         },
       ],
       () => {
@@ -1597,9 +1597,9 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                   clearActiveMinigame();
                   const absD = Math.abs(diffSec);
                   const gensanReact =
-                    absD <= 0.20
+                    absD <= 0.50
                       ? `「……おいおい、${stoppedSec.toFixed(2)}秒 だと！？ 何十年も火薬を触ってきた俺でも唸る勘だ。蔵の特選大玉 ${bigShellCount}発、全部お前に預けるよ！」`
-                      : absD <= 0.80
+                      : absD <= 1.00
                         ? `「ふむ…記録は ${stoppedSec.toFixed(2)}秒 か。悪くない度胸と勘だ。よし、約束どおり本番に大玉を ${bigShellCount}発 回してやろう！」`
                         : `「記録は ${stoppedSec.toFixed(2)}秒 ——ちっとばかりズレたな。だが、逃げずに立ち向かった度胸に免じて、とっておきの大玉を ${bigShellCount}発 分けてやろう！」`;
                   playVnScript(

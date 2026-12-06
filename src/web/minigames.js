@@ -1075,7 +1075,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     cleanups.forEach((fn) => fn());
     cleanups = [];
   };
-  let retriesLeft = 1;
+  let retriesLeft = 5;
 
   function renderIntro() {
     cleanupAll();
@@ -1092,7 +1092,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         {
           tag: '① 10.00秒ピッタリで開花！',
           html: `
-            <p class="guide-lead">ボタンを押すと<ruby>花火<rt>はなび</rt></ruby>の<ruby>玉<rt>たま</rt></ruby>が<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>昇<rt>のぼ</rt></ruby>りはじめるよ！<br><ruby>腹時計<rt>はらどけい</rt></ruby>で<strong>10.00<ruby>秒<rt>びょう</rt></ruby>ピッタリ</strong>をねらって<ruby>押<rt>お</rt></ruby>そう！</p>
+            <p class="guide-lead">ボタンを押すと<ruby>花火<rt>はなび</rt></ruby>の<ruby>玉<rt>たま</rt></ruby>が<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>昇<rt>のぼ</rt></ruby>りはじめるよ！<br><ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>で<strong>10.00<ruby>秒<rt>びょう</rt></ruby>ピッタリ</strong>をねらって<ruby>押<rt>お</rt></ruby>そう！</p>
             <div class="guide-steps">
               <div class="g-step"><span>1</span>0.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>打<rt>う</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ</div>
               <div class="g-step"><span>2</span>3.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>数字<rt>すうじ</rt></ruby>が<ruby>隠<rt>かく</rt></ruby>れる</div>
@@ -1103,15 +1103,15 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         {
           tag: '② 3秒から先は自分のリズムで',
           html: `
-            <p class="guide-lead"><strong>3.00<ruby>秒<rt>びょう</rt></ruby>をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「?.??」に<ruby>消<rt>き</rt></ruby>える</strong>よ！<br>「4…5…6…」と<ruby>腹時計<rt>はらどけい</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
-            <div class="guide-goal">※ まずは<ruby>練習<rt>れんしゅう</rt></ruby>モードで感覚をつかめるよ（<ruby>本番<rt>ほんばん</rt></ruby>も1<ruby>回<rt>かい</rt></ruby>やり<ruby>直<rt>なお</rt></ruby>しOK）</div>
+            <p class="guide-lead"><strong>3.00<ruby>秒<rt>びょう</rt></ruby>をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「?.??」に<ruby>消<rt>き</rt></ruby>える</strong>よ！<br>「4…5…6…」と<ruby>平常心<rt>へいじょうしん</rt></ruby>の<ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
+            <div class="guide-goal">※ まずは<ruby>練習<rt>れんしゅう</rt></ruby>モードで感覚をつかめるよ（<ruby>本番<rt>ほんばん</rt></ruby>も5<ruby>回<rt>かい</rt></ruby>までやり<ruby>直<rt>なお</rt></ruby>しOK）</div>
           `,
         },
         {
           tag: '③ 目標：大玉12発',
           html: `
             <p class="guide-lead">10.00<ruby>秒<rt>びょう</rt></ruby>との<ruby>誤差<rt>ごさ</rt></ruby>が小さいほど、<br><ruby>源<rt>げん</rt></ruby>さんが<ruby>特選<rt>とくせん</rt></ruby>の8<ruby>号玉<rt>ごうだま</rt></ruby>をたくさん<ruby>預<rt>あず</rt></ruby>けてくれるよ！</p>
-            <div class="guide-goal">★ <ruby>誤差<rt>ごさ</rt></ruby> ±0.20<ruby>秒以内<rt>びょういない</rt></ruby>の<ruby>神業<rt>かみわざ</rt></ruby>で<br>MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>！</div>
+            <div class="guide-goal">★ <ruby>誤差<rt>ごさ</rt></ruby> ±0.50<ruby>秒以内<rt>びょういない</rt></ruby>で MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>！（0.5<ruby>秒<rt>びょう</rt></ruby>ごとに段階評価）</div>
           `,
         },
       ],
@@ -1125,13 +1125,13 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     cleanupAll();
     host.innerHTML = `
       <div class="game-hud">
-        <span class="hud-stat">${isPractice ? '【練習】秒数表示あり' : '【本番】3.00秒から非表示'}</span>
-        <span class="hud-stat">目標 <strong>10.00秒</strong>（±0.20秒でMAX）</span>
+        <span class="hud-stat">${isPractice ? '【練習】秒数表示あり' : '【本番】3秒で表示が消えます'}</span>
+        <span class="hud-stat">目標 <strong>10.00秒</strong>（±0.50秒でMAX）</span>
       </div>
       <div class="ten-stage" id="ten-stage">
         <canvas class="ten-canvas" id="ten-canvas" width="640" height="220" aria-hidden="true"></canvas>
         <div class="ten-timer" id="ten-timer">0.00 <ruby>秒<rt>びょう</rt></ruby></div>
-        <div class="ten-hint" id="ten-hint">${isPractice ? '秒数を見ながら10秒の感覚をつかもう' : 'ボタン（またはSpaceキー）で打ち上げ開始！'}</div>
+        <div class="ten-hint" id="ten-hint">${isPractice ? '秒数を見ながら10秒の感覚をつかもう' : '※ 3秒で表示が消えます！ボタン（またはSpaceキー）で打ち上げ開始！'}</div>
       </div>
       <div class="action-row" id="ten-actions" style="justify-content:center;">
         <button type="button" class="btn-primary btn-lg" id="btn-ten-action">${isPractice ? '練習の打ち上げを開始！' : '打ち上げ開始！'}</button>
@@ -1358,13 +1358,13 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
       const diffSec = Number((stoppedSec - 10.0).toFixed(2));
       const absDiff = Math.abs(diffSec);
       const rankLabel =
-        absDiff <= 0.20
-          ? '★ 神業！完璧な腹時計！'
-          : absDiff <= 0.45
+        absDiff <= 0.50
+          ? '★ 神業！揺るがぬ平常心の鼓動！'
+          : absDiff <= 1.00
             ? '◎ 見事！抜群の間合い感覚！'
-            : absDiff <= 0.85
+            : absDiff <= 1.50
               ? '○ 上出来！いいタイミング！'
-              : absDiff <= 1.35
+              : absDiff <= 2.00
                 ? '△ まずまずの勘だめし！'
                 : '惜しい！少しズレた！';
 
@@ -1380,7 +1380,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         const oldStamp = stageBox.querySelector('.gensan-stamp');
         if (oldStamp) oldStamp.remove();
         const stampText =
-          absDiff <= 0.2 ? '神業！' : absDiff <= 0.5 ? '達人' : absDiff <= 1.0 ? '見事' : '惜しい';
+          absDiff <= 0.50 ? '神業！' : absDiff <= 1.00 ? '達人' : absDiff <= 1.50 ? '見事' : '惜しい';
         const stamp = document.createElement('div');
         stamp.className = 'gensan-stamp';
         stamp.textContent = stampText;
@@ -1432,7 +1432,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         const retryBtn = document.createElement('button');
         retryBtn.type = 'button';
         retryBtn.className = 'btn-secondary';
-        retryBtn.textContent = `もう1回だけやり直す（残り${retriesLeft}回）`;
+        retryBtn.textContent = `やり直す（残り${retriesLeft}回）`;
         retryBtn.addEventListener('click', () => {
           retriesLeft -= 1;
           renderView(false);

@@ -46,13 +46,14 @@ export function calcCh2Varieties(solved) {
 
 /**
  * Ch.3 10.00s stop diff -> big shell count (1 .. 12)
- * Within ±0.20s -> MAX 12 big shells; beyond 0.20s decreases smoothly by 6 shells/sec.
+ * Within ±0.50s -> MAX 12 big shells; decreases in 0.50s steps (10, 8, 6, 4, 2, 1).
  */
 export function calcCh3BigShells(diffSec) {
   if (diffSec == null || !Number.isFinite(diffSec)) return 0;
   const d = Math.abs(diffSec);
-  if (d <= 0.20) return 12;
-  return Math.max(1, Math.min(12, Math.round(12 - (d - 0.20) * 6)));
+  if (d <= 0.50) return 12;
+  const steps = Math.ceil((d - 0.50) / 0.50);
+  return Math.max(1, 12 - steps * 2);
 }
 
 /**

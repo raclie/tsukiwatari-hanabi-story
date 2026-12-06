@@ -30,10 +30,10 @@ test('Ch.1..Ch.4 calculators map scores cleanly to shots(3..100), varieties(2..1
   assert.equal(calcCh2Varieties(7), 18);
   assert.equal(calcCh2Varieties(99), 18);
 
-  assert.equal(calcCh3BigShells(0.18), 12);
-  assert.equal(calcCh3BigShells(0.70), 9);
-  assert.equal(calcCh3BigShells(1.20), 6);
-  assert.equal(calcCh3BigShells(2.50), 1);
+  assert.equal(calcCh3BigShells(0.48), 12);
+  assert.equal(calcCh3BigShells(0.70), 10);
+  assert.equal(calcCh3BigShells(1.20), 8);
+  assert.equal(calcCh3BigShells(3.20), 1);
 
   assert.equal(calcCh4Crowd(0).telopLevel, 0);
   assert.equal(calcCh4Crowd(0).audienceCount, 120);
