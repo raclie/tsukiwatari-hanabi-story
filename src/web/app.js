@@ -2357,6 +2357,182 @@ function openWatchMode(from = 'entry') {
   showScreen('watch');
 }
 
+function downloadCommemorationCard(prog) {
+  const w = 1200;
+  const h = 630;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // Deep night sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#070d1f');
+  sky.addColorStop(0.58, '#101a38');
+  sky.addColorStop(1, '#050812');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle decorative fireworks bursts in background
+  const drawBurst = (cx, cy, r, color) => {
+    ctx.save();
+    for (let i = 0; i < 24; i++) {
+      const a = (Math.PI * 2 * i) / 24;
+      const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      g.addColorStop(0, 'rgba(255, 248, 220, 0.32)');
+      g.addColorStop(1, color);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14);
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  drawBurst(205, 165, 115, 'rgba(245, 211, 140, 0.04)');
+  drawBurst(1005, 185, 140, 'rgba(255, 148, 178, 0.05)');
+  drawBurst(930, 420, 95, 'rgba(139, 229, 194, 0.04)');
+
+  // Stars
+  ctx.fillStyle = 'rgba(255, 246, 220, 0.45)';
+  for (let i = 0; i < 65; i++) {
+    const sx = ((i * 197 + 43) % (w - 80)) + 40;
+    const sy = ((i * 113 + 29) % 360) + 30;
+    const sr = (i % 3 === 0 ? 1.8 : 1.1);
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Gold double border & corner accents
+  ctx.strokeStyle = 'rgba(245, 211, 140, 0.72)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(28, 28, w - 56, h - 56);
+  ctx.strokeStyle = 'rgba(245, 211, 140, 0.28)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(40, 40, w - 80, h - 80);
+
+  // Header
+  const serif = '"BIZ UDPMincho", "Yu Mincho", "Hiragino Mincho ProN", serif';
+  const sans = '"BIZ UDPGothic", "Yu Gothic", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f5d38c';
+  ctx.font = `700 22px ${serif}`;
+  ctx.fillText('月渡川河川敷　開催記念証', w / 2, 98);
+
+  ctx.fillStyle = '#fff8ea';
+  ctx.font = `700 54px ${serif}`;
+  ctx.fillText('月渡川花火大会', w / 2, 162);
+
+  ctx.fillStyle = 'rgba(244, 238, 224, 0.84)';
+  ctx.font = `400 24px ${serif}`;
+  ctx.fillText(prog.moodSubtitle || 'もう一度、この川の夜空に夏を咲かせる。', w / 2, 206);
+
+  // Divider line
+  const divGrad = ctx.createLinearGradient(260, 0, w - 260, 0);
+  divGrad.addColorStop(0, 'rgba(245, 211, 140, 0)');
+  divGrad.addColorStop(0.5, 'rgba(245, 211, 140, 0.75)');
+  divGrad.addColorStop(1, 'rgba(245, 211, 140, 0)');
+  ctx.strokeStyle = divGrad;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(260, 234);
+  ctx.lineTo(w - 260, 234);
+  ctx.stroke();
+
+  // Rank seal on left + 4 metrics grid on right
+  const rank = prog.evaluation?.overallRank || 'C';
+  const rankColors = { S: '#ffd76a', A: '#8be5c2', B: '#89c8ff', C: '#e0a0a8' };
+  const sealX = 215;
+  const sealY = 368;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(sealX, sealY, 86, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(12, 18, 38, 0.85)';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = rankColors[rank] || '#f5d38c';
+  ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(sealX, sealY, 76, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(244, 238, 224, 0.78)';
+  ctx.font = `700 18px ${sans}`;
+  ctx.fillText('総合評価', sealX, sealY - 34);
+  ctx.fillStyle = rankColors[rank] || '#f5d38c';
+  ctx.font = `700 76px ${serif}`;
+  ctx.fillText(rank, sealX, sealY + 34);
+  ctx.restore();
+
+  const stats = [
+    ['総発数', `3発 → ${prog.totalShots}発`],
+    ['花火種目', `2品目 → ${prog.varietyCount}品目`],
+    ['大玉（8号玉）', `0発 → ${prog.bigShellCount}発`],
+    ['観客動員', `約120人 → 約${Number(prog.audienceCount || 120).toLocaleString('ja-JP')}人`],
+  ];
+  const cardX = 365;
+  const cardY = 278;
+  const cardW = 365;
+  const cardH = 82;
+  const gapX = 24;
+  const gapY = 18;
+  stats.forEach(([label, val], idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const x = cardX + col * (cardW + gapX);
+    const y = cardY + row * (cardH + gapY);
+    ctx.fillStyle = 'rgba(14, 22, 46, 0.78)';
+    ctx.fillRect(x, y, cardW, cardH);
+    ctx.strokeStyle = 'rgba(245, 211, 140, 0.36)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x, y, cardW, cardH);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(245, 211, 140, 0.86)';
+    ctx.font = `700 17px ${sans}`;
+    ctx.fillText(label, x + 20, y + 30);
+    ctx.fillStyle = '#fff8ea';
+    ctx.font = `700 28px ${serif}`;
+    ctx.fillText(val, x + 20, y + 65);
+  });
+
+  // Special shell + footer line
+  ctx.textAlign = 'center';
+  const secretName = prog.secret?.name ? `特別仕込み玉「${prog.secret.name}」` : '';
+  const footerSummary = [prog.tasteLabel, secretName, prog.climaxLabel].filter(Boolean).join('　／　');
+  ctx.fillStyle = '#ffe39b';
+  ctx.font = `700 21px ${serif}`;
+  ctx.fillText(footerSummary, w / 2, 522);
+
+  ctx.fillStyle = 'rgba(200, 210, 232, 0.64)';
+  ctx.font = `400 17px ${sans}`;
+  ctx.fillText('月渡川花火大会 — はじまりの5ヶ月  #月渡川花火大会', w / 2, 566);
+
+  const link = document.createElement('a');
+  link.download = `tsukiwatari-hanabi-rank-${rank}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function shareEndingToX(prog) {
+  const rank = prog.evaluation?.overallRank || 'C';
+  const secretPart = prog.secret?.name ? `／目玉玉「${prog.secret.name}」` : '';
+  const lines = [
+    `『月渡川花火大会 — はじまりの5ヶ月』をクリア！`,
+    `総合評価【${rank}ランク】 全${prog.totalShots}発・${prog.varietyCount}品目・大玉${prog.bigShellCount}発・動員約${Number(prog.audienceCount || 120).toLocaleString('ja-JP')}人${secretPart}`,
+    `#月渡川花火大会 #デプロイナウ`,
+  ];
+  const loc = window.location.href;
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(loc);
+  const params = new URLSearchParams({ text: lines.join('\n') });
+  if (!isLocal && /^https?:\/\//i.test(loc)) {
+    params.set('url', loc);
+  }
+  window.open(`https://twitter.com/intent/tweet?${params.toString()}`, '_blank', 'noopener,noreferrer');
+}
+
 /* ================= Event Wiring ================= */
 function resetStory() {
   state.story = createInitialStoryState();
@@ -2703,6 +2879,24 @@ function bindEvents() {
   $('btn-ending-watch')?.addEventListener('click', () => {
     sfx.vnClick();
     openWatchMode('ending');
+  });
+  $('btn-ending-save-card')?.addEventListener('click', () => {
+    sfx.vnClick();
+    const cur = state.activeProgram || buildStoryProgram(state.story, state.seed);
+    downloadCommemorationCard(cur);
+    const btn = $('btn-ending-save-card');
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✓ 保存しました！';
+      setTimeout(() => {
+        btn.textContent = orig;
+      }, 2200);
+    }
+  });
+  $('btn-ending-share-x')?.addEventListener('click', () => {
+    sfx.vnClick();
+    const cur = state.activeProgram || buildStoryProgram(state.story, state.seed);
+    shareEndingToX(cur);
   });
   $('btn-watch-to-title')?.addEventListener('click', () => {
     sfx.vnClick();

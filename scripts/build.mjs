@@ -103,7 +103,22 @@ function copyDirRecursive(srcDir, destDir) {
   }
 }
 
-export function runBuild(options = {}) {
+export async function readUpstreamSource({ localRepoPath, repository, commitSha, sourcePath }) {
+  if (localRepoPath && fs.existsSync(localRepoPath)) {
+    return readUpstreamFromGit({ localRepoPath, commitSha, sourcePath });
+  }
+  const rawUrl = `https://raw.githubusercontent.com/${repository}/${commitSha}/${sourcePath}`;
+  console.log(`[build] ローカル参照元がないため GitHub から取得します: ${rawUrl}`);
+  const res = await fetch(rawUrl);
+  if (!res.ok) {
+    throw new Error(
+      `[build] GitHubからの取得に失敗しました (${res.status} ${res.statusText}): ${rawUrl}`
+    );
+  }
+  return Buffer.from(await res.arrayBuffer());
+}
+
+export async function runBuild(options = {}) {
   const lockPath = options.lockPath || path.join(ROOT_DIR, 'upstream.lock.json');
   const outDir = options.outDir || path.join(ROOT_DIR, 'dist');
   const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
@@ -115,7 +130,12 @@ export function runBuild(options = {}) {
   const sourcePath = options.sourcePath || lock.sourcePath;
   const repository = lock.repository;
 
-  const rawSourceBuffer = readUpstreamFromGit({ localRepoPath, commitSha, sourcePath });
+  const rawSourceBuffer = await readUpstreamSource({
+    localRepoPath,
+    repository,
+    commitSha,
+    sourcePath,
+  });
   const actualSha256 = sha256Hex(rawSourceBuffer);
 
   if (expectedSha256 && actualSha256 !== expectedSha256) {
@@ -186,7 +206,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
     else if (args[i] === '--lock' && args[i + 1]) opts.lockPath = path.resolve(args[++i]);
   }
   try {
-    const manifest = runBuild(opts);
+    const manifest = await runBuild(opts);
     console.log('[build] 完了:', JSON.stringify(manifest, null, 2));
   } catch (err) {
     console.error(err.message || err);

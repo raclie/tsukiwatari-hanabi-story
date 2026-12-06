@@ -130,11 +130,17 @@ a {
 }
 
 .title-tagline {
-  margin: 16px 0 32px;
+  margin: 0 0 22px;
   font-family: var(--serif);
-  font-size: 1.02rem;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
+  font-size: clamp(0.92rem, 2.2vw, 1.04rem);
+  letter-spacing: 0.1em;
+  color: rgba(244, 238, 224, 0.88);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+}
+
+.title-tagline ruby rt {
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
 }
 
 .title-crest {
