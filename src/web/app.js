@@ -472,20 +472,45 @@ function startTelop(program, kind = 'final') {
     laneEls.push(lane);
   }
 
+  const shots = Number(program.totalShots || 3);
   let rawPool;
   if (isPrologue) {
     rawPool = [...TELOP_PROLOGUE];
-  } else if (level === 0) {
-    rawPool = [...TELOP_QUIET, ...TELOP_SERIOUS.slice(0, 12), ...TELOP_FUNNY.slice(0, 10)];
-  } else if (level <= 2) {
-    rawPool = [...TELOP_WARM, ...TELOP_FUNNY, ...TELOP_SERIOUS, ...TELOP_QUIET.slice(0, 10)];
+  } else if (shots < 25) {
+    // 1〜24発：小さな大会らしい静かで温かな反応に限定（大盛況テロップとの矛盾を防ぐ）
+    rawPool = [
+      ...TELOP_QUIET,
+      ...TELOP_SERIOUS.slice(0, 12),
+      ...TELOP_FUNNY.slice(0, 10),
+      `「${shots}発の小さな大会だけど、今年も上がってくれてよかったね」`,
+    ];
+  } else if (shots < 50) {
+    // 25〜49発：昨年より増えた温かな賑わい
+    rawPool = [
+      ...TELOP_WARM,
+      ...TELOP_FUNNY,
+      ...TELOP_SERIOUS,
+      ...TELOP_QUIET.slice(0, 10),
+      `「昨年よりずっと増えたね、今年は${shots}発だって！」`,
+    ];
+  } else if (shots < 70) {
+    // 50〜69発：地元取材も来る規模の盛り上がり
+    rawPool =
+      level >= 2
+        ? [...TELOP_LIVELY.slice(0, 16), ...TELOP_WARM, ...TELOP_FUNNY, ...TELOP_SERIOUS]
+        : [...TELOP_WARM, ...TELOP_FUNNY, ...TELOP_SERIOUS];
+    rawPool.push(`「${shots}発だって！地元取材も来てるらしいよ！」`);
   } else {
-    rawPool = [...TELOP_LIVELY, ...TELOP_WARM, ...TELOP_FUNNY, ...TELOP_SERIOUS];
+    // 70発〜：大盛況・フル賑わい
+    rawPool =
+      level === 0
+        ? [...TELOP_WARM, ...TELOP_SERIOUS, ...TELOP_FUNNY]
+        : [...TELOP_LIVELY, ...TELOP_WARM, ...TELOP_FUNNY, ...TELOP_SERIOUS];
+    rawPool.push(`「すごい！${shots}発も上がるんだって！」`);
   }
 
   // Add context-aware comments reflecting player's actual achievements
   if (!isPrologue) {
-    if (program.totalShots >= 70) rawPool.push(`「すごい！${program.totalShots}発も上がるんだって！」`);
     if (program.bigShellCount >= 6) rawPool.push(`「大玉${program.bigShellCount}発は圧巻だよ！」`);
   }
 
@@ -2336,12 +2361,12 @@ function renderEnding({ record = true } = {}) {
     [
       '商店街のみんな',
       cur.totalShots >= 70
-        ? `「クライマックスの${cur.climaxShots}発連打、鳥肌が立ったよ！全${cur.totalShots}発、本当にありがとう！」`
+        ? `「クライマックスの${cur.climaxShots}発連発、鳥肌が立ったよ！全${cur.totalShots}発、本当にありがとう！」`
         : cur.totalShots >= 50
           ? `「昨年の3発から${cur.totalShots}発まで増えたんだね！取材も来てくれて、胸がいっぱいだよ！」`
           : cur.totalShots >= 25
             ? `「${cur.totalShots}発まで増えて、川辺に笑顔が戻ってきたよ。来年こそ50発以上を目指そうね！」`
-            : `「まだ${cur.totalShots}発の小ぶりな大会だったけれど、今年も夜空に上がってくれてほっとしたよ。来年こそ商店街みんなで盛り上げようね！」`,
+            : `「まだ${cur.totalShots}発の小さな大会だったけれど、今年も夜空に上がってくれてほっとしたよ。来年こそ商店街みんなで盛り上げようね！」`,
     ],
     [
       '花火師・源さん',
