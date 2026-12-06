@@ -54,60 +54,60 @@ const PLAYER_CHANNEL = 'hanabi-minigame-player';
 const PLAYER_URL = './player/index.html?minigame=1';
 
 const CHAPTERS = [
-  { id: 'prologue', tag: '4月・プロローグ', scene: 'scene-spring', bgm: 'spring' },
+  { id: 'prologue', tag: '四月・プロローグ', scene: 'scene-spring', bgm: 'spring' },
   {
     id: 'ch1',
-    tag: '第1話・4月（あと4ヶ月）',
+    tag: '第1話・四月',
     scene: 'scene-market',
     bgm: 'town',
-    monthLabel: '四月 ― あと4ヶ月',
+    monthLabel: '四月・桜の河川敷',
     eyecatchTitle: '商店街の協賛集め',
-    eyecatchSub: '町のみんなに声をかけて、花火の打ち上げ資金を集めよう',
+    eyecatchSub: '町のみんなに声をかけて、打ち上げ資金を集めよう',
   },
   {
     id: 'ch2',
-    tag: '第2話・5月（あと3ヶ月）',
+    tag: '第2話・五月',
     scene: 'scene-factory',
     bgm: 'spring',
-    monthLabel: '五月 ― あと3ヶ月',
+    monthLabel: '五月・新緑の商店街',
     eyecatchTitle: '煙火店の発注ルート',
     eyecatchSub: 'あみだくじでツテを引き当て、花火の種目を広げよう',
   },
   {
     id: 'ch3',
-    tag: '第3話・6月（あと2ヶ月）',
+    tag: '第3話・六月',
     scene: 'scene-test',
     bgm: 'eve',
-    monthLabel: '六月 ― あと2ヶ月',
+    monthLabel: '六月・蛍の夜',
     eyecatchTitle: '河川敷の試し打ち',
     eyecatchSub: '源さん流・10.00秒の勘だめしで大玉を手に入れよう',
   },
   {
     id: 'ch4',
-    tag: '第4話・7月（あと1ヶ月）',
+    tag: '第4話・七月',
     scene: 'scene-summer',
     bgm: 'town',
-    monthLabel: '七月 ― あと1ヶ月',
+    monthLabel: '七月・祭りの気配',
     eyecatchTitle: '町じゅうの提灯と広告',
     eyecatchSub: 'ビラと提灯の順番を覚えて、川辺を満員御礼にしよう',
   },
   {
     id: 'ch5',
-    tag: '第5話・8月上旬（番組表づくり）',
+    tag: '第5話・八月上旬',
     scene: 'scene-eve',
     bgm: 'eve',
-    monthLabel: '八月上旬 ― 番組表づくり',
+    monthLabel: '八月上旬・番組表づくり',
     eyecatchTitle: '直前インタビュー・番組表づくり',
     eyecatchSub: '4つの質問で、今夜の番組表を仕上げよう',
   },
   {
     id: 'final',
-    tag: '最終話・8月 大会当日',
+    tag: '最終話・八月 大会当日',
     scene: 'scene-eve',
     bgm: 'eve',
-    monthLabel: '八月 ― 大会当日',
+    monthLabel: '八月・大会当日',
     eyecatchTitle: '月渡川花火大会',
-    eyecatchSub: '5ヶ月の軌跡が、いま夜空に咲く',
+    eyecatchSub: '春から夏へ、想いが夜空に咲く',
   },
 ];
 
@@ -364,8 +364,8 @@ function launchFreeMinigame(kind) {
   };
 
   if (kind === 'ch1') {
-    $('title-game-badge').textContent = 'フリープレイ・第1話';
-    $('title-game-title').textContent = '商店街で協賛金を出してくれる人を捕まえよう';
+    $('title-game-badge').textContent = 'ミニゲーム・第1話';
+    $('title-game-title').textContent = '商店街の協賛集め';
     ov.hidden = false;
     freeMinigameCleanup = mountCh1SponsorCatch(
       host,
@@ -373,8 +373,8 @@ function launchFreeMinigame(kind) {
       freeOpts
     );
   } else if (kind === 'ch2') {
-    $('title-game-badge').textContent = 'フリープレイ・第2話';
-    $('title-game-title').textContent = '8月納品OKの煙火店をあみだくじで選ぼう';
+    $('title-game-badge').textContent = 'ミニゲーム・第2話';
+    $('title-game-title').textContent = '煙火店の発注あみだ';
     ov.hidden = false;
     freeMinigameCleanup = mountCh2Amidakuji(
       host,
@@ -382,8 +382,8 @@ function launchFreeMinigame(kind) {
       freeOpts
     );
   } else if (kind === 'ch3') {
-    $('title-game-badge').textContent = 'フリープレイ・第3話';
-    $('title-game-title').textContent = '源さん流・10.00秒の勘だめしに挑戦！';
+    $('title-game-badge').textContent = 'ミニゲーム・第3話';
+    $('title-game-title').textContent = '源さん流・10.00秒の勘だめし';
     ov.hidden = false;
     freeMinigameCleanup = mountCh3TenSeconds(
       host,
@@ -391,8 +391,8 @@ function launchFreeMinigame(kind) {
       freeOpts
     );
   } else if (kind === 'ch4') {
-    $('title-game-badge').textContent = 'フリープレイ・第4話';
-    $('title-game-title').textContent = 'ビラと提灯の順番を覚えよう（3→4→5→6個）';
+    $('title-game-badge').textContent = 'ミニゲーム・第4話';
+    $('title-game-title').textContent = '町じゅう宣伝・フラッシュ記憶';
     ov.hidden = false;
     freeMinigameCleanup = mountCh4FlashMemory(
       host,
@@ -1382,7 +1382,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
           {
             char: 'senpai',
             speaker: '先輩委員',
-            text: '「俺達は人前で頭を下げて回るのも宣伝も不器用でな。裏方の手続きと警備は俺達が全部引き受ける——お前は8月までの5ヶ月、町を駆け回って昔の100発を取り戻してくれ！」',
+            text: '「俺達は人前で頭を下げて回るのも宣伝も不器用でな。裏方の手続きと警備は俺達が全部引き受ける——お前は夏の本番まで町を駆け回って、昔の100発を取り戻してくれ！」',
           },
           {
             char: 'hero',
@@ -1433,7 +1433,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
             label: '第1話：協賛集め（30秒）をはじめる',
             primary: true,
             onClick: () => {
-              openGameModal('第1話・4月（あと4ヶ月）', '商店街で協賛金を出してくれる人を捕まえよう', (host) =>
+              openGameModal('第1話・四月', '商店街の協賛集め', (host) =>
                 mountCh1SponsorCatch(host, ({ score }) => {
                   const totalShots = calcCh1Shots(score);
                   saveMinigameBest('ch1', score);
@@ -1504,7 +1504,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
             label: '第2話：あみだくじ早当て（30秒）をはじめる',
             primary: true,
             onClick: () => {
-              openGameModal('第2話・5月（あと3ヶ月）', '8月納品OKの煙火店をあみだくじで選ぼう', (host) =>
+              openGameModal('第2話・五月', '煙火店の発注あみだ', (host) =>
                 mountCh2Amidakuji(host, ({ solved }) => {
                   const varietyCount = calcCh2Varieties(solved);
                   saveMinigameBest('ch2', solved);
@@ -1578,7 +1578,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
             label: '第3話：10.00秒ピッタリ止めへ挑戦',
             primary: true,
             onClick: () => {
-              openGameModal('第3話・6月（あと2ヶ月）', '源さん流・10.00秒の勘だめしに挑戦！', (host) =>
+              openGameModal('第3話・六月', '源さん流・10.00秒の勘だめし', (host) =>
                 mountCh3TenSeconds(host, ({ stoppedSec, diffSec }) => {
                   const bigShellCount = calcCh3BigShells(diffSec);
                   saveMinigameBest('ch3', diffSec);
@@ -1650,7 +1650,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
             label: '第4話：フラッシュ順番記憶をはじめる',
             primary: true,
             onClick: () => {
-              openGameModal('第4話・7月（あと1ヶ月）', 'ビラと提灯の順番を覚えよう（3→4→5→6個）', (host) =>
+              openGameModal('第4話・七月', '町じゅう宣伝・フラッシュ記憶', (host) =>
                 mountCh4FlashMemory(host, ({ roundsCleared }) => {
                   const crowd = calcCh4Crowd(roundsCleared);
                   saveMinigameBest('ch4', roundsCleared);
@@ -1750,7 +1750,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
           {
             char: 'hero',
             speaker: '主人公',
-            text: `「今夜の大会の副題は『${outcome.moodSubtitle}』ですね。さあ、いよいよ開演のとき——この5ヶ月で作り上げた番組表を確かめましょう！」`,
+            text: `「今夜の大会の副題は『${outcome.moodSubtitle}』ですね。さあ、いよいよ開演のとき——春から積み上げてきた番組表を確かめましょう！」`,
           },
         ],
         {
@@ -1783,7 +1783,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'hero',
           speaker: '主人公',
-          text: '「5ヶ月間、先輩たちや町のみんなと一緒に走ってきた想いを込めて答えます。お願いします！」',
+          text: '「春からずっと、先輩たちや町のみんなと一緒に走ってきた想いを込めて答えます。お願いします！」',
         },
       ],
       () => askSurveyQuestion(0),
@@ -1834,19 +1834,19 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
   const isFinalScale = chapterNum === 4;
 
   const eyebrowMap = {
-    0: 'プロローグ完了 — 昨年の月渡川花火大会（スタート時点）',
-    1: '第1話・4月 完了 — 協賛集めの成果',
-    2: '第2話・5月 完了 — 煙火店の手配成果',
-    3: '第3話・6月 完了 — 試し打ちの成果',
-    4: '第4話・7月 完了 — 今回の花火大会 規模確定！',
+    0: '昨年の月渡川花火大会',
+    1: '第1話・四月 — 協賛集めの結果',
+    2: '第2話・五月 — 煙火店の手配結果',
+    3: '第3話・六月 — 試し打ちの結果',
+    4: '第4話・七月 — 開催規模 決定！',
   };
-  $('sb-eyebrow').innerHTML = applyRubyHtml(eyebrowMap[chapterNum] || '大会規模ステータス');
+  $('sb-eyebrow').innerHTML = applyRubyHtml(eyebrowMap[chapterNum] || '開催見込み');
   $('sb-title').innerHTML = applyRubyHtml(
     chapterNum === 0
-      ? '月渡川花火大会・スタート時の大会規模'
+      ? '月渡川花火大会・昨年の規模'
       : isFinalScale
-        ? '月渡川花火大会・大会規模 確定ボード'
-        : '月渡川花火大会・大会規模ステータス'
+        ? '月渡川花火大会・開催規模 決定！'
+        : '月渡川花火大会・開催見込み'
   );
 
   // 4-month progress chips
@@ -2130,7 +2130,7 @@ function renderEnding({ record = true } = {}) {
             badge: '最高評価 Sランク！',
             speaker: '月渡みなみ',
             avatarHtml: '<img src="./assets/portraits/minami.png" alt="月渡みなみ">',
-            quote: `「大成功です！！全${cur.totalShots}発・観客動員 約${Number(cur.audienceCount || 120).toLocaleString('ja-JP')}人なんて地元新聞やラジオでも大評判ですよ！この5ヶ月が、ずっと先まで語り継がれる月渡川大花火のはじまりですね！」`,
+            quote: `「大成功です！！全${cur.totalShots}発・観客動員 約${Number(cur.audienceCount || 120).toLocaleString('ja-JP')}人なんて地元新聞やラジオでも大評判ですよ！この夏が、ずっと先まで語り継がれる月渡川大花火のはじまりですね！」`,
             voice: 'minami-s',
           }
         : rank === 'A'
@@ -2216,7 +2216,7 @@ function renderEnding({ record = true } = {}) {
 
   $('ending-compare').innerHTML = `
     <div class="compare-card">
-      <h3>昨年の大会（プロローグ）</h3>
+      <h3>昨年の月渡川花火大会</h3>
       <ul class="compare-list">
         <li>総発数: ${base.totalShots}発</li>
         <li>花火種目: 2品目（菊・牡丹）</li>
@@ -2225,7 +2225,7 @@ function renderEnding({ record = true } = {}) {
       </ul>
     </div>
     <div class="compare-card highlight">
-      <h3>今年の自分の大会（5ヶ月の成果）</h3>
+      <h3>今年の月渡川花火大会</h3>
       <ul class="compare-list">
         <li>総発数: <strong>${cur.totalShots}発（終景 ${cur.climaxShots}発集中）</strong></li>
         <li>花火種目: <strong>${cur.varietyCount}品目${cur.secret ? ` ＋ 特別仕込み玉「${cur.secret.name}」` : ''}</strong></li>
@@ -2512,7 +2512,7 @@ function downloadCommemorationCard(prog) {
 
   ctx.fillStyle = 'rgba(200, 210, 232, 0.64)';
   ctx.font = `400 17px ${sans}`;
-  ctx.fillText('月渡川花火大会 — はじまりの5ヶ月  #月渡川花火大会', w / 2, 566);
+  ctx.fillText('月渡川花火大会 — はじまりの夏  #月渡川花火大会', w / 2, 566);
 
   const link = document.createElement('a');
   link.download = `tsukiwatari-hanabi-rank-${rank}.png`;
@@ -2524,7 +2524,7 @@ function shareEndingToX(prog) {
   const rank = prog.evaluation?.overallRank || 'C';
   const secretPart = prog.secret?.name ? `／目玉玉「${prog.secret.name}」` : '';
   const lines = [
-    `『月渡川花火大会 — はじまりの5ヶ月』をクリア！`,
+    `『月渡川花火大会 — はじまりの夏』をクリア！`,
     `総合評価【${rank}ランク】 全${prog.totalShots}発・${prog.varietyCount}品目・大玉${prog.bigShellCount}発・動員約${Number(prog.audienceCount || 120).toLocaleString('ja-JP')}人${secretPart}`,
     `#月渡川花火大会 #デプロイナウ`,
   ];

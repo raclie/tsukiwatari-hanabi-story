@@ -532,7 +532,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
       showRouletteResult(
         host,
         {
-          heading: isFree ? 'フリープレイ結果' : '結果発表',
+          heading: isFree ? '挑戦結果' : '結果発表',
           label: '総発数',
           fromText: '3発',
           fromVal: 3,
@@ -881,7 +881,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       showRouletteResult(
         host,
         {
-          heading: isFree ? 'フリープレイ結果' : '結果発表',
+          heading: isFree ? '挑戦結果' : '結果発表',
           label: '花火種目',
           fromText: '2品目',
           fromVal: 2,
@@ -1392,7 +1392,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
       showRouletteResult(
         actions,
         {
-          heading: isFree ? 'フリープレイ結果' : '結果発表',
+          heading: isFree ? '挑戦結果' : '結果発表',
           label: '大玉（8号玉）',
           fromText: '0発',
           fromVal: 0,
@@ -1703,7 +1703,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
       showRouletteResult(
         host,
         {
-          heading: isFree ? 'フリープレイ結果' : '結果発表',
+          heading: isFree ? '挑戦結果' : '結果発表',
           label: '観客動員',
           fromText: '約120人',
           fromVal: 120,

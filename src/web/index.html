@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>月渡川花火大会 — 花火鑑賞・はじまりの5ヶ月</title>
-  <meta name="description" content="1970年代の月渡川河川敷を舞台に、3発だけの小さな花火大会を仲間と復活させる和風ノベル＆4種のミニゲーム＋WebGL花火大会シミュレーター。">
+  <title>月渡川花火大会 — はじまりの夏</title>
+  <meta name="description" content="1970年代の月渡川河川敷を舞台に、小さな花火大会を仲間と復活させる和風ノベル＆4種のミニゲーム＋WebGL花火大会シミュレーター。">
   <meta name="theme-color" content="#0a1024">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="月渡川花火大会 — 花火鑑賞・はじまりの5ヶ月">
-  <meta property="og:description" content="協賛集め・煙火店手配・10秒の勘だめし・宣伝を経て、あなただけの花火番組を夜空へ打ち上げよう。">
+  <meta property="og:title" content="月渡川花火大会 — はじまりの夏">
+  <meta property="og:description" content="もう一度、この川の夜空に夏を咲かせる。和風ノベル＆4種のミニゲーム＋WebGL花火大会シミュレーター。">
   <meta property="og:image" content="./assets/bg/title-keyvisual.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="月渡川花火大会 — 花火鑑賞・はじまりの5ヶ月">
+  <meta name="twitter:title" content="月渡川花火大会 — はじまりの夏">
   <meta name="twitter:description" content="もう一度、この川の夜空に夏を咲かせる。和風ノベル＆4種のミニゲーム＋WebGL花火大会シミュレーター。">
   <meta name="twitter:image" content="./assets/bg/title-keyvisual.jpg">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1024'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23f5d38c' stroke-width='2' stroke-dasharray='4 4' opacity='0.7'/%3E%3Cpath d='M36 16 A16 16 0 1 0 36 48 A12 12 0 1 1 36 16 Z' fill='%23f5d38c'/%3E%3Cpath d='M43 22 L45 27 L50 29 L45 31 L43 36 L41 31 L36 29 L41 27 Z' fill='%23fff2c2'/%3E%3C/svg%3E">
@@ -45,7 +45,7 @@
             <path d="M39 16 L40 19 L43 20 L40 21 L39 24 L38 21 L35 20 L38 19 Z" fill="#fff2c2"/>
           </svg>
         </div>
-        <p class="title-sub"><ruby>河川敷<rt>かせんじき</rt></ruby>　はじまりの5ヶ月</p>
+        <p class="title-sub">はじまりの<ruby>物語<rt>ものがたり</rt></ruby></p>
         <h1 id="entry-title" class="title-logo"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会</h1>
         <p class="title-tagline">もう一度、この<ruby>川<rt>かわ</rt></ruby>の<ruby>夜空<rt>よぞら</rt></ruby>に<ruby>夏<rt>なつ</rt></ruby>を<ruby>咲<rt>さ</rt></ruby>かせる。</p>
 
@@ -158,7 +158,7 @@
         <div id="title-menu-minigames" class="title-menu" hidden>
           <div class="title-submenu-bar">
             <button id="btn-minigame-menu-back" type="button" class="vn-icon-btn">← ストーリーへ戻る</button>
-            <span class="title-submenu-label">ミニゲーム（フリープレイ）</span>
+            <span class="title-submenu-label">ミニゲーム</span>
           </div>
           <div class="title-mg-grid">
             <button type="button" class="title-mg-card" data-free-mg="ch1">
@@ -190,7 +190,7 @@
         <div class="vn-game-sheet">
           <div class="vn-game-header vn-game-header-row">
             <div>
-              <span id="title-game-badge" class="vn-game-badge">フリープレイ</span>
+              <span id="title-game-badge" class="vn-game-badge">ミニゲーム</span>
               <h2 id="title-game-title" class="vn-game-title"></h2>
             </div>
             <button type="button" class="vn-icon-btn" id="btn-title-game-close" title="一覧へ戻る">閉じる</button>
@@ -217,7 +217,7 @@
         <div class="vn-chapter-pill">
           <span id="vn-chapter-label">4月・プロローグ</span>
         </div>
-        <nav id="story-timeline" class="vn-dots" aria-label="5ヶ月ストーリー進行"></nav>
+        <nav id="story-timeline" class="vn-dots" aria-label="季節の進行"></nav>
       </header>
 
       <!-- 立ち絵レイヤー -->
@@ -244,7 +244,7 @@
               この<ruby>物語<rt>ものがたり</rt></ruby>は、1970<ruby>年代<rt>ねんだい</rt></ruby>の<ruby>月渡川<rt>つきわたりがわ</rt></ruby>。<br>
               <ruby>消<rt>き</rt></ruby>えかけていた<ruby>町<rt>まち</rt></ruby>の<ruby>灯<rt>ひ</rt></ruby>を<br>
               <ruby>再<rt>ふたた</rt></ruby>び<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>掲<rt>かか</rt></ruby>げるため、<br>
-              4月から8月までの5ヶ月を<ruby>駆<rt>か</rt></ruby>け<ruby>抜<rt>ぬ</rt></ruby>けた、<br>
+              <ruby>春<rt>はる</rt></ruby>から<ruby>夏<rt>なつ</rt></ruby>へ、<ruby>川辺<rt>かわべ</rt></ruby>を<ruby>駆<rt>か</rt></ruby>け<ruby>抜<rt>ぬ</rt></ruby>けた、<br>
               はじまりの<ruby>記録<rt>きろく</rt></ruby>である。
             </p>
           </div>
@@ -293,7 +293,7 @@
           <div class="sb-header">
             <div class="sb-header-copy">
               <p id="sb-eyebrow" class="sb-eyebrow">第1話・4月 完了</p>
-              <h2 id="sb-title" class="sb-title"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会・<ruby>大会規模<rt>たいかいきぼ</rt></ruby>ボード</h2>
+              <h2 id="sb-title" class="sb-title"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会・<ruby>開催<rt>かいさい</rt></ruby><ruby>見込<rt>みこ</rt></ruby>み</h2>
             </div>
             <div id="sb-steps" class="sb-steps" aria-label="準備の進み具合"></div>
           </div>
@@ -460,10 +460,10 @@
           <div class="ending-head-bar">
             <div>
               <p class="paper-eyebrow"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会 <ruby>終演<rt>しゅうえん</rt></ruby></p>
-              <h2 id="ending-title" class="paper-title" style="margin-bottom:0;">5ヶ月で育てた、はじまりの夜空</h2>
+              <h2 id="ending-title" class="paper-title" style="margin-bottom:0;">この夏、夜空に咲いたはじまりの光</h2>
             </div>
             <div class="ending-tabs" role="tablist" aria-label="終演レポート切替">
-              <button type="button" class="ending-tab active" data-etab="0" role="tab" aria-selected="true">ハイライト</button>
+              <button type="button" class="ending-tab active" data-etab="0" role="tab" aria-selected="true">今夜の総評</button>
               <button type="button" class="ending-tab" data-etab="1" role="tab" aria-selected="false">みんなの感想</button>
               <button type="button" class="ending-tab" data-etab="2" role="tab" aria-selected="false">見比べ・図鑑</button>
             </div>
@@ -495,7 +495,7 @@
               同じ大会をもう一度観る
             </button>
             <button id="btn-ending-retry-ch5" type="button" class="vn-action-btn">
-              別プランを試す
+              番組を組み替える
             </button>
             <button id="btn-ending-watch" type="button" class="vn-action-btn">
               花火鑑賞へ
@@ -517,14 +517,14 @@
         <div class="ending-plan-sheet" role="dialog" aria-modal="true" aria-labelledby="ep-title">
           <div class="ep-head">
             <div>
-              <p class="sb-eyebrow"><ruby>演出<rt>えんしゅつ</rt></ruby>カスタム — 1<ruby>画面<rt>がめん</rt></ruby>で<ruby>切替<rt>きりかえ</rt></ruby></p>
-              <h3 id="ep-title" class="ep-title"><ruby>別<rt>べつ</rt></ruby>プランを<ruby>組<rt>く</rt></ruby>み<ruby>替<rt>か</rt></ruby>える</h3>
+              <p class="sb-eyebrow"><ruby>番組<rt>ばんぐみ</rt></ruby>の<ruby>組<rt>く</rt></ruby>み<ruby>替<rt>か</rt></ruby>え</p>
+              <h3 id="ep-title" class="ep-title"><ruby>今夜<rt>こんや</rt></ruby>の<ruby>演出<rt>えんしゅつ</rt></ruby>を<ruby>組<rt>く</rt></ruby>み<ruby>替<rt>か</rt></ruby>える</h3>
             </div>
             <button type="button" class="vn-icon-btn" id="btn-ep-close">閉じる</button>
           </div>
           <div id="ep-form" class="ep-form"></div>
           <div class="ep-actions">
-            <button type="button" class="vn-action-btn primary" id="btn-ep-launch">このプランで今すぐ<ruby>開演<rt>かいえん</rt></ruby>する！</button>
+            <button type="button" class="vn-action-btn primary" id="btn-ep-launch">この<ruby>番組<rt>ばんぐみ</rt></ruby>で<ruby>打<rt>う</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げる！</button>
             <button type="button" class="vn-action-btn" id="btn-ep-program"><ruby>番組表<rt>ばんぐみひょう</rt></ruby>を<ruby>確認<rt>かくにん</rt></ruby>する</button>
           </div>
         </div>
