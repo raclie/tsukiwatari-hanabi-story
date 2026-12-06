@@ -9,7 +9,7 @@ import {
   calcCh4Crowd,
 } from './core/planner.mjs';
 import { CH1_KIND_SVG, CH4_ITEM_SVG, CH4_THEME_CLASS } from './icons.js';
-import { sfx } from './sfx.js';
+import { sfx } from './sfx.js?v=20261207d';
 
 /**
  * 共通の3枚構成ループ型「あそびかた」カルーセル（5.2秒ごとに横スライドで自動ループ／◀▶やドットで手動切替も可）

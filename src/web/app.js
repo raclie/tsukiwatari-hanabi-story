@@ -16,7 +16,7 @@ import {
   mountCh2Amidakuji,
   mountCh3TenSeconds,
   mountCh4FlashMemory,
-} from './minigames.js?v=20261206z2';
+} from './minigames.js?v=20261207d';
 import {
   fadeOutBgm,
   isAudioMuted,
@@ -25,11 +25,11 @@ import {
   setBgmTheme,
   stopVoice,
   unlockAudio,
-} from './audio-manager.js?v=20261206e';
+} from './audio-manager.js?v=20261207d';
 import { createAtmosphereRenderer } from './atmosphere.js?v=20261207b';
 import { LANTERN_GARLAND_SVG, STATUS_ICON_SVG, UI_SVG } from './icons.js';
 import { applyRubyHtml, tokenizeRubyText } from './ruby.js?v=20261206k';
-import { sfx } from './sfx.js';
+import { sfx } from './sfx.js?v=20261207d';
 import {
   SECRET_CATALOG,
   loadMinigameBests,
@@ -287,6 +287,10 @@ function showScreen(name) {
   }
   if (state.screen === 'stage' && name !== 'stage') {
     stopPlayerShow();
+    clearTimeout(state.stageAfterglowTimer);
+    state.stageAfterglowTimer = null;
+    clearTimeout(state.stageEndFallbackTimer);
+    state.stageEndFallbackTimer = null;
     const pf = $('playerFrame');
     if (pf) pf.src = 'about:blank';
     state.playerLoaded = false;
@@ -668,6 +672,8 @@ function stopPlayerShow() {
   clearTimeout(state.playerLoadTimer);
   clearTimeout(state.stageAfterglowTimer);
   state.stageAfterglowTimer = null;
+  clearTimeout(state.stageEndFallbackTimer);
+  state.stageEndFallbackTimer = null;
   state.stageActIndex = -1;
   state.stageAfterglowTriggered = false;
   hideStageActBanner();
@@ -801,6 +807,8 @@ function launchProgramOnStage(program, kind) {
   state.stageAfterglowTriggered = false;
   clearTimeout(state.stageAfterglowTimer);
   state.stageAfterglowTimer = null;
+  clearTimeout(state.stageEndFallbackTimer);
+  state.stageEndFallbackTimer = null;
   hideStageActBanner();
 
   $('stage-show-title').textContent = program.title;
@@ -892,14 +900,30 @@ window.addEventListener('message', (event) => {
         !state.stageAfterglowTriggered &&
         !state.stageAfterglowTimer
       ) {
+        const exitBtn = $('btn-stage-exit');
+        if (exitBtn) exitBtn.textContent = 'エンディングへ進む';
         state.stageAfterglowTimer = setTimeout(() => {
           if (state.screen !== 'stage') return;
           state.stageAfterglowTriggered = true;
-          sfx.afterglowApplause();
+          try {
+            sfx.afterglowApplause();
+          } catch (e) {
+            console.warn('[stage] applause warning:', e);
+          }
         }, 4800);
+        clearTimeout(state.stageEndFallbackTimer);
+        state.stageEndFallbackTimer = setTimeout(() => {
+          if (state.screen !== 'stage' || state.activeShowKind !== 'final') return;
+          stopPlayerShow();
+          stopTelop();
+          renderEnding();
+          showScreen('ending');
+        }, 12500);
       }
     }
   } else if (msg.type === 'ended') {
+    clearTimeout(state.stageEndFallbackTimer);
+    state.stageEndFallbackTimer = null;
     state.lastRunReport = msg;
     stopTelop();
     if (state.activeShowKind === 'prologue') {
@@ -2264,11 +2288,15 @@ function renderFinalPrep() {
   }
 
   const secBox = $('final-secret-box');
+  const displayDurationLabel =
+    prog.totalShots < 50
+      ? `${Math.round(prog.playbackPlan.durationMs / 1000)}秒（コンパクト構成）`
+      : prog.rhythmLabel;
   secBox.innerHTML = `
     <div class="plan-card-title">${applyRubyHtml(`第5話・演出プラン：${prog.moodSubtitle}`)}</div>
     <ul class="plan-detail-list">
       <li><span class="plan-tag">配色</span><span class="plan-val">${applyRubyHtml(prog.tasteLabel)}</span></li>
-      <li><span class="plan-tag">時間</span><span class="plan-val">${applyRubyHtml(prog.rhythmLabel)}</span></li>
+      <li><span class="plan-tag">時間</span><span class="plan-val">${applyRubyHtml(displayDurationLabel)}</span></li>
       ${prog.secret ? `<li><span class="plan-tag">目玉</span><span class="plan-val plan-val-gold">${applyRubyHtml(`特別仕込み玉「${prog.secret.name}」`)}</span></li>` : ''}
       <li><span class="plan-tag">締め</span><span class="plan-val">${applyRubyHtml(`${prog.climaxLabel}（終景 ${prog.climaxShots}発）`)}</span></li>
     </ul>
@@ -3089,11 +3117,17 @@ function bindEvents() {
   $('btn-stage-mute').addEventListener('click', () => toggleGlobalMute());
 
   $('btn-stage-exit').addEventListener('click', () => {
+    const goEnding =
+      state.activeShowKind === 'final' &&
+      (state.stageAfterglowTriggered || Boolean(state.stageAfterglowTimer));
     stopPlayerShow();
     stopTelop();
     if (state.activeShowKind === 'prologue') {
       state.hasWatchedPrologue = true;
       openChapter('prologue', true);
+    } else if (goEnding) {
+      renderEnding();
+      showScreen('ending');
     } else {
       renderFinalPrep();
       showScreen('finalPrep');

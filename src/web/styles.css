@@ -4922,11 +4922,11 @@ body.ruby-off .choice-hint {
   .vn-title-screen {
     padding: 64px 14px 20px;
   }
-  /* 花火鑑賞の「タイトルへ戻る」をモバイル時は右上「設定」のすぐ左へ（左上景タイトル・右上設定・下部モーダルすべてと非干渉） */
+  /* 花火鑑賞の「タイトルへ戻る」をモバイル時は右上「設定」の真下へ（左上景タイトル・右上設定・下部モーダルすべてと非干渉） */
   .watch-return-bar {
-    top: calc(10px + env(safe-area-inset-top, 0px));
+    top: calc(48px + env(safe-area-inset-top, 0px));
     left: auto;
-    right: 88px;
+    right: 10px;
     bottom: auto;
     transform: none;
   }
@@ -4970,7 +4970,7 @@ body.ruby-off .choice-hint {
     left: 10px;
     padding: 4px 10px;
     font-size: 0.82rem;
-    max-width: 44%;
+    max-width: calc(100% - 216px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -5033,17 +5033,42 @@ body.ruby-off .choice-hint {
     margin-top: 10px;
     gap: 8px;
   }
-  /* 全4ミニゲームのプレイ中ガタつき（縦ブレ）根絶 */
+  /* 全4ミニゲームのプレイ中ガタつき防止＋スマホ幅で折り返し安全に収める */
   .game-hud {
-    flex-wrap: nowrap;
-    gap: 6px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    column-gap: 8px;
     min-height: 34px;
     font-size: 0.78rem;
   }
   .hud-stat,
-  .combo-pill {
+  .combo-pill,
+  #btn-ch1-end-practice,
+  #btn-ch2-end-practice {
     white-space: nowrap;
     flex-shrink: 0;
+  }
+  .combo-pill {
+    font-size: 0.74rem;
+    padding: 2px 7px;
+  }
+  .final-prep-card,
+  .schedule-details,
+  .table-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .schedule-table {
+    min-width: 0;
+    font-size: 0.74rem;
+  }
+  .schedule-table th,
+  .schedule-table td {
+    padding: 4px 5px;
   }
   .feedback-line {
     height: 52px;
