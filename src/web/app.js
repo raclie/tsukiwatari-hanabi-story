@@ -9,7 +9,7 @@ import {
   calcStoryShotBreakdown,
   createInitialStoryState,
   resolveSurveyOutcome,
-} from './core/planner.mjs?v=20261206v';
+} from './core/planner.mjs?v=20261207h';
 import { validateShowPlan } from './core/validator.mjs';
 import {
   mountCh1SponsorCatch,
@@ -933,6 +933,15 @@ window.addEventListener('message', (event) => {
       renderEnding();
       showScreen('ending');
     }
+  } else if (msg.type === 'contextlost') {
+    stopTelop();
+    clearTimeout(state.stageAfterglowTimer);
+    state.stageAfterglowTimer = null;
+    clearTimeout(state.stageEndFallbackTimer);
+    state.stageEndFallbackTimer = null;
+    showStageError(
+      msg.message || '花火の描画処理が一時的に中断されました。「再試行する」からもう一度お試しください。'
+    );
   } else if (msg.type === 'error') {
     showStageError(msg.message || '番組の再生中にエラーが発生しました。');
   }
@@ -3136,10 +3145,19 @@ function bindEvents() {
 
   $('btn-stage-retry').addEventListener('click', () => {
     hideStageError();
+    stopTelop();
+    const pf = $('playerFrame');
+    if (pf) pf.src = 'about:blank';
     state.playerLoaded = false;
     state.playerReady = false;
     if (state.activeProgram) {
-      launchProgramOnStage(state.activeProgram, state.activeShowKind || 'final');
+      const prog = state.activeProgram;
+      const kind = state.activeShowKind || 'final';
+      setTimeout(() => {
+        if (state.screen === 'stage') {
+          launchProgramOnStage(prog, kind);
+        }
+      }, 150);
     }
   });
 

@@ -434,5 +434,21 @@
     }),
   };
 
+  // Graceful recovery hook if mobile GPU drops WebGL2 context mid-show
+  if (typeof glCanvas !== 'undefined' && glCanvas) {
+    glCanvas.addEventListener('webglcontextlost', () => {
+      clearStageAndTimers();
+      try {
+        if (typeof recovery !== 'undefined' && recovery && recovery.open) {
+          recovery.close();
+        }
+      } catch {}
+      postToParent({
+        type: 'contextlost',
+        message: '花火の描画処理が一時的に中断されました。「再試行する」からもう一度打ち上げられます。',
+      });
+    });
+  }
+
   postToParent({ type: 'ready', upstream: __HANABI_UPSTREAM_INFO__ });
 })();

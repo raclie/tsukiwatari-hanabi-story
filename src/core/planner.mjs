@@ -467,8 +467,11 @@ export function buildStoryProgram(storyState = createInitialStoryState(), seed =
   // 3. Act 3 (目玉・25秒固定):
   //    - For Mangekyo: 4 sky-wide waves (mosaic -> bouquet -> petal -> layered) across 25s (~6.8s per wave!)
   //    - For others: evenly spaced unhurried showcase across the 25s window.
+  const isSenrinFeature = survey.secret?.type === 'senrin';
   const act3Start = act2EndMs + 400;
-  const act3Stop = act3EndMs - 2400;
+  const act3Stop = isSenrinFeature
+    ? Math.max(act3Start + 600, act3EndMs - 3800)
+    : act3EndMs - 2400;
   const mangeStyleByIndex = new Map();
   if (isMangekyoFeature && act3Count >= 4) {
     const waves = MANGE_ALL_STYLES.length;
@@ -491,8 +494,8 @@ export function buildStoryProgram(storyState = createInitialStoryState(), seed =
   }
 
   // 4. Act 4 (終盤・25/35秒): act3EndMs + 200ms .. actsTotalMs - 1000ms
-  //    Followed by +16s after actsTotalMs (~6s final shell finish + 10s quiet wait!)
-  const climaxStartAt = act3EndMs + 200;
+  //    For Senrin, add a short breathing gap before Climax so child bursts settle and mobile GPU peaks don't collide.
+  const climaxStartAt = act3EndMs + (isSenrinFeature ? 1400 : 200);
   const finaleEndAt = actsTotalMs - 1000;
   const finalSalvoCount =
     survey.climaxId === 'single_grand'
