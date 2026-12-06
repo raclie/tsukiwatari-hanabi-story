@@ -26,7 +26,7 @@ import {
   stopVoice,
   unlockAudio,
 } from './audio-manager.js?v=20261206e';
-import { createAtmosphereRenderer } from './atmosphere.js';
+import { createAtmosphereRenderer } from './atmosphere.js?v=20261207b';
 import { LANTERN_GARLAND_SVG, STATUS_ICON_SVG, UI_SVG } from './icons.js';
 import { applyRubyHtml, tokenizeRubyText } from './ruby.js?v=20261206k';
 import { sfx } from './sfx.js';
@@ -246,6 +246,33 @@ function stopTelop() {
   if (lanes) lanes.innerHTML = '';
 }
 
+function isCompactMobile() {
+  return (
+    window.innerWidth <= 768 ||
+    (Boolean(window.matchMedia?.('(pointer: coarse)')?.matches) && window.innerWidth <= 900)
+  );
+}
+
+function syncTitleBackground() {
+  const entryScreen = screens.entry;
+  const tbg = $('titleBgFrame');
+  if (isCompactMobile()) {
+    entryScreen?.classList.add('title-mobile-still');
+    if (tbg) {
+      tbg.classList.remove('loaded');
+      if (tbg.src && tbg.src !== 'about:blank') tbg.src = 'about:blank';
+    }
+    atmosphere.setMode('title');
+    return;
+  }
+  entryScreen?.classList.remove('title-mobile-still');
+  if (tbg && (!tbg.src || tbg.src === 'about:blank' || !tbg.src.includes('titlebg=1'))) {
+    tbg.classList.remove('loaded');
+    tbg.src = './player/index.html?titlebg=1&background=1970s';
+  }
+  atmosphere.setMode('none');
+}
+
 function showScreen(name) {
   if (state.screen === 'stage' && name !== 'stage') {
     stopPlayerShow();
@@ -290,12 +317,7 @@ function showScreen(name) {
     setTitleMenuView('root');
     closeFreeMinigame();
     updateTitleResumeButton();
-    const tbg = $('titleBgFrame');
-    if (tbg && (!tbg.src || tbg.src === 'about:blank' || !tbg.src.includes('titlebg=1'))) {
-      tbg.classList.remove('loaded');
-      tbg.src = './player/index.html?titlebg=1&background=1970s';
-    }
-    atmosphere.setMode('none');
+    syncTitleBackground();
     setBgmTheme('spring');
   } else if (name === 'stage' || name === 'watch') {
     atmosphere.setMode('none');
@@ -3249,8 +3271,15 @@ if (initTitleBg) {
       initTitleBg.classList.add('loaded');
     }
   });
-  initTitleBg.src = './player/index.html?titlebg=1&background=1970s';
 }
-atmosphere.setMode('none');
+syncTitleBackground();
 setBgmTheme('spring');
-preloadPortraits();
+if (isCompactMobile()) {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(() => preloadPortraits(), { timeout: 2500 });
+  } else {
+    setTimeout(() => preloadPortraits(), 1800);
+  }
+} else {
+  preloadPortraits();
+}

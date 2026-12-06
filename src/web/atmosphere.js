@@ -23,7 +23,8 @@ export function createAtmosphereRenderer(canvas) {
   let nextTitleBurstAt = 0;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const mobile = window.innerWidth <= 768;
+    const dpr = mobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     width = canvas.clientWidth || window.innerWidth;
     height = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.max(1, Math.floor(width * dpr));
@@ -34,7 +35,7 @@ export function createAtmosphereRenderer(canvas) {
   function seedParticles() {
     particles = [];
     miniBursts = [];
-    const count =
+    const baseCount =
       mode === 'scene-spring'
         ? 28
         : mode === 'scene-test'
@@ -44,6 +45,7 @@ export function createAtmosphereRenderer(canvas) {
             : mode === 'title'
               ? 34
               : 18;
+    const count = window.innerWidth <= 768 ? Math.max(10, Math.round(baseCount * 0.5)) : baseCount;
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * (width || 1000),
@@ -79,7 +81,8 @@ export function createAtmosphereRenderer(canvas) {
       return;
     }
     rafId = requestAnimationFrame(frame);
-    if (now - lastFrame < 24) return;
+    const minInterval = window.innerWidth <= 768 ? 33 : 24;
+    if (now - lastFrame < minInterval) return;
     lastFrame = now;
 
     ctx.clearRect(0, 0, width, height);
