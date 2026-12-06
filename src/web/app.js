@@ -431,7 +431,7 @@ function updateTitleResumeButton() {
       const n = Number((btn.dataset.jumpCh || '').replace('ch', '')) || 1;
       const unlocked = n <= maxUnlocked;
       btn.disabled = !unlocked;
-      btn.title = unlocked ? `${n}話からやり直す` : `${n}話は未到達です`;
+      btn.title = unlocked ? `${n}話からやり直す（${n}話以降の進行を初期化）` : `${n}話は未到達です`;
     });
   }
   renderMinigameBests();
@@ -1486,7 +1486,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
   }
 
   if (chapterId === 'ch2') {
-    const ch1Shots = state.story.ch1.totalShots;
+    const ch1Shots = Math.min(60, state.story.ch1.totalShots || 3);
     playVnScript(
       [
         {
@@ -1581,7 +1581,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'hero',
           speaker: '主人公',
-          text: '「わかりました！源さんに認めてもらえるよう、平常心で胸の鼓動をしっかり刻んで挑みます！」',
+          text: '「わかりました！源さんに認めてもらえるよう、胸の鼓動をしっかり刻んで挑みます！」',
         },
       ],
       () => {
@@ -1708,7 +1708,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
   }
 
   if (chapterId === 'ch5') {
-    const ch1Shots = state.story.ch1.totalShots;
+    const ch1Shots = Math.min(60, state.story.ch1.totalShots || 3);
     const ch4Aud = state.story.ch4.audienceCount;
     const answers = {};
 
@@ -1791,7 +1791,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'minami',
           speaker: '月渡みなみ',
-          text: '「まもなく日も暮れて本番です。開会前に、今夜のために組まれた番組の『彩り』『時間配分』『目玉の特別仕込み玉』『クライマックス』をぜひ教えてください！」',
+          text: '「まもなく日も暮れて本番です。開会前に、今夜のために組まれた番組の『彩り』『時間配分』『特別仕込み玉』『クライマックス』を教えてください！」',
         },
         {
           char: 'hero',
@@ -2565,18 +2565,44 @@ function downloadCommemorationCard(prog) {
   ctx.font = `400 17px ${sans}`;
   ctx.fillText('月渡川花火大会 — はじまりの夏', w / 2, 566);
 
+  // Showa-style vermilion seal stamp at bottom-right
+  ctx.save();
+  ctx.translate(w - 118, h - 112);
+  ctx.rotate(-0.08);
+  ctx.strokeStyle = 'rgba(220, 74, 62, 0.88)';
+  ctx.fillStyle = 'rgba(220, 74, 62, 0.14)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, 38, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(235, 92, 78, 0.95)';
+  ctx.font = `700 22px ${serif}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`${rank}認定`, 0, 1);
+  ctx.restore();
+
+  const safeSecret = (prog.secret?.name || '花火大会').replace(/[\\/:*?"<>|\s]/g, '');
   const link = document.createElement('a');
-  link.download = `tsukiwatari-hanabi-rank-${rank}.png`;
+  link.download = `月渡川-${safeSecret}-${rank}-${prog.totalShots}発.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
 }
 
 function shareEndingToX(prog) {
   const rank = prog.evaluation?.overallRank || 'C';
+  const subtitle = prog.moodSubtitle ? `『${prog.moodSubtitle}』` : '『月渡川花火大会 — はじまりの夏』';
   const secretPart = prog.secret?.name ? `｜目玉は「${prog.secret.name}」` : '';
+  const lead =
+    rank === 'S'
+      ? `${subtitle}——月渡川花火大会、全${prog.totalShots}発の大成功を記念に残します！`
+      : rank === 'A'
+        ? `${subtitle}——月渡川花火大会、全${prog.totalShots}発の見事な夏の夜でした！`
+        : `${subtitle}——月渡川花火大会、全${prog.totalShots}発を打ち上げました！次はさらに大きな夜空へ。`;
   const lines = [
-    `『月渡川花火大会 — はじまりの夏』をクリア！`,
-    `総合評価【${rank}ランク】｜全${prog.totalShots}発・${prog.varietyCount}品目・大玉${prog.bigShellCount}発・動員約${Number(prog.audienceCount || 120).toLocaleString('ja-JP')}人${secretPart}`,
+    lead,
+    `総合評価【${rank}ランク】｜${prog.varietyCount}品目・大玉${prog.bigShellCount}発・動員約${Number(prog.audienceCount || 120).toLocaleString('ja-JP')}人${secretPart}`,
     `#月渡川花火大会 #デプロイナウ`,
   ];
   const loc = window.location.href;

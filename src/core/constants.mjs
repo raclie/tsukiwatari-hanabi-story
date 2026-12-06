@@ -116,7 +116,7 @@ export const SURVEY_QUESTIONS = [
     options: [
       {
         id: 'warm',
-        label: 'にぎやかな夏祭り色（赤・桃・橙多め）',
+        label: 'にぎやかな祭りの灯（赤・桃・橙多め）',
         hint: '紅・桃・橙金などの暖色系がメインの構成です',
         taste: 'festival',
       },
@@ -194,15 +194,15 @@ export const SURVEY_QUESTIONS = [
       },
       {
         id: 'starmine_rush',
-        label: 'だんだん速くなる連発スターマイン（加速ラッシュ）',
+        label: 'だんだん速くなる連発スターマイン（畳みかける勢い）',
         hint: '左右から中央へテンポがどんどん加速し、一気に畳みかける構成です',
         climaxLabel: '加速する連発スターマイン（畳みかけ）',
       },
       {
         id: 'wide_bloom',
-        label: '左・中央・右の3発同時ワイド一斉打ち（大団円）',
+        label: '左・中央・右の3発同時一斉打ち（大団円）',
         hint: '3か所同時打ちを繰り返し、最後は5発同時打ちで夜空を埋め尽くす構成です',
-        climaxLabel: '3か所同時ワイド一斉打ち（大団円）',
+        climaxLabel: '3か所同時一斉打ち（大団円）',
       },
     ],
   },
@@ -256,7 +256,7 @@ export const TASTES = {
 export const CLIMAX_LABELS = {
   single_grand: '一発ずつ大玉で締める（余韻フィナーレ）',
   starmine_rush: '加速する連発スターマイン（畳みかけ）',
-  wide_bloom: '3か所同時ワイド一斉打ち（大団円）',
+  wide_bloom: '3か所同時一斉打ち（大団円）',
 };
 
 /* ================= Ch.1 Characters (42 lively shopping-street characters!) ================= */

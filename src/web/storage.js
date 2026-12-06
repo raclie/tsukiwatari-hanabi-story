@@ -28,10 +28,29 @@ export function loadProgressState(createInitialStoryState) {
     if (!raw) return null;
     const saved = JSON.parse(raw);
     if (saved && saved.story && typeof saved.chapterId === 'string') {
+      const defaults = createInitialStoryState();
+      const s = saved.story;
+      const merged = {
+        ch1: { ...defaults.ch1, ...(s.ch1 || {}) },
+        ch2: { ...defaults.ch2, ...(s.ch2 || {}) },
+        ch3: { ...defaults.ch3, ...(s.ch3 || {}) },
+        ch4: { ...defaults.ch4, ...(s.ch4 || {}) },
+        ch5: {
+          ...defaults.ch5,
+          ...(s.ch5 || {}),
+          answers: { ...defaults.ch5.answers, ...(s.ch5?.answers || {}) },
+        },
+      };
+      // Migrate older saves where Ch.1 alone could hold up to 100 shots (now Ch.1 base max is 60)
+      if (Number.isFinite(merged.ch1.totalShots)) {
+        merged.ch1.totalShots = Math.max(3, Math.min(60, Math.round(merged.ch1.totalShots)));
+      } else {
+        merged.ch1.totalShots = defaults.ch1.totalShots;
+      }
       return {
         chapterId: saved.chapterId,
         hasWatchedPrologue: Boolean(saved.hasWatchedPrologue),
-        story: { ...createInitialStoryState(), ...saved.story },
+        story: merged,
       };
     }
   } catch {
