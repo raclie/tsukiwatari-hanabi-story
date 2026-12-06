@@ -4908,7 +4908,7 @@ body.ruby-off .choice-hint {
     position: sticky;
     top: 0;
     z-index: 2;
-    background: linear-gradient(180deg, rgba(16, 24, 48, 0.99) 80%, rgba(16, 24, 48, 0.92));
+    background: #101830;
     padding: 16px 0 12px;
     margin-bottom: 12px;
   }
@@ -4917,21 +4917,123 @@ body.ruby-off .choice-hint {
   }
   .about-link-btn {
     width: 100%;
+    min-height: 44px;
   }
   .vn-title-screen {
     padding: 64px 14px 20px;
   }
+  /* 花火鑑賞の「タイトルへ戻る」をモバイル時は上端中央へ（左上HUD・右上設定・下部モーダルすべてと非干渉） */
   .watch-return-bar {
-    top: auto;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    left: 12px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+  /* 会話画面（#screen-story）上部バーの縦割れ防止 */
+  .vn-topbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 6px;
+  }
+  .vn-topbar-left {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .vn-topbar .vn-icon-btn {
+    padding: 6px 9px;
+    font-size: 0.74rem;
+    min-height: 36px;
+  }
+  .vn-chapter-pill {
+    font-size: 0.74rem;
+    padding: 5px 10px;
+  }
+  /* 立ち絵が会話ウィンドウで隠れないよう少し上へ引き上げ */
+  .vn-character-layer {
+    bottom: 228px;
+  }
+  /* 会話ウィンドウの話者名バッジとオート/履歴/早送りボタンの非干渉化 */
+  .vn-textbox {
+    padding-top: 34px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .vn-nameplate {
+    top: -17px;
+    left: 10px;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    max-width: 44%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vn-box-tools {
+    top: -17px;
+    right: 8px;
+    gap: 4px;
+  }
+  .vn-mini-btn {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  .vn-action-btn {
+    min-height: 46px;
   }
 }
 
-/* モバイルUX最適化（タップ遅延防止・バッジ折り返し整列・モーダル閉じるボタン保護） */
+/* モバイルUX最適化（iOS Safari対策・長押し抑止・タップ遅延防止・ボタン縦割れ防止） */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+.about-sheet,
+.vn-scroll-sheet,
+.vn-backlog-sheet,
+.vn-game-sheet {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vn-portrait-img,
+.ending-cg-still,
+.vn-stage canvas,
+.vn-title-screen img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 button,
 a {
   touch-action: manipulation;
+}
+
+.vn-icon-btn,
+.vn-chapter-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* プロローグスクロール下部スキップ案内が本文と重ならないよう背景グラデを敷く */
+.sw-skip {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: 100%;
+  padding: 24px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  background: linear-gradient(180deg, rgba(5, 8, 17, 0) 0%, rgba(5, 8, 17, 0.94) 52%);
 }
 
 .nowrap {
