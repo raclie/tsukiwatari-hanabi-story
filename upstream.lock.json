@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "repository": "raclie/tsukiwatari-hanabi",
   "sourcePath": "works/hanabi/index.html",
-  "commitSha": "90086ccb247f6837de67fab7a57b26c860244a99",
-  "expectedSha256": "71a9aaa2d1d51fbb79df21ea6f5bdb17eb89cd2391af6bc3a119fc909d5a96d3",
+  "commitSha": "9fddce7583b539ef9edca81b85d557f023a9350d",
+  "expectedSha256": "e1ed15173eee8e6c0e17c38b300cd22edf386321fc9e9394ea387eceb7a6d970",
   "notes": "正本リポジトリ raclie/tsukiwatari-hanabi の指定コミットから読み取り専用で取得する。通常鑑賞用（dist/watch/）は原本そのまま（現代の月渡川）、ストーリー・タイトル再生用（dist/player/）のみビルド時に接続ブリッジを注入し ?background=1970s で1970年代の川辺を表示する。"
 }
