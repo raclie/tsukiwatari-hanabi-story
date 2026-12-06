@@ -912,19 +912,20 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
 
     function renderBoard(highlightTrace) {
       const { cols, rungs, goalCol } = puzzle;
-      const svgW = Math.max(320, cols * 54);
+      const svgW = Math.max(320, Math.round(board.clientWidth - 28 || 520));
+      const svgH = 190;
       const xFor = (c) => ((c + 0.5) / cols) * svgW;
-      const yFor = (yn) => 10 + yn * 170;
+      const yFor = (yn) => (yn <= 0 ? 6 : yn >= 1 ? svgH - 6 : 10 + yn * (svgH - 20));
 
       const vLines = Array.from({ length: cols }, (_, c) => {
         const x = xFor(c);
-        return `<line x1="${x}" y1="6" x2="${x}" y2="184" stroke="rgba(162, 184, 224, 0.72)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+        return `<line x1="${x}" y1="6" x2="${x}" y2="${svgH - 6}" stroke="rgba(162, 184, 224, 0.72)" stroke-width="3" stroke-linecap="round"/>`;
       }).join('');
 
       const hLines = rungs
         .map((r) => {
           const y = yFor(r.yNorm);
-          return `<line x1="${xFor(r.col)}" y1="${y}" x2="${xFor(r.col + 1)}" y2="${y}" stroke="rgba(162, 184, 224, 0.72)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+          return `<line x1="${xFor(r.col)}" y1="${y}" x2="${xFor(r.col + 1)}" y2="${y}" stroke="rgba(162, 184, 224, 0.72)" stroke-width="3" stroke-linecap="round"/>`;
         })
         .join('');
 
@@ -933,7 +934,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         const d = highlightTrace.pts
           .map((p, i) => `${i === 0 ? 'M' : 'L'} ${xFor(p.col)} ${yFor(p.yNorm)}`)
           .join(' ');
-        traceSvg = `<path class="amida-trace-path" pathLength="100" d="${d}" fill="none" stroke="${highlightTrace.ok ? '#ffd97d' : '#ff8293'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+        traceSvg = `<path class="amida-trace-path" d="${d}" fill="none" stroke="${highlightTrace.ok ? '#ffd97d' : '#ff8293'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
       }
 
       board.innerHTML = `
@@ -951,19 +952,34 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
             }
           ).join('')}
         </div>
-        <svg class="amida-svg" viewBox="0 0 ${svgW} 190" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="amida-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" aria-hidden="true">
           ${vLines}
           ${hLines}
           ${traceSvg}
         </svg>
         <div class="amida-bottom-labels" style="grid-template-columns: repeat(${cols}, 1fr);">
-          ${Array.from({ length: cols }, (_, c) =>
-            c === goalCol
-              ? '<span class="amida-goal-ok">★ 納品OK</span>'
-              : '<span class="amida-goal-ng">満枠</span>'
-          ).join('')}
+          ${Array.from({ length: cols }, (_, c) => {
+            const reached =
+              highlightTrace && highlightTrace.endCol === c
+                ? highlightTrace.ok
+                  ? ' reached-ok'
+                  : ' reached-ng'
+                : '';
+            return c === goalCol
+              ? `<span class="amida-goal-ok${reached}">★ 納品OK</span>`
+              : `<span class="amida-goal-ng${reached}">満枠</span>`;
+          }).join('')}
         </div>
       `;
+
+      const traceEl = board.querySelector('.amida-trace-path');
+      if (traceEl && typeof traceEl.getTotalLength === 'function') {
+        const len = Math.ceil(traceEl.getTotalLength()) + 2;
+        traceEl.style.strokeDasharray = `${len}`;
+        traceEl.style.strokeDashoffset = `${len}`;
+        void traceEl.getBoundingClientRect();
+        traceEl.classList.add('is-tracing');
+      }
 
       board.querySelectorAll('[data-entry]').forEach((btn) => {
         btn.addEventListener('click', () => handlePick(Number(btn.dataset.entry)));
@@ -985,7 +1001,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       locked = true;
       const traced = puzzle.trace(entryCol);
       const ok = traced.endCol === puzzle.goalCol;
-      renderBoard({ pts: traced.pts, ok, entryCol });
+      renderBoard({ pts: traced.pts, ok, entryCol, endCol: traced.endCol });
 
       if (ok) {
         solved += 1;
@@ -1016,7 +1032,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       const timer = setTimeout(() => {
         if (ended) return;
         nextPuzzle();
-      }, 420);
+      }, 540);
       cleanups.push(() => clearTimeout(timer));
     }
 

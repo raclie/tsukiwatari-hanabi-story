@@ -2584,14 +2584,25 @@ body.ruby-off .choice-hint {
 }
 
 .amida-trace-path {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
   filter: drop-shadow(0 0 6px rgba(255, 217, 125, 0.85));
-  animation: amidaTrace 0.34s ease-out forwards;
+  transition: stroke-dashoffset 0.36s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes amidaTrace {
-  to { stroke-dashoffset: 0; }
+.amida-trace-path.is-tracing {
+  stroke-dashoffset: 0 !important;
+}
+
+.amida-goal-ok.reached-ok {
+  box-shadow: 0 0 16px rgba(245, 211, 140, 0.72);
+  transform: scale(1.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.amida-goal-ng.reached-ng {
+  border-color: rgba(255, 130, 147, 0.78);
+  color: #ffb0bc;
+  box-shadow: 0 0 12px rgba(255, 130, 147, 0.45);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 /* Ch.4 4-color distinctive card themes & rich lantern glow */

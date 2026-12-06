@@ -1024,9 +1024,9 @@ function showEyecatch(meta, onReveal) {
     state.eyecatchTimer = null;
   }
   eyecatchOnDone = onReveal || null;
-  $('eyecatch-month').textContent = meta.monthLabel || '';
-  $('eyecatch-title').textContent = meta.eyecatchTitle;
-  $('eyecatch-sub').textContent = meta.eyecatchSub || '';
+  $('eyecatch-month').innerHTML = applyRubyHtml(meta.monthLabel || '');
+  $('eyecatch-title').innerHTML = applyRubyHtml(meta.eyecatchTitle);
+  $('eyecatch-sub').innerHTML = applyRubyHtml(meta.eyecatchSub || '');
   const el = $('vn-eyecatch');
   el.classList.remove('fading');
   el.hidden = false;
@@ -1037,7 +1037,7 @@ function showEyecatch(meta, onReveal) {
     void card.offsetWidth;
     card.classList.add('anim');
   }
-  state.eyecatchTimer = setTimeout(() => hideEyecatch(false), 2100);
+  state.eyecatchTimer = setTimeout(() => hideEyecatch(false), 3800);
 }
 
 function openBacklog() {
