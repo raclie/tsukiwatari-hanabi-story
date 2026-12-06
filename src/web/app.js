@@ -18,6 +18,7 @@ import {
   mountCh4FlashMemory,
 } from './minigames.js';
 import {
+  fadeOutBgm,
   isAudioMuted,
   playVoice,
   setAudioMuted,
@@ -292,9 +293,12 @@ function showScreen(name) {
   } else if (name === 'stage' || name === 'watch') {
     atmosphere.setMode('none');
     setBgmTheme('silent');
-  } else if (name === 'finalPrep' || name === 'ending') {
+  } else if (name === 'finalPrep') {
     atmosphere.setMode('scene-eve');
     setBgmTheme('eve');
+  } else if (name === 'ending') {
+    atmosphere.setMode('scene-eve');
+    setBgmTheme('ending');
   }
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
@@ -422,15 +426,10 @@ function updateTitleResumeButton() {
   }
   openBtn.classList.toggle('secondary', inProgress);
   if (chSel) {
-    const clearedAll = (rec.playCount || 0) > 0;
     const chOrder = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'final'];
     const curRankIdx = Math.max(0, chOrder.indexOf(state.chapterId));
-    const maxUnlocked = clearedAll
-      ? 5
-      : Math.max(
-          curRankIdx >= 5 ? 5 : curRankIdx,
-          state.story?.ch4?.played ? 5 : state.story?.ch3?.played ? 4 : state.story?.ch2?.played ? 3 : state.story?.ch1?.played ? 2 : state.chapterId === 'ch1' ? 1 : 0
-        );
+    // 現在の進行で実際に到達済みの話まで（1話〜現在話）のみ選択可能にする
+    const maxUnlocked = Math.min(5, curRankIdx);
     chSel.hidden = maxUnlocked < 1;
     chSel.querySelectorAll('[data-jump-ch]').forEach((btn) => {
       const n = Number((btn.dataset.jumpCh || '').replace('ch', '')) || 1;
@@ -935,15 +934,19 @@ function hidePrologueIntro(immediate = false) {
   if (immediate) {
     el.classList.remove('fading');
     el.hidden = true;
+    if (state.screen === 'story') setBgmTheme('spring');
     if (typeof cb === 'function') cb();
   } else {
     el.classList.add('fading');
-    if (typeof cb === 'function') cb();
+    fadeOutBgm(1800, state.screen === 'story' ? 'spring' : null);
     prologueIntroTimer = setTimeout(() => {
       el.classList.remove('fading');
       el.hidden = true;
-      prologueIntroTimer = null;
-    }, 750);
+      prologueIntroTimer = setTimeout(() => {
+        prologueIntroTimer = null;
+        if (typeof cb === 'function') cb();
+      }, 1100);
+    }, 1850);
   }
 }
 
@@ -962,6 +965,10 @@ function showPrologueIntro(onDone) {
     prologueIntroRaf = 0;
   }
   prologueIntroOnDone = onDone || null;
+  setVnPortrait(null);
+  if ($('vn-text')) $('vn-text').innerHTML = '';
+  if ($('vn-nameplate')) $('vn-nameplate').textContent = '';
+  setBgmTheme('crawl');
   el.classList.remove('fading');
   el.hidden = false;
   const crawl = $('sw-crawl');
@@ -971,7 +978,7 @@ function showPrologueIntro(onDone) {
     crawl.classList.add('running');
   }
 
-  // Watch the closing line: once "はじまりの記録である。" passes the vertical center, fade out cleanly!
+  // Watch the closing line: let "はじまりの記録である。" rise well past center before gently fading out
   const closingEl = el.querySelector('.pi-closing');
   const startedAt = performance.now();
   function watchCenter() {
@@ -979,7 +986,7 @@ function showPrologueIntro(onDone) {
     const elapsed = performance.now() - startedAt;
     if (closingEl && elapsed > 4000) {
       const rect = closingEl.getBoundingClientRect();
-      if (rect.bottom <= window.innerHeight * 0.46) {
+      if (rect.bottom <= window.innerHeight * 0.14) {
         hidePrologueIntro(false);
         return;
       }
@@ -1008,9 +1015,11 @@ function hideEyecatch(immediate = true) {
   if (immediate) {
     el.classList.remove('fading');
     el.hidden = true;
+    if (state.screen === 'story') setBgmTheme('spring');
     if (typeof cb === 'function') cb();
   } else {
     el.classList.add('fading');
+    fadeOutBgm(1100, state.screen === 'story' ? 'spring' : null);
     if (typeof cb === 'function') cb();
     state.eyecatchTimer = setTimeout(() => {
       el.classList.remove('fading');
