@@ -303,6 +303,7 @@ function showRouletteResult(host, opts, registerCleanup) {
  */
 export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
+  let retriesLeft = 3;
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -545,8 +546,20 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           subText: `獲得スコア：${score}点${totalShots >= 52 ? ' ／ ★ Sランク達成！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って先輩へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ score }),
-          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
-          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          secondaryButtonLabel: isFree
+            ? 'ミニゲーム一覧へ戻る'
+            : retriesLeft > 0
+              ? `やり直す（残り${retriesLeft}回）`
+              : undefined,
+          onSecondary: isFree
+            ? () => opts.onBack?.()
+            : retriesLeft > 0
+              ? () => {
+                  retriesLeft -= 1;
+                  practiceMode = false;
+                  runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+                }
+              : undefined,
           onSettled: isFree ? () => onComplete({ score }) : undefined,
         },
         (fn) => cleanups.push(fn)
@@ -710,6 +723,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
  */
 export function mountCh2Amidakuji(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
+  let retriesLeft = 3;
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -894,8 +908,20 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
           subText: `達成あみだくじ：Lv.${solved}${maxRungsCleared ? `（横棒${maxRungsCleared}本クリア）` : '（未クリア）'}${calcCh2BonusShots(varieties) > 0 ? ' ／ ★ Sランクボーナス：花火＋10発！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って工場長へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ solved, maxRungsCleared }),
-          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
-          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          secondaryButtonLabel: isFree
+            ? 'ミニゲーム一覧へ戻る'
+            : retriesLeft > 0
+              ? `やり直す（残り${retriesLeft}回）`
+              : undefined,
+          onSecondary: isFree
+            ? () => opts.onBack?.()
+            : retriesLeft > 0
+              ? () => {
+                  retriesLeft -= 1;
+                  practiceMode = false;
+                  runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
+                }
+              : undefined,
           onSettled: isFree ? () => onComplete({ solved, maxRungsCleared }) : undefined,
         },
         (fn) => cleanups.push(fn)
@@ -1078,7 +1104,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     cleanups.forEach((fn) => fn());
     cleanups = [];
   };
-  let retriesLeft = 5;
+  let retriesLeft = 3;
 
   function renderIntro() {
     cleanupAll();
@@ -1107,7 +1133,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
           tag: '② 3秒から先は自分のリズムで',
           html: `
             <p class="guide-lead"><strong>3.00<ruby>秒<rt>びょう</rt></ruby>をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「?.??」に<ruby>消<rt>き</rt></ruby>える</strong>よ！<br>「4…5…6…」と<ruby>平常心<rt>へいじょうしん</rt></ruby>の<ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
-            <div class="guide-goal">※ まずは<ruby>練習<rt>れんしゅう</rt></ruby>モードで感覚をつかめるよ（<ruby>本番<rt>ほんばん</rt></ruby>も5<ruby>回<rt>かい</rt></ruby>までやり<ruby>直<rt>なお</rt></ruby>しOK）</div>
+            <div class="guide-goal">※ まずは<ruby>練習<rt>れんしゅう</rt></ruby>モードで感覚をつかめるよ（<ruby>本番<rt>ほんばん</rt></ruby>も3<ruby>回<rt>かい</rt></ruby>までやり<ruby>直<rt>なお</rt></ruby>しOK）</div>
           `,
         },
         {
@@ -1423,26 +1449,25 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
           onCommit: isFree
             ? () => opts.onRetry?.()
             : () => onComplete({ stoppedSec: Number(stoppedSec.toFixed(2)), diffSec }),
-          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
-          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          secondaryButtonLabel: isFree
+            ? 'ミニゲーム一覧へ戻る'
+            : retriesLeft > 0
+              ? `やり直す（残り${retriesLeft}回）`
+              : undefined,
+          onSecondary: isFree
+            ? () => opts.onBack?.()
+            : retriesLeft > 0
+              ? () => {
+                  retriesLeft -= 1;
+                  renderView(false);
+                }
+              : undefined,
           onSettled: isFree
             ? () => onComplete({ stoppedSec: Number(stoppedSec.toFixed(2)), diffSec })
             : undefined,
         },
         (fn) => cleanups.push(fn)
       );
-      if (!isFree && retriesLeft > 0) {
-        const retryBtn = document.createElement('button');
-        retryBtn.type = 'button';
-        retryBtn.className = 'btn-secondary';
-        retryBtn.textContent = `やり直す（残り${retriesLeft}回）`;
-        retryBtn.addEventListener('click', () => {
-          retriesLeft -= 1;
-          renderView(false);
-        });
-        const row = actions.querySelector('.action-row');
-        if (row) row.appendChild(retryBtn);
-      }
     }
 
     const onCh3Key = (e) => {
@@ -1501,6 +1526,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
  */
 export function mountCh4FlashMemory(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
+  let retriesLeft = 3;
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -1732,8 +1758,21 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
           subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア（${crowd.crowdLabel}）${calcCh4BonusShots(crowd.telopLevel) > 0 ? ' ／ ★ Sランクボーナス：花火＋10発！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って青年会へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ roundsCleared }),
-          secondaryButtonLabel: isFree ? 'ミニゲーム一覧へ戻る' : undefined,
-          onSecondary: isFree ? () => opts.onBack?.() : undefined,
+          secondaryButtonLabel: isFree
+            ? 'ミニゲーム一覧へ戻る'
+            : retriesLeft > 0
+              ? `やり直す（残り${retriesLeft}回）`
+              : undefined,
+          onSecondary: isFree
+            ? () => opts.onBack?.()
+            : retriesLeft > 0
+              ? () => {
+                  retriesLeft -= 1;
+                  roundIdx = 0;
+                  roundsCleared = 0;
+                  runCountdown(host, '全4ラウンド', 'スタート！', startRound, (fn) => cleanups.push(fn));
+                }
+              : undefined,
           onSettled: isFree ? () => onComplete({ roundsCleared }) : undefined,
         },
         (fn) => cleanups.push(fn)
