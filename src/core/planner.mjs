@@ -579,6 +579,15 @@ export function buildStoryProgram(storyState = createInitialStoryState(), seed =
     }
   }
 
+  // 小さな番組では幕ごとの上限で大玉が入り切らないことがある。約束した数（総発数まで）は
+  // 必ず上げるよう、特別仕込み玉の枠を避けながら終盤から前へ順に埋める。
+  for (const avoidSecret of [true, false]) {
+    for (let idx = totalShots - 1; idx >= 0 && bigIndices.size < bigShellCount; idx--) {
+      if (avoidSecret && secretIndices.has(idx)) continue;
+      bigIndices.add(idx);
+    }
+  }
+
   const shots = [];
   let actualBigShells = 0;
   for (let i = 0; i < totalShots; i++) {

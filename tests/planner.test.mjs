@@ -164,3 +164,26 @@ test('validator rejects >100 shots and invalid inputs, returning 3-shot 15s fall
   assert.equal(res.fallbackPlan.shots.length, 3);
   assert.equal(validateShowPlan(res.fallbackPlan).ok, true);
 });
+
+test('every earned big shell is placed (up to the total), so dialogue, status board and programme agree', () => {
+  let checked = 0;
+  for (const score of [0, 3, 8, 15, 30, 65]) {
+    for (const big of [0, 1, 2, 4, 6, 8, 10, 12]) {
+      for (const q3 of ['mizuhanabi', 'senrin', 'mangekyo']) {
+        const story = createInitialStoryState();
+        story.ch1 = { played: true, score, totalShots: calcCh1Shots(score) };
+        story.ch3 = { played: true, stoppedSec: 10, diffSec: 0, bigShellCount: big };
+        story.ch5 = { played: true, answers: { q1: 'gold', q2: 'sec120', q3, q4: 'wide_bloom' } };
+        const prog = buildStoryProgram(story, 7);
+        assert.equal(
+          prog.bigShellCount,
+          Math.min(big, prog.totalShots),
+          `score=${score} big=${big} q3=${q3} total=${prog.totalShots}`
+        );
+        assert.equal(prog.entries.length, prog.totalShots);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 100);
+});

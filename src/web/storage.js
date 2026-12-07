@@ -60,13 +60,24 @@ export function loadProgressState(createInitialStoryState) {
 }
 
 export function loadRecords() {
+  const fresh = { playCount: 0, bestShots: 0, bestRank: '', secrets: [] };
   try {
     const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
-    if (raw) return JSON.parse(raw);
+    if (!raw) return fresh;
+    const rec = JSON.parse(raw);
+    // 欠けた・壊れた記録でも終演やタイトルの処理を止めないよう、形を必ずそろえて返す
+    if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return fresh;
+    return {
+      ...rec,
+      playCount: Number.isFinite(rec.playCount) ? rec.playCount : 0,
+      bestShots: Number.isFinite(rec.bestShots) ? rec.bestShots : 0,
+      bestRank: typeof rec.bestRank === 'string' ? rec.bestRank : '',
+      secrets: Array.isArray(rec.secrets) ? rec.secrets.filter((id) => typeof id === 'string') : [],
+    };
   } catch {
     // ignore
   }
-  return { playCount: 0, bestShots: 0, bestRank: '', secrets: [] };
+  return fresh;
 }
 
 export function recordCompletion(prog) {

@@ -280,6 +280,14 @@ function showRouletteResult(host, opts, registerCleanup) {
   const onRouletteKey = (e) => {
     if (e.repeat) return;
     if (e.key === 'Enter' || e.code === 'Space') {
+      // 結果画面が片づけられたあと（やり直しのカウントダウン中など）は何もしない
+      if (!commitBtn.isConnected) {
+        window.removeEventListener('keydown', onRouletteKey);
+        return;
+      }
+      // 「やり直す」など別のボタンにフォーカスがあるときは、そのボタン本来の動作に任せる
+      const focused = document.activeElement;
+      if (settled && focused instanceof HTMLButtonElement && focused !== commitBtn && focused.isConnected) return;
       if (performance.now() - startAt < 250) return;
       e.preventDefault();
       e.stopPropagation();
@@ -721,6 +729,8 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
 /**
  * 第2話（4月・煙火店斡旋）：あみだくじ早当てゲーム（30秒）
  */
+const CH2_MISS_PENALTY_MS = 2000;
+
 export function mountCh2Amidakuji(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
   let retriesLeft = 3;
@@ -769,7 +779,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
           tag: '② 下から逆向きにたどるのがコツ！',
           html: `
             <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2<ruby>本<rt>ほん</rt></ruby>ずつふえて</strong>レベルアップ！<br>下の<strong>「★ <ruby>納品<rt>のうひん</rt></ruby>OK」から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
-            <div class="guide-goal">※ キーボードの 1〜4 キーでも<ruby>選<rt>えら</rt></ruby>べるよ！</div>
+            <div class="guide-goal">※ キーボードの 1〜4 キーでも<ruby>選<rt>えら</rt></ruby>べるよ！ まちがえると<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>が2<ruby>秒<rt>びょう</rt></ruby>へるので、たどってから<ruby>選<rt>えら</rt></ruby>ぼう。</div>
           `,
         },
         {
@@ -1029,6 +1039,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     }
 
     const onCh2Key = (e) => {
+      if (e.repeat) return; // 押しっぱなしでの連続回答は受け付けない
       if (ended || locked) return;
       if (e.key >= '1' && e.key <= '4') {
         e.preventDefault();
@@ -1067,7 +1078,9 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         void board.offsetWidth;
         board.classList.add('ui-shake');
         fbEl.className = 'feedback-line bad';
-        fbEl.textContent = `惜しい！この煙火店は満枠でした。「★ ${shellForLevel(solved + 1)}」へ再挑戦！`;
+        // お手つきは残り時間が減る（当てずっぽうの連打より、たどって当てるほうが必ず得になる）
+        timeLeftMs = Math.max(0, timeLeftMs - CH2_MISS_PENALTY_MS);
+        fbEl.textContent = `惜しい！この煙火店は満枠でした（お手つき −${CH2_MISS_PENALTY_MS / 1000}秒）。「★ ${shellForLevel(solved + 1)}」へ再挑戦！`;
       }
 
       const timer = setTimeout(() => {
@@ -1485,6 +1498,9 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     const onCh3Key = (e) => {
       if (e.repeat) return;
       if (e.code === 'Space' || e.key === 'Enter') {
+        // 「練習する」「閉じる」など別のボタンにフォーカスがあるときは、そのボタンの動作に任せる
+        const focused = document.activeElement;
+        if (phase === 'idle' && focused instanceof HTMLButtonElement && focused !== actionBtn && focused.isConnected) return;
         if (phase === 'idle' || phase === 'running') {
           e.preventDefault();
           e.stopPropagation();
