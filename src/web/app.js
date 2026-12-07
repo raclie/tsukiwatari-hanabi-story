@@ -16,6 +16,7 @@ import {
   mountCh2Amidakuji,
   mountCh3TenSeconds,
   mountCh4FlashMemory,
+  resetStoryRetries,
 } from './minigames.js?v=20261207d';
 import {
   fadeOutBgm,
@@ -28,7 +29,7 @@ import {
 } from './audio-manager.js?v=20261207d';
 import { createAtmosphereRenderer } from './atmosphere.js?v=20261207b';
 import { LANTERN_GARLAND_SVG, STATUS_ICON_SVG, UI_SVG } from './icons.js';
-import { applyRubyHtml, tokenizeRubyText } from './ruby.js?v=20261206k';
+import { applyRubyHtml, tokenizeRubyText, rubyizeTextNodes } from './ruby.js?v=20261206k';
 import { sfx } from './sfx.js?v=20261207d';
 import {
   SECRET_CATALOG,
@@ -276,10 +277,6 @@ function syncTitleBackground() {
 }
 
 function showScreen(name) {
-  if (state.screen === 'stage' && name !== 'stage') {
-    stopPlayerShow();
-    stopTelop();
-  }
   if (state.screen === 'entry' && name !== 'entry') {
     const tbg = $('titleBgFrame');
     if (tbg) {
@@ -289,6 +286,7 @@ function showScreen(name) {
   }
   if (state.screen === 'stage' && name !== 'stage') {
     stopPlayerShow();
+    stopTelop();
     clearTimeout(state.stageAfterglowTimer);
     state.stageAfterglowTimer = null;
     clearTimeout(state.stageEndFallbackTimer);
@@ -480,6 +478,7 @@ function updateTitleResumeButton() {
   } else {
     if (sub) sub.textContent = 'セーブデータはまだありません';
   }
+  rubyizeTextNodes(sub);
 }
 
 /* ================= Bottom-Only Resident Comment Telop ================= */
@@ -1016,6 +1015,27 @@ window.addEventListener('message', (event) => {
     }
   } else if (msg.type === 'contextlost') {
     if (state.screen === 'stage' && resumeShowAfterContextLoss()) return;
+    // すべての玉を打ち上げ終えたあと（余韻の時間）に描画が途切れた場合は、やり直しを求めず終演として進める
+    const plannedShots = state.activeProgram?.playbackPlan?.shots?.length || 0;
+    if (state.screen === 'stage' && plannedShots > 0 && (state.stageLastProgress?.launches || 0) >= plannedShots) {
+      clearTimeout(state.stageAfterglowTimer);
+      state.stageAfterglowTimer = null;
+      clearTimeout(state.stageEndFallbackTimer);
+      const kind = state.activeShowKind;
+      state.stageEndFallbackTimer = setTimeout(() => {
+        if (state.screen !== 'stage' || state.activeShowKind !== kind) return;
+        stopPlayerShow();
+        stopTelop();
+        if (kind === 'prologue') {
+          state.hasWatchedPrologue = true;
+          openChapter('prologue', true);
+        } else if (kind === 'final') {
+          renderEnding();
+          showScreen('ending');
+        }
+      }, 1500);
+      return;
+    }
     stopTelop();
     clearTimeout(state.stageAfterglowTimer);
     state.stageAfterglowTimer = null;
@@ -1028,6 +1048,36 @@ window.addEventListener('message', (event) => {
     showStageError(msg.message || '番組の再生中にエラーが発生しました。');
   }
 });
+
+// 上部の道具ボタン（音・ふりがな・タイトル など）をマウスやタッチで押したあとにフォーカスが残ると、
+// 次の Enter / Space がそのボタンをもう一度押してしまう。キーボードで押した場合（detail が 0）は残す。
+document.addEventListener('click', (e) => {
+  if (!(e.target instanceof Element) || e.detail === 0) return;
+  const btn = e.target.closest('.vn-topbar button, .title-quick-tools button, .vn-box-tools button, .stage-controls button');
+  // ボタン側の処理が伝播を止めても届くよう、捕捉の段階で受け取り、ボタン本来の処理が済んでから外す
+  if (btn) setTimeout(() => { if (document.activeElement === btn) btn.blur(); }, 0);
+}, true);
+
+// 花火鑑賞の「戻る」ボタンは夜空に重なる。数秒たったら薄くして花火の邪魔をしない
+// （薄い状態でもそのまま押せる。触れる・フォーカスすると元の濃さに戻る）。
+let watchBarFadeTimer = null;
+function armWatchReturnBarFade(delayMs = 5000) {
+  const bar = document.querySelector('.watch-return-bar');
+  if (!bar) return;
+  bar.classList.remove('is-idle');
+  clearTimeout(watchBarFadeTimer);
+  watchBarFadeTimer = setTimeout(() => {
+    if (state.screen === 'watch') bar.classList.add('is-idle');
+  }, delayMs);
+}
+{
+  const bar = document.querySelector('.watch-return-bar');
+  if (bar) {
+    for (const type of ['pointerenter', 'pointerdown', 'focusin']) {
+      bar.addEventListener(type, () => armWatchReturnBarFade(4000));
+    }
+  }
+}
 
 /* ================= Visual Novel Dialogue Runner ================= */
 const MONTH_STEPS = [
@@ -1746,6 +1796,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                 mountCh1SponsorCatch(host, ({ score }) => {
                   const totalShots = calcCh1Shots(score);
                   saveMinigameBest('ch1', score);
+                  resetStoryRetries('ch1'); // 結果を報告したら、やり直しの回数を元に戻す
                   state.story.ch1 = { played: true, score, totalShots };
                   saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   clearActiveMinigame();
@@ -1833,6 +1884,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                 mountCh2Amidakuji(host, ({ solved }) => {
                   const varietyCount = calcCh2Varieties(solved);
                   saveMinigameBest('ch2', solved);
+                  resetStoryRetries('ch2'); // 結果を報告したら、やり直しの回数を元に戻す
                   state.story.ch2 = { played: true, solved, varietyCount };
                   saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   const names = VARIETY_PROGRESSION.slice(0, varietyCount)
@@ -1918,6 +1970,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                 mountCh3TenSeconds(host, ({ stoppedSec, diffSec }) => {
                   const earnedBigShells = calcCh3BigShells(diffSec);
                   saveMinigameBest('ch3', diffSec);
+                  resetStoryRetries('ch3'); // 結果を報告したら、やり直しの回数を元に戻す
                   state.story.ch3 = { played: true, stoppedSec, diffSec, bigShellCount: earnedBigShells };
                   saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   const bigShellCount = plannedBigShells(3); // 番組に実際に入る数（会話と番組表を一致させる）
@@ -2003,6 +2056,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                 mountCh4FlashMemory(host, ({ roundsCleared }) => {
                   const crowd = calcCh4Crowd(roundsCleared);
                   saveMinigameBest('ch4', roundsCleared);
+                  resetStoryRetries('ch4'); // 結果を報告したら、やり直しの回数を元に戻す
                   state.story.ch4 = { played: true, roundsCleared, ...crowd };
                   const crowdText = Number(crowd.audienceCount).toLocaleString('ja-JP');
                   saveProgress(); // 結果を見た直後に閉じても成績が残るように
@@ -2562,7 +2616,7 @@ function renderFinalPrep() {
     )
     .join('');
 
-  $('schedule-summary-toggle').textContent = `全 ${prog.entries.length}発 の打ち上げ一覧を見る`;
+  $('schedule-summary-toggle').innerHTML = applyRubyHtml(`全 ${prog.entries.length}発 の打ち上げ一覧を見る`);
   $('final-schedule-tbody').innerHTML = prog.entries
     .map(
       (e) => `
@@ -2759,6 +2813,7 @@ function renderEnding({ record = true } = {}) {
   }
 
   setEndingTab(0);
+  rubyizeTextNodes($('ending-compare'));
 }
 
 let endingTabIndex = 0;
@@ -2912,6 +2967,7 @@ function openWatchMode(from = 'entry') {
     wf.src = './watch/index.html';
   }
   showScreen('watch');
+  armWatchReturnBarFade();
 
   const bridge = $('watch-era-bridge');
   if (bridge) {
@@ -3139,6 +3195,7 @@ function shareEndingToX(prog) {
 /* ================= Event Wiring ================= */
 function resetStory() {
   state.story = createInitialStoryState();
+  resetStoryRetries();
   state.hasWatchedPrologue = false;
   state.backlog = [];
   saveProgress();
@@ -3291,6 +3348,7 @@ function bindEvents() {
       }
       disarmJump();
       const fresh = createInitialStoryState();
+      resetStoryRetries(); // 章を選び直したら、やり直しの回数も最初から
       if (targetNum <= 1) state.story.ch1 = fresh.ch1;
       if (targetNum <= 2) state.story.ch2 = fresh.ch2;
       if (targetNum <= 3) state.story.ch3 = fresh.ch3;
@@ -3689,4 +3747,16 @@ if (isCompactMobile()) {
   }
 } else {
   preloadPortraits();
+}
+
+// HTMLに直接書いてある説明文にも、会話文と同じ方針でふりがなを付ける（ボタン名・見出し・表は対象外）
+for (const sel of [
+  '.title-env-note',
+  '#title-menu-root .vn-menu-sub',
+  '#title-menu-story .vn-menu-sub',
+  '#title-menu-minigames span',
+  '.tcs-label',
+  '#ending-title',
+]) {
+  document.querySelectorAll(sel).forEach((el) => rubyizeTextNodes(el));
 }

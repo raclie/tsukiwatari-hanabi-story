@@ -4587,8 +4587,11 @@ body.ruby-off .choice-hint {
 /* ============================================================
    11. CONTEST MOTION POLISH (SCREENS, MODALS, SHAKES, FEVER)
    ============================================================ */
+/* 終了後もアニメーションの状態を保持（both / forwards）すると、画面全体がひとまとまりの層になり、
+   背景用の光の粒（atmosphere-canvas）が会話文・結果ボード・ミニゲームより手前に描かれてしまう。
+   終了後は保持しない（不透明度 1 は元の値と同じなので見た目は変わらない）。 */
 .screen.active {
-  animation: screenFadeIn 0.32s ease both;
+  animation: screenFadeIn 0.32s ease backwards;
 }
 
 @keyframes screenFadeIn {
@@ -5479,4 +5482,86 @@ a {
 #btn-stage-exit {
   min-width: 11.5em;
   justify-content: center;
+}
+
+/* 説明カードの点: 押せる範囲を横にも広げる（見た目の点はそのまま） */
+.gc-dot {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* 縦の短いスマホ（〜720px）: タイトルの2つのメニューがスクロールなしで収まるよう詰める */
+@media (max-height: 720px) and (max-width: 600px) {
+  .title-inner { padding: 14px 16px 14px; }
+  .title-crest { display: none; }
+  .title-sub { margin-bottom: 6px; }
+  .title-tagline:has(+ .title-env-note) { margin-bottom: 4px; }
+  .title-env-note { margin-bottom: 8px; }
+  .title-menu { gap: 8px; }
+  .vn-menu-btn { padding: 9px 14px; gap: 10px; }
+  .vn-menu-btn .vn-menu-sub { font-size: 0.8rem; line-height: 1.35; }
+}
+
+/* 横向きのスマホなど縦が極端に短い画面: 花火の枠が画面の下にはみ出さないよう、最低の高さを下げる */
+@media (max-height: 480px) {
+  .stage-viewport { min-height: 180px; }
+}
+
+/* 景の切り替わりの札は、花火の開く場所（画面中央の上寄り）に重ねない。
+   花火の枠の左上の隅に小さく出し、花火の見せ場をふさがない。クライマックスの札は右上へ。 */
+.stage-viewport > .stage-act-banner {
+  top: 8px;
+  left: 10px;
+  right: auto;
+  max-width: calc(100% - 20px);
+  transform: translate(0, -6px);
+  padding: 4px 12px 4px 5px;
+  gap: 8px;
+  background: rgba(8, 12, 26, 0.58);
+  border-color: rgba(245, 211, 140, 0.38);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.stage-viewport > .stage-act-banner.visible {
+  transform: translate(0, 0);
+}
+.stage-viewport > .stage-act-banner .sab-kicker {
+  font-size: 0.72rem;
+  padding: 1px 8px;
+}
+.stage-viewport > .stage-act-banner .sab-name {
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-viewport > .stage-climax-badge {
+  left: auto;
+  right: 12px;
+}
+/* 幅の狭い画面では、景の札とクライマックスの札が横に並ばないので、クライマックスの札を一段下の左へ */
+@media (max-width: 700px) {
+  .stage-viewport > .stage-climax-badge {
+    left: 10px;
+    right: auto;
+    top: 46px;
+  }
+}
+
+/* 花火鑑賞の「戻る」ボタン: しばらくすると薄くなり、夜空の花火をふさがない */
+.watch-return-bar {
+  transition: opacity 0.6s ease;
+}
+.watch-return-bar.is-idle {
+  opacity: 0.28;
+}
+.watch-return-bar.is-idle:hover,
+.watch-return-bar.is-idle:focus-within {
+  opacity: 1;
+}
+
+/* タイトルの注記: ふりがなが上のキャッチコピーに近づきすぎないよう行間を取る */
+.title-env-note {
+  line-height: 2;
 }

@@ -1,3 +1,4 @@
+import { rubyizeTextNodes } from './ruby.js';
 import { CH1_PEOPLE, CH4_ITEMS } from './core/constants.mjs';
 import {
   calcCh1Shots,
@@ -143,6 +144,8 @@ function mountGuideCarousel(container, slides, registerCleanup) {
     });
   });
 
+  // 手書きのふりがなが抜けている語にも、辞書と学年の方針で付ける
+  rubyizeTextNodes(trackEl);
   renderSlide(0);
   reservePillHeight();
   window.addEventListener('resize', reservePillHeight);
@@ -332,8 +335,48 @@ function showRouletteResult(host, opts, registerCleanup) {
     registerCleanup(() => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onRouletteKey);
+      // ルーレットが止まる前に閉じられても、結果（自己ベストなど）は確定させる
+      if (!settled) {
+        settled = true;
+        if (typeof onSettled === 'function') onSettled();
+      }
     });
   }
+}
+
+// 物語中の「やり直す」の残り回数。ミニゲームを閉じて開き直したり、ページを読み込み直したり
+// しても回数が元に戻らないよう、章ごとに覚えておく（結果を報告して先へ進んだら元に戻す）。
+const STORY_RETRY_KEY = 'hanabi_story_retries_v1';
+const STORY_RETRY_MAX = 3;
+function readStoryRetries() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(STORY_RETRY_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+function getStoryRetries(chapter) {
+  const v = readStoryRetries()[chapter];
+  return Number.isInteger(v) && v >= 0 && v <= STORY_RETRY_MAX ? v : STORY_RETRY_MAX;
+}
+function setStoryRetries(chapter, value) {
+  try {
+    const all = readStoryRetries();
+    all[chapter] = value;
+    sessionStorage.setItem(STORY_RETRY_KEY, JSON.stringify(all));
+  } catch {}
+}
+export function resetStoryRetries(chapter) {
+  try {
+    if (!chapter) {
+      sessionStorage.removeItem(STORY_RETRY_KEY);
+      return;
+    }
+    const all = readStoryRetries();
+    delete all[chapter];
+    sessionStorage.setItem(STORY_RETRY_KEY, JSON.stringify(all));
+  } catch {}
 }
 
 /**
@@ -342,7 +385,7 @@ function showRouletteResult(host, opts, registerCleanup) {
  */
 export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
-  let retriesLeft = 3;
+  let retriesLeft = isFree ? STORY_RETRY_MAX : getStoryRetries('ch1');
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -595,6 +638,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
             : retriesLeft > 0
               ? () => {
                   retriesLeft -= 1;
+                  setStoryRetries('ch1', retriesLeft);
                   practiceMode = false;
                   runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
                 }
@@ -704,7 +748,16 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
     const tickId = setInterval(() => {
       if (ended) return;
       const now = performance.now();
-      const dt = Math.min(250, Math.max(0, now - lastTick));
+      // 別のタブや別のアプリに切り替えている間は時間を止める（戻ってきたら、その分だけ出現中の人の期限も延ばす）
+      if (document.hidden) return;
+      const away = now - lastTick;
+      if (away > 600) {
+        for (const entry of slots) if (entry) entry.expiresAt += away;
+        nextSpawnAt += away;
+        lastTick = now;
+        return;
+      }
+      const dt = Math.min(250, Math.max(0, away));
       timeLeftMs = Math.max(0, timeLeftMs - dt);
       lastTick = now;
       const isFeverNow = !practiceMode && timeLeftMs <= 5500;
@@ -766,7 +819,7 @@ const rungsForLevel = (level) => Math.min(19, 1 + level * 2);
 
 export function mountCh2Amidakuji(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
-  let retriesLeft = 3;
+  let retriesLeft = isFree ? STORY_RETRY_MAX : getStoryRetries('ch2');
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -981,6 +1034,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
             : retriesLeft > 0
               ? () => {
                   retriesLeft -= 1;
+                  setStoryRetries('ch2', retriesLeft);
                   practiceMode = false;
                   runCountdown(host, '本番 30秒', 'スタート！', startPlay, (fn) => cleanups.push(fn));
                 }
@@ -1136,6 +1190,12 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     let lastTick = performance.now();
     const tickId = setInterval(() => {
       const now = performance.now();
+      // 別のタブや別のアプリに切り替えている間は時間を止める
+      if (document.hidden) return;
+      if (now - lastTick > 600) {
+        lastTick = now;
+        return;
+      }
       const dt = Math.min(250, Math.max(0, now - lastTick));
       timeLeftMs = Math.max(0, timeLeftMs - dt);
       lastTick = now;
@@ -1170,7 +1230,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     cleanups.forEach((fn) => fn());
     cleanups = [];
   };
-  let retriesLeft = 3;
+  let retriesLeft = isFree ? STORY_RETRY_MAX : getStoryRetries('ch3');
 
   function renderIntro() {
     cleanupAll();
@@ -1525,6 +1585,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
             : retriesLeft > 0
               ? () => {
                   retriesLeft -= 1;
+                  setStoryRetries('ch3', retriesLeft);
                   renderView(false);
                 }
               : undefined,
@@ -1553,6 +1614,13 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     window.addEventListener('keydown', onCh3Key);
     cleanups.push(() => window.removeEventListener('keydown', onCh3Key));
 
+    // 止めるのは「押した瞬間」。click は指やボタンを離したときに届くため、その分だけ記録が遅れる。
+    actionBtn.addEventListener('pointerdown', (e) => {
+      if (phase !== 'running' || actionBtn.disabled) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      stopNow();
+    });
     actionBtn.addEventListener('click', () => {
       actionBtn.blur();
       if (phase === 'idle') {
@@ -1595,7 +1663,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
  */
 export function mountCh4FlashMemory(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
-  let retriesLeft = 3;
+  let retriesLeft = isFree ? STORY_RETRY_MAX : getStoryRetries('ch4');
   let cleanups = [];
   const cleanupAll = () => {
     cleanups.forEach((fn) => fn());
@@ -1837,6 +1905,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
             : retriesLeft > 0
               ? () => {
                   retriesLeft -= 1;
+                  setStoryRetries('ch4', retriesLeft);
                   roundIdx = 0;
                   roundsCleared = 0;
                   runCountdown(host, '全4ラウンド', 'スタート！', startRound, (fn) => cleanups.push(fn));
