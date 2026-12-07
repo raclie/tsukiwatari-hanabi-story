@@ -47,7 +47,7 @@
             <path d="M39 16 L40 19 L43 20 L40 21 L39 24 L38 21 L35 20 L38 19 Z" fill="#fff2c2"/>
           </svg>
         </div>
-        <p class="title-sub">はじまりの<ruby>物語<rt>ものがたり</rt></ruby></p>
+        <p class="title-sub">はじまりの<ruby>夏<rt>なつ</rt></ruby></p>
         <h1 id="entry-title" class="title-logo"><ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会</h1>
         <p class="title-tagline">もう一度、この<ruby>川<rt>かわ</rt></ruby>の<ruby>夜空<rt>よぞら</rt></ruby>に<ruby>夏<rt>なつ</rt></ruby>を<ruby>咲<rt>さ</rt></ruby>かせる。</p>
 
@@ -153,6 +153,7 @@
               <button type="button" class="tcs-pill" data-jump-ch="ch4">4話</button>
               <button type="button" class="tcs-pill" data-jump-ch="ch5">5話</button>
             </div>
+            <p id="tcs-confirm-hint" class="tcs-confirm-hint" role="status" hidden></p>
           </div>
         </div>
 
@@ -170,17 +171,17 @@
             </button>
             <button type="button" class="title-mg-card" data-free-mg="ch2">
               <span class="tmg-top"><span class="tmg-tag">第2話・5月</span><span class="tmg-best" data-best-mg="ch2"></span></span>
-              <strong>あみだくじ早当て</strong>
-              <span>30秒で8月納品OKを当てよう</span>
+              <strong>煙火店の発注あみだ</strong>
+              <span>30秒で★の花火につながる入口を当てよう</span>
             </button>
             <button type="button" class="title-mg-card" data-free-mg="ch3">
               <span class="tmg-top"><span class="tmg-tag">第3話・6月</span><span class="tmg-best" data-best-mg="ch3"></span></span>
-              <strong>10.00秒ピッタリ止め</strong>
-              <span>源さん流・体内時計の勘だめし</span>
+              <strong>源さん流・10.00秒の勘だめし</strong>
+              <span>体内時計で10.00秒ピッタリを狙おう</span>
             </button>
             <button type="button" class="title-mg-card" data-free-mg="ch4">
               <span class="tmg-top"><span class="tmg-tag">第4話・7月</span><span class="tmg-best" data-best-mg="ch4"></span></span>
-              <strong>フラッシュ順番記憶</strong>
+              <strong>町じゅう宣伝・フラッシュ記憶</strong>
               <span>ビラと提灯の順番を覚えよう</span>
             </button>
           </div>
@@ -265,7 +266,7 @@
 
       <!-- 会話履歴（バックログ）モーダル -->
       <div id="vn-backlog-overlay" class="vn-backlog-overlay" hidden>
-        <div class="vn-backlog-sheet" role="dialog" aria-label="会話履歴">
+        <div class="vn-backlog-sheet" role="dialog" aria-modal="true" aria-label="会話履歴">
           <div class="vn-backlog-head">
             <h3>会話の<ruby>履歴<rt>りれき</rt></ruby></h3>
             <button type="button" class="vn-icon-btn" id="btn-backlog-close">閉じる</button>
@@ -351,7 +352,7 @@
 
           <div class="final-two-col" style="margin-top:16px;">
             <div class="final-col-left">
-              <h3 class="paper-sub" style="margin-top:0;"><ruby>今夜<rt>こんや</rt></ruby>の<ruby>番組構成<rt>ばんぐみこうせい</rt></ruby>（全4幕）</h3>
+              <h3 class="paper-sub" style="margin-top:0;"><ruby>今夜<rt>こんや</rt></ruby>の<ruby>番組構成<rt>ばんぐみこうせい</rt></ruby>（全4景）</h3>
               <div id="final-acts-list" class="acts-list"></div>
             </div>
 
@@ -378,7 +379,7 @@
 
               <div class="final-cta-bar">
                 <button id="btn-start-final-show" type="button" class="vn-action-btn primary final-cta-btn">
-                  <ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会を<ruby>開演<rt>かいえん</rt></ruby>する！
+                  <ruby>月渡川<rt>つきわたりがわ</rt></ruby>花火大会を<ruby>開会<rt>かいかい</rt></ruby>する！
                 </button>
                 <button id="btn-redo-ch5-program" type="button" class="vn-action-btn final-redo-btn">
                   第5話（<ruby>番組表<rt>ばんぐみひょう</rt></ruby>づくり）をやり<ruby>直<rt>なお</rt></ruby>す
@@ -420,6 +421,7 @@
         <iframe
           id="playerFrame"
           class="player-frame"
+          tabindex="-1"
           title="月渡川花火大会 描画ステージ"
           allow="autoplay"
         ></iframe>
@@ -577,7 +579,7 @@
             <p class="about-text">
               2026年7月からWebGLで作り続けてきた花火プログラム（<code>tsukiwatari-hanabi</code>）を、誰でも無料でWebサイトやゲームへ組み込める<strong>フリー素材（商用利用はクレジット表記が必要）</strong>として2026年12月に公開しました。「まずは花火そのものの美しさを知ってほしい」という思いから、この1970年代の物語ゲームを制作しています。
             </p>
-            <p class="about-meta">外部ライブラリ依存ゼロ ／ 花火プログラム本体を改変せず連携 ／ 1970年代の河川敷と現代の夜景、両方に対応</p>
+            <p class="about-meta">外部ライブラリ依存ゼロ ／ 花火プログラムのソースには手を入れず、ビルド時に接続ブリッジを足して連携 ／ 1970年代の河川敷と現代の夜景、両方に対応</p>
           </section>
 
           <section class="about-card">

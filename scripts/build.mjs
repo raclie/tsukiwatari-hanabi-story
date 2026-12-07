@@ -192,7 +192,9 @@ const REF_PATTERN =
  * 同じモジュールの二重読み込み（版あり・版なしの混在）が起きない。
  * 上流の花火プレイヤー（watch/ と player/）の中身は書き換えない。
  */
-export function applyCacheBusting(outDir) {
+export function applyCacheBusting(outDirInput) {
+  const outDir = path.resolve(outDirInput);
+  const root = outDir;
   const isUpstream = (file) => {
     const rel = path.relative(outDir, file).split(path.sep)[0];
     return rel === 'watch' || rel === 'player';
@@ -231,9 +233,33 @@ export function applyCacheBusting(outDir) {
       return `${open}${ref}?${params.join('&')}`;
     });
     visiting.delete(file);
-    finalContent.set(file, text);
-    return text;
+    const withTemplates = rewriteTemplates(file, text);
+    finalContent.set(file, withTemplates);
+    return withTemplates;
   }
+
+  // `./assets/portraits/${id}.png` のように実行時に組み立てるパスは個別に追えないので、
+  // そのフォルダ全体の内容ハッシュを付ける（どれか1枚でも差し替われば版が変わる）。
+  const dirVersions = new Map();
+  const dirVersionOf = (dir) => {
+    if (dirVersions.has(dir)) return dirVersions.get(dir);
+    const parts = fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => e.name)
+      .sort()
+      .map((name) => `${name}:${sha256Hex(fs.readFileSync(path.join(dir, name)))}`);
+    const v = sha256Hex(Buffer.from(parts.join('\n'))).slice(0, 10);
+    dirVersions.set(dir, v);
+    return v;
+  };
+  const TEMPLATE_REF = /(`)(\.\/[A-Za-z0-9_.\/-]+\/)(\$\{[^}`]+\}\.(?:png|jpe?g|webp|svg))(?:\?v=[0-9a-f]+)?(?=`)/g;
+  const rewriteTemplates = (file, text) =>
+    text.replace(TEMPLATE_REF, (match, open, dirRef, rest) => {
+      const dir = path.resolve(path.dirname(file), dirRef);
+      if (!dir.startsWith(root + path.sep) || !fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) return match;
+      return `${open}${dirRef}${rest}?v=${dirVersionOf(dir)}`;
+    });
 
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -281,8 +307,15 @@ export async function runBuild(options = {}) {
   if (!classicSourcePath) {
     throw new Error('[build] upstream.lock.json に classicSourcePath がありません。');
   }
-  const classicExpectedSha256 =
-    options.expectedSha256 !== undefined ? options.classicExpectedSha256 : lock.classicExpectedSha256;
+  // 軽量版のハッシュ確認は、固定コミットをそのまま使う限り必ず行う。
+  // 別のコミットを指定したときだけ、明示された値（なければ未検証）を使い、その旨を知らせる。
+  let classicExpectedSha256 = lock.classicExpectedSha256;
+  if (options.classicExpectedSha256 !== undefined) {
+    classicExpectedSha256 = options.classicExpectedSha256;
+  } else if (commitSha !== lock.commitSha) {
+    classicExpectedSha256 = undefined;
+    console.warn(`[build] 固定コミット以外（${commitSha.slice(0, 7)}）のため、軽量版 classic.html のハッシュは照合しません。`);
+  }
   const rawClassicBuffer = await readUpstreamSource({
     localRepoPath,
     repository,

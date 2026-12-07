@@ -93,7 +93,8 @@ test('applyCacheBusting versions every relative reference by content and leaves 
     fs.writeFileSync(
       path.join(dir, 'app.js'),
       "import { m } from './core/mid.mjs?v=handwritten';\nimport { n } from './core/leaf.mjs';\n" +
-        "const P = './player/index.html?minigame=1&background=1970s';\nconst missing = './nope.js';\n"
+        "const P = './player/index.html?minigame=1&background=1970s';\nconst missing = './nope.js';\n" +
+        "const img = (id) => `./assets/${id}.png`;\n"
     );
     fs.writeFileSync(path.join(dir, 'styles.css'), ".a{background:url('./assets/a.png')}\n");
     fs.writeFileSync(
@@ -111,6 +112,8 @@ test('applyCacheBusting versions every relative reference by content and leaves 
     assert.doesNotMatch(app, /handwritten/);
     assert.match(app, /'\.\/player\/index\.html\?minigame=1&background=1970s&v=[0-9a-f]{10}'/);
     assert.match(app, /'\.\/nope\.js'/);
+    // paths assembled at runtime get the folder's content version
+    assert.match(app, /`\.\/assets\/\$\{id\}\.png\?v=[0-9a-f]{10}`/);
     assert.match(fs.readFileSync(path.join(dir, 'styles.css'), 'utf8'), /a\.png\?v=[0-9a-f]{10}/);
     assert.match(html, /styles\.css\?v=[0-9a-f]{10}/);
     assert.equal(fs.readFileSync(path.join(dir, 'player', 'index.html'), 'utf8'), upstream);
@@ -118,7 +121,7 @@ test('applyCacheBusting versions every relative reference by content and leaves 
     // a change deep in the import graph must change the entry point's version
     const before = html.match(/app\.js\?v=([0-9a-f]{10})/)[1];
     fs.writeFileSync(path.join(dir, 'core', 'leaf.mjs'), 'export const n = 2;\n');
-    applyCacheBusting(dir);
+    applyCacheBusting(dir + path.sep); // a trailing separator must not turn the rewrite into a no-op
     const after = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').match(/app\.js\?v=([0-9a-f]{10})/)[1];
     assert.notEqual(before, after);
   } finally {

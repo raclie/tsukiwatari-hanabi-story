@@ -488,7 +488,7 @@ function startTelop(program, kind = 'final') {
   const badge = $('telop-audience-badge');
   badge.textContent = isPrologue
     ? '昨年の月渡川 ・ まばらな観覧客'
-    : `動員 約${program.audienceCount}人 ・ ${program.crowdLabel || '川辺の観覧席'}`;
+    : `動員 約${Number(program.audienceCount || 120).toLocaleString('ja-JP')}人 ・ ${program.crowdLabel || '川辺の観覧席'}`;
 
   const isNarrow = window.innerWidth <= 640;
   const laneCount = isPrologue ? 1 : isNarrow ? (level >= 3 ? 2 : 1) : level >= 4 ? 3 : level >= 2 ? 2 : 1;
@@ -1189,6 +1189,27 @@ function showEyecatch(meta, onReveal) {
   state.eyecatchTimer = setTimeout(() => hideEyecatch(false), 3800);
 }
 
+let backlogReturnFocus = null;
+const isBacklogOpen = () => !$('vn-backlog-overlay')?.hidden;
+
+// 開いているモーダルの外へ Tab でフォーカスが抜けないようにする
+function keepTabInside(overlay) {
+  overlay?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...overlay.querySelectorAll('button, a[href], [tabindex="0"]')].filter((el) => el.offsetParent);
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 function openBacklog() {
   clearVnAutoTimer();
   const list = $('vn-backlog-list');
@@ -1204,18 +1225,23 @@ function openBacklog() {
       .join('');
   }
   $('vn-backlog-overlay').hidden = false;
+  backlogReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  $('btn-backlog-close')?.focus({ preventScroll: true });
   list.scrollTop = list.scrollHeight;
 }
 
 function closeBacklog() {
+  if ($('vn-backlog-overlay').hidden) return;
   $('vn-backlog-overlay').hidden = true;
+  if (backlogReturnFocus?.isConnected) backlogReturnFocus.focus({ preventScroll: true });
+  backlogReturnFocus = null;
   if (state.vnAuto && !state.vnIsTyping) {
     scheduleVnAutoAdvance();
   }
 }
 
 function skipVnScript() {
-  if (state.screen !== 'story' || !$('vn-game-overlay').hidden) return;
+  if (state.screen !== 'story' || !$('vn-game-overlay').hidden || isBacklogOpen()) return;
   if (!state.vnLines || state.vnLines.length === 0) return;
   // すでに最後まで進み、続きの処理も済んでいる（結果発表や選択肢を表示中）なら何もしない
   if (
@@ -1375,7 +1401,7 @@ function displayVnLine(idx) {
 }
 
 function advanceVnLine() {
-  if (state.screen !== 'story' || !$('vn-game-overlay').hidden) return;
+  if (state.screen !== 'story' || !$('vn-game-overlay').hidden || isBacklogOpen()) return;
   if (state.vnIsTyping) {
     clearVnTyping();
     $('vn-text').innerHTML = state.vnFullHtml;
@@ -1731,7 +1757,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       () => {
         renderVnChoices([
           {
-            label: '第2話：あみだくじ早当て（30秒）をはじめる',
+            label: '第2話：煙火店の発注あみだ（30秒）をはじめる',
             primary: true,
             onClick: () => {
               openGameModal('第2話・五月', '煙火店の発注あみだ', (host) =>
@@ -1806,7 +1832,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       () => {
         renderVnChoices([
           {
-            label: '第3話：10.00秒ピッタリ止めへ挑戦',
+            label: '第3話：源さん流・10.00秒の勘だめしへ挑戦',
             primary: true,
             onClick: () => {
               openGameModal('第3話・六月', '源さん流・10.00秒の勘だめし', (host) =>
@@ -1880,7 +1906,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       () => {
         renderVnChoices([
           {
-            label: '第4話：フラッシュ順番記憶をはじめる',
+            label: '第4話：町じゅう宣伝・フラッシュ記憶をはじめる',
             primary: true,
             onClick: () => {
               openGameModal('第4話・七月', '町じゅう宣伝・フラッシュ記憶', (host) =>
@@ -1888,14 +1914,15 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                   const crowd = calcCh4Crowd(roundsCleared);
                   saveMinigameBest('ch4', roundsCleared);
                   state.story.ch4 = { played: true, roundsCleared, ...crowd };
+                  const crowdText = Number(crowd.audienceCount).toLocaleString('ja-JP');
                   saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   clearActiveMinigame();
                   const youthReact =
                     roundsCleared === 4
-                      ? `「パーフェクトだ！！町じゅうに提灯が灯って、動員見込みはなんと約 ${crowd.audienceCount}人！当日は堤防じゅうが満員御礼になるよ！」`
+                      ? `「パーフェクトだ！！町じゅうに提灯が灯って、動員見込みはなんと約 ${crowdText}人！当日は堤防じゅうが満員御礼になるよ！」`
                       : roundsCleared >= 2
-                        ? `「おつかれさま！いい感じに町じゅうへ広まって、動員見込みは約 ${crowd.audienceCount}人 になったよ！本番の川辺が賑やかになりそうだね！」`
-                        : `「ちょっと手違いもあったけど、ビラや提灯を見てくれた人たちはきっと来てくれるよ！当日の動員見込みは約 ${crowd.audienceCount}人 になりそうだ！」`;
+                        ? `「おつかれさま！いい感じに町じゅうへ広まって、動員見込みは約 ${crowdText}人 になったよ！本番の川辺が賑やかになりそうだね！」`
+                        : `「ちょっと手違いもあったけど、ビラや提灯を見てくれた人たちはきっと来てくれるよ！当日の動員見込みは約 ${crowdText}人 になりそうだ！」`;
                   playVnScript(
                     [
                       {
@@ -2488,7 +2515,7 @@ function renderEnding({ record = true } = {}) {
               badge: '大盛況 Aランク！',
               speaker: '先輩委員',
               avatarHtml: '<img src="./assets/portraits/senpai.png" alt="先輩委員">',
-              quote: `「安全確認、異常なし！見事な大会だったな…何年も俺たちで届け出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`,
+              quote: `「安全確認、異常なし！見事な大会だったな…何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`,
               voice: 'senpai-end',
             }
           : rank === 'B'
@@ -2503,8 +2530,8 @@ function renderEnding({ record = true } = {}) {
             : {
                 rank: 'C',
                 badge: '辛口評価 Cランク',
-                speaker: '商店街のクレーマーおじさん',
-                avatarHtml: '<img src="./assets/portraits/complainer.jpg" alt="商店街のクレーマーおじさん">',
+                speaker: '花火反対の頑固者',
+                avatarHtml: '<img src="./assets/portraits/complainer.jpg" alt="花火反対の頑固者">',
                 quote: `「ほら見ろよ！${cur.totalShots}発そこらで得意げな顔しやがって、うちの商店街に花火大会なんて贅沢すぎるんだ！……ま、悔しかったら来年はもうちょっとマシな玉を見せてみろよな！」`,
                 voice: 'complainer',
               };
@@ -2536,7 +2563,7 @@ function renderEnding({ record = true } = {}) {
       rank === 'A'
         ? `「打ち上げから片付けまで、事故ゼロ、笑顔満点だ。来年もこの調子でしっかり続けていこう！」`
         : cur.totalShots >= 70
-          ? `「安全確認、異常なし！…いやぁ、何年も俺たちで届け出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`
+          ? `「安全確認、異常なし！…いやぁ、何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`
           : cur.totalShots >= 50
             ? `「安全確認、異常なし！${cur.totalShots}発まで届いて地元取材まで来てくれたんだ、月渡川に確かな灯が戻ってきたな。よくやった！」`
             : cur.totalShots >= 25
@@ -3015,8 +3042,15 @@ function resetStory() {
   openChapter('prologue', false);
 }
 
+const MUTE_STORAGE_KEY = 'hanabi_story_muted_v1';
+
 function toggleGlobalMute() {
   state.muted = !state.muted;
+  try {
+    localStorage.setItem(MUTE_STORAGE_KEY, state.muted ? '1' : '0');
+  } catch {
+    // 保存できない環境では、このページを開いている間だけ有効
+  }
   setAudioMuted(state.muted);
   updateMuteButton();
   sendToPlayer({ type: 'setMuted', muted: state.muted });
@@ -3054,6 +3088,7 @@ function bindEvents() {
 
   $('btn-vn-auto')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (isBacklogOpen()) return;
     sfx.vnClick();
     state.vnAuto = !state.vnAuto;
     updateVnAutoButton();
@@ -3070,12 +3105,14 @@ function bindEvents() {
     openBacklog();
   });
   $('btn-backlog-close')?.addEventListener('click', () => closeBacklog());
+  keepTabInside($('vn-backlog-overlay'));
   $('vn-backlog-overlay')?.addEventListener('click', (e) => {
     if (e.target === $('vn-backlog-overlay')) closeBacklog();
   });
 
   $('btn-vn-skip')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (isBacklogOpen()) return;
     sfx.vnClick();
     skipVnScript();
   });
@@ -3113,11 +3150,43 @@ function bindEvents() {
     });
   });
 
+  // 話セレクト：その話以降の進行（ミニゲームの結果）が消える場合は、もう一度押すまで実行しない
+  let jumpArmedBtn = null;
+  let jumpArmTimer = null;
+  const disarmJump = () => {
+    clearTimeout(jumpArmTimer);
+    jumpArmTimer = null;
+    if (jumpArmedBtn) jumpArmedBtn.classList.remove('confirm-armed');
+    jumpArmedBtn = null;
+    const hint = $('tcs-confirm-hint');
+    if (hint) {
+      hint.hidden = true;
+      hint.textContent = '';
+    }
+  };
+  $('btn-story-menu-back')?.addEventListener('click', disarmJump);
   document.querySelectorAll('[data-jump-ch]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sfx.vnClick();
       const targetCh = btn.dataset.jumpCh;
       const targetNum = Number((targetCh || '').replace('ch', '')) || 1;
+      const order = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'final'];
+      const losesProgress =
+        order.indexOf(state.chapterId) > targetNum ||
+        [1, 2, 3, 4, 5].some((n) => n >= targetNum && state.story[`ch${n}`]?.played);
+      if (losesProgress && jumpArmedBtn !== btn) {
+        disarmJump();
+        jumpArmedBtn = btn;
+        btn.classList.add('confirm-armed');
+        const hint = $('tcs-confirm-hint');
+        if (hint) {
+          hint.textContent = `${targetNum}話以降の進行と結果が消えます。もう一度「${targetNum}話」を押すと、${targetNum}話からやり直します。`;
+          hint.hidden = false;
+        }
+        jumpArmTimer = setTimeout(disarmJump, 6000);
+        return;
+      }
+      disarmJump();
       const fresh = createInitialStoryState();
       if (targetNum <= 1) state.story.ch1 = fresh.ch1;
       if (targetNum <= 2) state.story.ch2 = fresh.ch2;
@@ -3483,6 +3552,15 @@ function bindEvents() {
 }
 
 loadProgress();
+// 前回の消音設定を引き継ぐ（音は最初の操作まで鳴らないので、ここで合わせれば間に合う）
+try {
+  if (localStorage.getItem(MUTE_STORAGE_KEY) === '1') {
+    state.muted = true;
+    setAudioMuted(true);
+  }
+} catch {
+  // ignore
+}
 const garlandEl = $('vn-lantern-garland');
 if (garlandEl) garlandEl.innerHTML = LANTERN_GARLAND_SVG;
 hydrateUiIcons();

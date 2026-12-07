@@ -5068,6 +5068,11 @@ body.ruby-off .choice-hint {
     right: 8px;
     gap: 4px;
   }
+  /* 結果まとめを表示中は会話ウィンドウが上まで伸び、これらのボタンが上部バーの下に潜って
+     押せなくなる。まとめ画面では使わないので隠す。 */
+  .vn-textbox:has(#vn-result-highlight:not([hidden])) .vn-box-tools {
+    display: none;
+  }
   .vn-mini-btn {
     padding: 5px 8px;
     font-size: 0.72rem;
@@ -5143,6 +5148,8 @@ body.ruby-off .choice-hint {
   .vn-choices.stacked {
     gap: 7px;
     padding: 8px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(245, 211, 140, 0.7) transparent;
   }
   .vn-choices.stacked .vn-action-btn {
     padding: 8px 12px 7px;
@@ -5310,4 +5317,41 @@ a {
 .about-card-title {
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+/* 背の低いスマホでは、縦に並ぶ選択肢（第5話の質問など）が収まり切らず3つ目の説明が隠れる。
+   選択肢を出している間だけ会話ウィンドウを質問文の高さまで縮め、空いた分を選択肢に回す。 */
+@media (max-width: 600px) and (max-height: 720px) {
+  #screen-story.has-stacked-choices .vn-textbox {
+    min-height: 0;
+  }
+  #screen-story.has-stacked-choices .vn-text {
+    min-height: 0;
+  }
+  #screen-story.has-stacked-choices .vn-choices.stacked {
+    bottom: var(--stacked-bottom, 206px);
+    max-height: calc(100dvh - var(--stacked-bottom, 206px) - 78px);
+  }
+}
+@media (max-width: 340px) and (max-height: 720px) {
+  /* 幅が狭いと質問文が3行になり会話ウィンドウが少し高くなるぶん、選択肢の下端を上げる */
+  #screen-story.has-stacked-choices .vn-choices.stacked {
+    --stacked-bottom: 234px;
+  }
+}
+
+/* 話セレクト：進行が消える巻き戻しは、もう一度押すまで実行しない */
+.tcs-confirm-hint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #ffd9a0;
+}
+.tcs-confirm-hint[hidden] {
+  display: none;
+}
+.tcs-pill.confirm-armed {
+  border-color: var(--crimson);
+  color: #fff;
+  background: rgba(190, 60, 60, 0.35);
 }
