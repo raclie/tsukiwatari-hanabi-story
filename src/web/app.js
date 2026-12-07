@@ -62,7 +62,7 @@ const CHAPTERS = [
     tag: '第1話・四月',
     scene: 'scene-market',
     bgm: 'town',
-    monthLabel: '四月・桜の河川敷',
+    monthLabel: '四月・桜の商店街',
     eyecatchTitle: '商店街の協賛集め',
     eyecatchSub: '町のみんなに声をかけて、打ち上げ資金を集めよう',
   },
@@ -71,7 +71,7 @@ const CHAPTERS = [
     tag: '第2話・五月',
     scene: 'scene-factory',
     bgm: 'spring',
-    monthLabel: '五月・新緑の商店街',
+    monthLabel: '五月・新緑の煙火店',
     eyecatchTitle: '煙火店の発注ルート',
     eyecatchSub: 'あみだくじでツテを引き当て、花火の種目を広げよう',
   },
@@ -95,10 +95,10 @@ const CHAPTERS = [
   },
   {
     id: 'ch5',
-    tag: '第5話・八月上旬',
+    tag: '第5話・八月 開会直前',
     scene: 'scene-eve',
     bgm: 'eve',
-    monthLabel: '八月上旬・開会直前',
+    monthLabel: '八月・大会当日の夕暮れ',
     eyecatchTitle: '番組インタビュー',
     eyecatchSub: '4つの質問に答えて、今夜の見どころを町へ伝えよう',
   },
@@ -107,7 +107,7 @@ const CHAPTERS = [
     tag: '最終話・八月 大会当日',
     scene: 'scene-eve',
     bgm: 'eve',
-    monthLabel: '八月・大会当日',
+    monthLabel: '八月・大会当日の夜',
     eyecatchTitle: '月渡川花火大会',
     eyecatchSub: '春から夏へ、想いが夜空に咲く',
   },
@@ -1541,7 +1541,15 @@ function openChapter(chapterId, afterPrologueWatch = false) {
     return;
   }
 
-  const meta = CHAPTERS.find((c) => c.id === chapterId) || CHAPTERS[0];
+  let meta = CHAPTERS.find((c) => c.id === chapterId) || CHAPTERS[0];
+  // 50発未満の大会では直前インタビューが行われない。扉絵もそれに合わせる。
+  if (chapterId === 'ch5' && calcStoryShotBreakdown(state.story).totalShots < 50) {
+    meta = {
+      ...meta,
+      eyecatchTitle: '開会を待つ河川敷',
+      eyecatchSub: '今ある花火に、春からの想いをすべて込めよう',
+    };
+  }
   const needsCurtain = Boolean(meta.eyecatchTitle && chapterId !== 'prologue');
 
   // Show 1970s opening narration before entering the initial April riverbank scene
@@ -1669,12 +1677,12 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'senpai',
           speaker: '先輩委員',
-          text: '「甘味処の女将さんや食堂の大将、老舗呉服店の旦那なんかは昔の花火を今でも懐かしんでいる。ただな、太っ腹な旦那は忙しいからすぐ通り過ぎちまうぞ！」',
+          text: '「甘味処の女将さんや食堂の大将、老舗呉服店の旦那なんかは昔の花火を今でも懐かしんでいる。ただな、太っ腹な旦那は忙しいからすぐ通り過ぎちまうぞ！ それに、予算に厳しい役員や花火に反対の人も通るから、声をかける相手はよく見極めろよ。」',
         },
         {
           char: 'hero',
           speaker: '主人公',
-          text: '「それに、予算に厳しい役員や花火に反対の方もいるんですね…。どなたが応援してくれそうか見極めて、商店街のみなさんに声をかけてきます！」',
+          text: '「わかりました！どなたが応援してくれそうかよく見極めて、商店街のみなさんに声をかけてきます！」',
         },
       ],
       () => {
@@ -1702,12 +1710,17 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                       {
                         char: 'minami-casual',
                         speaker: '月渡みなみ',
-                        text: '「あ、さっき商店街のみなさんと話していた方ですよね？ 私、町内会長の娘のみなみといいます。父から『若い人が花火大会を立て直そうとしてる』って聞いて嬉しくなってしまって……影ながら応援していますね！」',
+                        text: '「あ、さっき商店街のみなさんと話していた方ですよね？ 私、町内会長の娘のみなみといいます。父から『若い人が花火大会を立て直そうとしてる』って聞いて嬉しくなってしまって……陰ながら応援していますね！」',
                       },
                       {
                         char: 'hero',
                         speaker: '主人公',
-                        text: `「ありがとうございます、みなみさん！${totalShots}発ぶんも集まって、商店街のみなさんの温かい気持ちが伝わってきました。次は5月、花火を作る専門のお店『煙火店』へ行って、いろんな種類の花火をお願いしてきましょう！」`,
+                        text:
+                          totalShots >= 35
+                            ? `「ありがとうございます、みなみさん！${totalShots}発ぶんも集まって、商店街のみなさんの温かい気持ちが伝わってきました。次は5月、花火を作る専門のお店『煙火店』へ行って、いろんな種類の花火をお願いしてきます！」`
+                            : totalShots >= 10
+                              ? `「ありがとうございます、みなみさん！${totalShots}発ぶんまで集まりました。商店街のみなさんの温かい気持ちが伝わってきます。次は5月、花火を作る専門のお店『煙火店』へ行って、いろんな種類の花火をお願いしてきます！」`
+                              : `「ありがとうございます、みなみさん。今回は${totalShots}発ぶんにとどまりましたが、声をかけるたびに商店街のみなさんの温かさは伝わってきました。次は5月、花火を作る専門のお店『煙火店』へ行って、種類で見せ場を作れるようお願いしてきます！」`,
                       },
                     ],
                     () =>
@@ -1736,7 +1749,12 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'factory',
           speaker: '煙火店・工場長',
-          text: `「おう、月渡川の実行委員か！噂は聞いたぞ、商店街で ${ch1Shots}発 分もの協賛を集めてきたんだってな。5月のうちに顔を出すとは本気なんだな。」`,
+          text:
+            ch1Shots >= 35
+              ? `「おう、月渡川の実行委員か！噂は聞いたぞ、商店街で ${ch1Shots}発 分もの協賛を集めてきたんだってな。5月のうちに顔を出すとは本気なんだな。」`
+              : ch1Shots >= 10
+                ? `「おう、月渡川の実行委員か！噂は聞いたぞ、商店街で ${ch1Shots}発 分の協賛を集めてきたんだってな。5月のうちに顔を出すとは本気なんだな。」`
+                : `「おう、月渡川の実行委員か！噂は聞いたぞ、商店街を一軒ずつ回ってるんだってな。集まったのはまだ ${ch1Shots}発 分だそうだが、5月のうちに顔を出すとは本気なんだな。」`,
         },
         {
           char: 'factory',
@@ -1785,9 +1803,14 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                         text: factoryReact,
                       },
                       {
+                        char: 'factory',
+                        speaker: '煙火店・工場長',
+                        text: '「あとは大玉だな。6月になったら河川敷の試し打ち場へ行ってみな。ベテラン花火師の源さんが、蔵にとっておきを抱えてるぞ。」',
+                      },
+                      {
                         char: 'hero',
                         speaker: '主人公',
-                        text: '「ありがとうございます！さあ、6月は河川敷の試し打ち場へ。ベテラン花火師の源さんに、とっておきの大玉を頼みに行きます！」',
+                        text: '「ありがとうございます！6月は河川敷の試し打ち場へ。源さんに、とっておきの大玉を頼みに行ってきます！」',
                       },
                     ],
                     () =>
@@ -1816,7 +1839,12 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'gensan',
           speaker: '花火師・源さん',
-          text: `「ほう、工場長から聞いたよ。もう ${ch2Vars}品目 も揃えたそうだな。だが、大会の迫力を決めるのはやっぱり 8号玉 みたいな『大玉』——そして、その『間合い』の感覚だ。」`,
+          text:
+            ch2Vars >= 10
+              ? `「ほう、工場長から聞いたよ。もう ${ch2Vars}品目 も揃えたそうだな。だが、大会の迫力を決めるのはやっぱり 8号玉 みたいな『大玉』——そして、その『間合い』の感覚だ。」`
+              : ch2Vars >= 6
+                ? `「ほう、工場長から聞いたよ。${ch2Vars}品目 を揃えたそうだな。だが、大会の迫力を決めるのはやっぱり 8号玉 みたいな『大玉』——そして、その『間合い』の感覚だ。」`
+                : `「ほう、工場長から聞いたよ。品目は今のところ ${ch2Vars}品目 だそうだな。なに、数が少なくても構わん。大会の迫力を決めるのは 8号玉 みたいな『大玉』——そして、その『間合い』の感覚だ。」`,
         },
         {
           char: 'gensan',
@@ -1861,7 +1889,12 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                       {
                         char: 'hero',
                         speaker: '主人公',
-                        text: `「源さんの大玉が ${bigShellCount}発…！これで夜空の迫力はバッチリです。7月は夏本番、町じゅうに知らせてお客さんを呼び込みましょう！」`,
+                        text:
+                          bigShellCount >= 6
+                            ? `「源さんの大玉が ${bigShellCount}発…！これで夜空の迫力はバッチリです。7月は夏本番、町じゅうに知らせてお客さんを呼び込みましょう！」`
+                            : bigShellCount >= 2
+                              ? `「源さんの大玉が ${bigShellCount}発…！夜空にしっかり見せ場ができます。7月は夏本番、町じゅうに知らせてお客さんを呼び込みましょう！」`
+                              : `「源さんの大玉、${bigShellCount}発…！たった${bigShellCount}発でも、今年の夜空の芯になります。7月は夏本番、町じゅうに知らせてお客さんを呼び込みましょう！」`,
                       },
                     ],
                     () =>
@@ -1890,7 +1923,13 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         {
           char: 'youth',
           speaker: '商店街の若手',
-          text: `「もう7月、蝉の声が聞こえ始めたね！あの頑固な源さんが大玉を ${ch3Bigs}発 も出してくれるって噂、もう商店街じゅうに広まってるよ！」`,
+          text:
+            '「やあ、実行委員さん！商店街の若手で、今年の宣伝を手伝わせてもらうよ。' +
+            (ch3Bigs >= 6
+              ? `もう7月、蝉の声が聞こえ始めたね！あの頑固な源さんが大玉を ${ch3Bigs}発 も出してくれるって噂、もう商店街じゅうに広まってるよ！」`
+              : ch3Bigs >= 2
+                ? `もう7月、蝉の声が聞こえ始めたね！あの頑固な源さんが大玉を ${ch3Bigs}発 預けてくれたって噂、もう商店街じゅうに広まってるよ！」`
+                : `もう7月、蝉の声が聞こえ始めたね！あの頑固な源さんが大玉を預けてくれたって噂、もう商店街じゅうに広まってるよ！」`),
         },
         {
           char: 'youth',
@@ -1939,7 +1978,10 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                       {
                         char: 'minami-casual',
                         speaker: '月渡みなみ',
-                        text: '「あっ、またお会いしましたね！商店街の提灯、町じゅうで評判になってますよ。……実は八月の大会当日、私、地域レポーターとして開会前の取材を任されたんです。本番の日、改めてよろしくお願いしますね！」',
+                        text:
+                          calcStoryShotBreakdown(state.story).totalShots >= 50
+                            ? '「あっ、またお会いしましたね！商店街の提灯、町じゅうで評判になってますよ。……実は八月の大会当日、私、地域レポーターとして開会前の取材を任されたんです。本番の日、改めてよろしくお願いしますね！」'
+                            : '「あっ、またお会いしましたね！商店街の提灯、町じゅうで評判になってますよ。……実は私、地域レポーターの見習いをしているんです。今年の規模だと取材の枠は取れなかったんですが、大会当日はひとりの観覧客として、川辺から見守っていますね！」',
                       },
                     ],
                     () =>
@@ -2003,7 +2045,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         q4: {
           single_grand: '「六月の試し打ちで源さんから託された大玉を、一発ずつ噛みしめてほしくて。最後は中央の一発で、静かな余韻を残して締めます！」',
           starmine_rush: '「春から夏へ、町のみんなと駆け抜けた勢いをそのまま夜空へ乗せたくて。だんだん速くなる連発スターマインで一気に畳みかけます！」',
-          wide_bloom: '「川岸を埋め尽くしてくれた町の人たち全員の頭上に届くように——左・中央・右の3方向同時打ちで、夜空いっぱいの大団円にします！」',
+          wide_bloom: '「川辺に集まってくれる町の人たち全員の頭上に届くように——左・中央・右の3方向同時打ちで、夜空いっぱいの大団円にします！」',
         },
       };
 
@@ -2079,7 +2121,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
           {
             char: 'senpai',
             speaker: '先輩委員',
-            text: `「今夜の打ち上げは ${currentShots}発だ。地元取材が来るほどの規模（50発以上）には届かなかったな……直前インタビューは、また次にお預けだ。」`,
+            text: `「今夜の打ち上げは ${currentShots}発だ。地元の取材が来るほどの規模には、あと一歩届かなかったな……直前インタビューは、また次にお預けだ。」`,
           },
           {
             char: 'hero',
@@ -2099,15 +2141,25 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
     playVnScript(
       [
         {
+          char: 'hero',
+          speaker: '主人公',
+          text: '「源さん、いよいよ今夜ですね。六月に預けてくださった大玉のおかげで、ここまで来られました。本当にありがとうございます。」',
+        },
+        {
           char: 'gensan',
           speaker: '花火師・源さん',
-          text: '「花火師は一発の玉に、色と音と光と、水面への返りまで全部込める。お前がこの町に返したい夜空、俺に見せてくれよ。」',
+          text: '「礼を言うのはまだ早い。花火師は一発の玉に、色と音と光と、水面への返りまで全部込める。お前がこの町に返したい夜空、俺に見せてくれよ。」',
+        },
+        {
+          char: 'hero',
+          speaker: '主人公',
+          text: '「はい。春から預かってきた町のみんなの想いを、今夜ぜんぶ夜空に返します。」',
         },
         {
           char: 'minami',
           speaker: '月渡みなみ',
           voice: 'minami',
-          text: `「こんばんは！地域レポーターの月渡みなみです。春からずっと見守ってきた月渡川花火大会、ついに ${currentShots}発・観客動員 約${Number(ch4Aud).toLocaleString('ja-JP')}人 までの規模に整いましたね！」`,
+          text: `「お話し中に失礼します——こんばんは！地域レポーターの月渡みなみです。春からずっと見守ってきた月渡川花火大会、ついに ${currentShots}発・観客動員 約${Number(ch4Aud).toLocaleString('ja-JP')}人 までの規模に整いましたね！」`,
         },
         {
           char: 'minami',
