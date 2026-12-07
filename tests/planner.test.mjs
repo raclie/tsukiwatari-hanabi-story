@@ -33,15 +33,15 @@ test('Ch.1..Ch.4 calculators map scores cleanly to base shots(3..60), S-rank bon
   assert.equal(calcCh2Varieties(0), 2);
   assert.equal(calcCh2Varieties(7), 18);
   assert.equal(calcCh2Varieties(99), 18);
-  assert.equal(calcCh2BonusShots(15), 0);
-  assert.equal(calcCh2BonusShots(16), 10);
+  assert.equal(calcCh2BonusShots(17), 0);
+  assert.equal(calcCh2BonusShots(18), 10);
 
   assert.equal(calcCh3BigShells(0.48), 12);
   assert.equal(calcCh3BigShells(0.70), 10);
   assert.equal(calcCh3BigShells(1.20), 8);
   assert.equal(calcCh3BigShells(3.20), 1);
-  assert.equal(calcCh3BonusShots(8), 0);
-  assert.equal(calcCh3BonusShots(10), 10);
+  assert.equal(calcCh3BonusShots(10), 0);
+  assert.equal(calcCh3BonusShots(12), 10);
 
   assert.equal(calcCh4Crowd(0).telopLevel, 0);
   assert.equal(calcCh4Crowd(0).audienceCount, 120);
@@ -52,7 +52,7 @@ test('Ch.1..Ch.4 calculators map scores cleanly to base shots(3..60), S-rank bon
 
   const partial = calcStoryShotBreakdown({
     ch1: { played: true, totalShots: 60 },
-    ch2: { played: true, varietyCount: 16 },
+    ch2: { played: true, varietyCount: 18 },
     ch3: { played: true, bigShellCount: 8 },
     ch4: { played: true, telopLevel: 4 },
   });

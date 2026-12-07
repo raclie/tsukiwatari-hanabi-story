@@ -365,7 +365,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           `,
         },
         {
-          tag: '③ 目標：52発以上でSランク',
+          tag: '③ 目標：満点の60発でSランク',
           html: `
             <p class="guide-lead">カードの下の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が消える前にタップ！<br><strong>金色の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2点）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！<br>ミスなく<strong>5回<ruby>連続<rt>れんぞく</rt></ruby>で当てるたびに＋1点</strong>のボーナス！</p>
             <div class="guide-goal">★ 65<ruby>点以上<rt>てんいじょう</rt></ruby>でMAX 60<ruby>発<rt>ぱつ</rt></ruby>！（2〜4話の各S＋全Sで<ruby>最大<rt>さいだい</rt></ruby>100<ruby>発<rt>ぱつ</rt></ruby>へ！）</div>
@@ -563,7 +563,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           toVal: totalShots,
           unit: '発',
           maxVal: 60,
-          subText: `獲得スコア：${score}点${totalShots >= 52 ? ' ／ ★ Sランク達成！' : ''}`,
+          subText: `獲得スコア：${score}点${totalShots >= 60 ? ' ／ ★ Sランク達成！' : ''}`,
           buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って先輩へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ score }),
           secondaryButtonLabel: isFree

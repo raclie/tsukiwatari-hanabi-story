@@ -46,10 +46,10 @@ export function calcCh2Varieties(solved) {
 }
 
 /**
- * Ch.2 S-rank bonus shots (+10 when varietyCount >= 16, else 0)
+ * Ch.2 S-rank bonus shots (+10 only at the full 18 varieties, else 0)
  */
 export function calcCh2BonusShots(varietyCount) {
-  return Number(varietyCount) >= 16 ? 10 : 0;
+  return Number(varietyCount) >= VARIETY_PROGRESSION.length ? 10 : 0;
 }
 
 /**
@@ -65,10 +65,10 @@ export function calcCh3BigShells(diffSec) {
 }
 
 /**
- * Ch.3 S-rank bonus shots (+10 when bigShellCount >= 10, else 0)
+ * Ch.3 S-rank bonus shots (+10 only at the full 12 big shells, i.e. within ±0.50s, else 0)
  */
 export function calcCh3BonusShots(bigShellCount) {
-  return Number(bigShellCount) >= 10 ? 10 : 0;
+  return Number(bigShellCount) >= 12 ? 10 : 0;
 }
 
 /**
@@ -102,7 +102,7 @@ export function calcStoryShotBreakdown(storyState = {}) {
   const bigShellCount = clampInt(storyState.ch3?.bigShellCount ?? 0, 0, 20);
   const telopLevel = clampInt(storyState.ch4?.telopLevel ?? 0, 0, 4);
 
-  const ch1IsS = ch1Shots >= 52;
+  const ch1IsS = ch1Shots >= 60; // Sランクは満点のみ
   const ch2Bonus = calcCh2BonusShots(varietyCount);
   const ch3Bonus = calcCh3BonusShots(bigShellCount);
   const ch4Bonus = calcCh4BonusShots(telopLevel);
@@ -324,10 +324,10 @@ function gradeMetric(value, thresholds) {
 
 export function evaluateProgram(prog) {
   const gShots = prog.shotBreakdown
-    ? gradeMetric(prog.shotBreakdown.ch1Shots, [52, 38, 18])
+    ? gradeMetric(prog.shotBreakdown.ch1Shots, [60, 38, 18])
     : gradeMetric(prog.totalShots, [78, 52, 24]);
-  const gVar = gradeMetric(prog.varietyCount, [16, 12, 6]);
-  const gBig = gradeMetric(prog.bigShellCount, [10, 6, 3]);
+  const gVar = gradeMetric(prog.varietyCount, [18, 12, 6]);
+  const gBig = gradeMetric(prog.bigShellCount, [12, 6, 3]);
   const gCrowd = gradeMetric(prog.telopLevel, [4, 3, 1]);
 
   const pts = { S: 4, A: 3, B: 2, C: 1 };
