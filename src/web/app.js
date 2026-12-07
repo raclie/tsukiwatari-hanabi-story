@@ -488,7 +488,7 @@ function startTelop(program, kind = 'final') {
   const badge = $('telop-audience-badge');
   badge.textContent = isPrologue
     ? '昨年の月渡川 ・ まばらな観覧客'
-    : `動員 約${program.audienceCount}人 ・ ${program.crowdLabel || '川辺の観覧席'}`;
+    : `動員 約${Number(program.audienceCount || 120).toLocaleString('ja-JP')}人 ・ ${program.crowdLabel || '川辺の観覧席'}`;
 
   const isNarrow = window.innerWidth <= 640;
   const laneCount = isPrologue ? 1 : isNarrow ? (level >= 3 ? 2 : 1) : level >= 4 ? 3 : level >= 2 ? 2 : 1;
@@ -1888,14 +1888,15 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                   const crowd = calcCh4Crowd(roundsCleared);
                   saveMinigameBest('ch4', roundsCleared);
                   state.story.ch4 = { played: true, roundsCleared, ...crowd };
+                  const crowdText = Number(crowd.audienceCount).toLocaleString('ja-JP');
                   saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   clearActiveMinigame();
                   const youthReact =
                     roundsCleared === 4
-                      ? `「パーフェクトだ！！町じゅうに提灯が灯って、動員見込みはなんと約 ${crowd.audienceCount}人！当日は堤防じゅうが満員御礼になるよ！」`
+                      ? `「パーフェクトだ！！町じゅうに提灯が灯って、動員見込みはなんと約 ${crowdText}人！当日は堤防じゅうが満員御礼になるよ！」`
                       : roundsCleared >= 2
-                        ? `「おつかれさま！いい感じに町じゅうへ広まって、動員見込みは約 ${crowd.audienceCount}人 になったよ！本番の川辺が賑やかになりそうだね！」`
-                        : `「ちょっと手違いもあったけど、ビラや提灯を見てくれた人たちはきっと来てくれるよ！当日の動員見込みは約 ${crowd.audienceCount}人 になりそうだ！」`;
+                        ? `「おつかれさま！いい感じに町じゅうへ広まって、動員見込みは約 ${crowdText}人 になったよ！本番の川辺が賑やかになりそうだね！」`
+                        : `「ちょっと手違いもあったけど、ビラや提灯を見てくれた人たちはきっと来てくれるよ！当日の動員見込みは約 ${crowdText}人 になりそうだ！」`;
                   playVnScript(
                     [
                       {
@@ -2488,7 +2489,7 @@ function renderEnding({ record = true } = {}) {
               badge: '大盛況 Aランク！',
               speaker: '先輩委員',
               avatarHtml: '<img src="./assets/portraits/senpai.png" alt="先輩委員">',
-              quote: `「安全確認、異常なし！見事な大会だったな…何年も俺たちで届け出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`,
+              quote: `「安全確認、異常なし！見事な大会だったな…何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`,
               voice: 'senpai-end',
             }
           : rank === 'B'
@@ -2503,8 +2504,8 @@ function renderEnding({ record = true } = {}) {
             : {
                 rank: 'C',
                 badge: '辛口評価 Cランク',
-                speaker: '商店街のクレーマーおじさん',
-                avatarHtml: '<img src="./assets/portraits/complainer.jpg" alt="商店街のクレーマーおじさん">',
+                speaker: '花火反対の頑固者',
+                avatarHtml: '<img src="./assets/portraits/complainer.jpg" alt="花火反対の頑固者">',
                 quote: `「ほら見ろよ！${cur.totalShots}発そこらで得意げな顔しやがって、うちの商店街に花火大会なんて贅沢すぎるんだ！……ま、悔しかったら来年はもうちょっとマシな玉を見せてみろよな！」`,
                 voice: 'complainer',
               };
@@ -2536,7 +2537,7 @@ function renderEnding({ record = true } = {}) {
       rank === 'A'
         ? `「打ち上げから片付けまで、事故ゼロ、笑顔満点だ。来年もこの調子でしっかり続けていこう！」`
         : cur.totalShots >= 70
-          ? `「安全確認、異常なし！…いやぁ、何年も俺たちで届け出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`
+          ? `「安全確認、異常なし！…いやぁ、何年も俺達で届出を続けてきて本当によかった。お前が取り戻してくれた${cur.totalShots}発もの夜空、忘れられないな。」`
           : cur.totalShots >= 50
             ? `「安全確認、異常なし！${cur.totalShots}発まで届いて地元取材まで来てくれたんだ、月渡川に確かな灯が戻ってきたな。よくやった！」`
             : cur.totalShots >= 25

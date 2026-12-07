@@ -364,7 +364,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           tag: '③ 目標：60発（Sランク）',
           html: `
             <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
-            <div class="guide-goal">★ 65<ruby>点以上<rt>てんいじょう</rt></ruby>でMAX 60<ruby>発<rt>はつ</rt></ruby>！（2〜4<ruby>話<rt>わ</rt></ruby>の各S＋<ruby>全<rt>ぜん</rt></ruby>Sで<ruby>最大<rt>さいだい</rt></ruby>100<ruby>発<rt>ぱつ</rt></ruby>へ！）</div>
+            <div class="guide-goal">★ 65<ruby>点以上<rt>てんいじょう</rt></ruby>でMAX 60<ruby>発<rt>ぱつ</rt></ruby>！（2〜4<ruby>話<rt>わ</rt></ruby>の各S＋<ruby>全<rt>ぜん</rt></ruby>Sで<ruby>最大<rt>さいだい</rt></ruby>100<ruby>発<rt>ぱつ</rt></ruby>へ！）</div>
           `,
         },
       ],
@@ -866,7 +866,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     const CH2_LEVEL_SHELLS = [
       '柳',
       '冠菊',
-      '二段咲',
+      '輪',
       '椰子',
       '八重芯菊',
       '飛遊星',
@@ -1167,7 +1167,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         {
           tag: '② 3秒から先は自分のリズムで',
           html: `
-            <p class="guide-lead"><strong>3.00<ruby>秒<rt>びょう</rt></ruby>をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「?.??」に<ruby>消<rt>き</rt></ruby>える</strong>よ！<br>「4…5…6…」と<ruby>平常心<rt>へいじょうしん</rt></ruby>の<ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
+            <p class="guide-lead"><strong>3.00<ruby>秒<rt>びょう</rt></ruby>をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「??.??」に<ruby>消<rt>き</rt></ruby>える</strong>よ！<br>「4…5…6…」と<ruby>平常心<rt>へいじょうしん</rt></ruby>の<ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
             <div class="guide-goal">※ まずは<ruby>練習<rt>れんしゅう</rt></ruby>モードで感覚をつかめるよ（<ruby>本番<rt>ほんばん</rt></ruby>も3<ruby>回<rt>かい</rt></ruby>までやり<ruby>直<rt>なお</rt></ruby>しOK）</div>
           `,
         },
@@ -1444,7 +1444,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         const oldStamp = stageBox.querySelector('.gensan-stamp');
         if (oldStamp) oldStamp.remove();
         const stampText =
-          absDiff <= 0.50 ? '神業！' : absDiff <= 1.00 ? '達人' : absDiff <= 1.50 ? '見事' : '惜しい';
+          absDiff <= 0.50 ? '神業！' : absDiff <= 1.00 ? '見事' : absDiff <= 1.50 ? '上出来' : '惜しい';
         const stamp = document.createElement('div');
         stamp.className = 'gensan-stamp';
         stamp.textContent = stampText;
@@ -1794,7 +1794,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
           unit: '人',
           maxVal: 1200,
           subText: `フラッシュ記憶 ${roundsCleared} / 4 クリア（${crowd.crowdLabel}）${calcCh4BonusShots(crowd.telopLevel) > 0 ? ' ／ ★ Sランクボーナス：花火＋10発！' : ''}`,
-          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って青年会へ報告する →',
+          buttonLabel: isFree ? 'もう一度遊ぶ' : '結果を持って商店街の若手へ報告する →',
           onCommit: isFree ? () => opts.onRetry?.() : () => onComplete({ roundsCleared }),
           secondaryButtonLabel: isFree
             ? 'ミニゲーム一覧へ戻る'

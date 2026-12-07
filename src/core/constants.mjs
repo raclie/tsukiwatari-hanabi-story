@@ -232,7 +232,7 @@ export const SECRET_RULES = [
 export const TASTES = {
   festival: {
     id: 'festival',
-    label: '赤・桃・橙多め（夏祭り色）',
+    label: '赤・桃・橙多め（祭りの灯）',
     palettes: ['crimson', 'pink', 'gold', 'yellow', 'crimson', 'gold'],
     lanes: ['left', 'right', 'center', 'left', 'right', 'center'],
     finalePalette: 'crimson',

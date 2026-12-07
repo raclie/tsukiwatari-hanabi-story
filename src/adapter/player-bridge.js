@@ -138,6 +138,20 @@
     true
   );
 
+  // 上流のキーボード操作（Space で一時停止、S で設定保存 など）がこの枠で効くと、
+  // 番組が止まったまま終演が来なくなる。枠にフォーカスが入っても反応させない。
+  for (const type of ['keydown', 'keyup', 'keypress']) {
+    document.addEventListener(type, (e) => e.stopImmediatePropagation(), true);
+  }
+
+  // 万華鏡の柄は上流が「開く瞬間」に参照する。打ち上げ時に設定すると、玉が飛んでいる間に
+  // 次の玉の指定で上書きされるため、玉ごとに覚えておき、開く直前に当てる。
+  const upstreamExplode = explode;
+  explode = function (x, y, rk) {
+    if (rk && rk.__storyMangeStyle) mangeStyle = rk.__storyMangeStyle;
+    return upstreamExplode(x, y, rk);
+  };
+
   let activeSessionId = 0;
   let isMuted = false;
   let progressTimer = null;
@@ -328,10 +342,14 @@
         ) {
           mangeStyle = shot.mangeStyle;
         }
+        const rocketsBefore = rockets.length;
         launch(tx, null, shot.type, shot.go, {
           palIdx,
           fromX: tx,
         });
+        if (shot.type === 'mangekyo' && shot.mangeStyle && rockets.length > rocketsBefore) {
+          rockets[rockets.length - 1].__storyMangeStyle = shot.mangeStyle;
+        }
         const actualSimMs = Math.round((simTime - showStartSimTime) * 1000);
         const rec = {
           index,
