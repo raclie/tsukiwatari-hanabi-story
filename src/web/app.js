@@ -570,6 +570,9 @@ function startTelop(program, kind = 'final') {
   // 直前のコメントの末尾がレーン右端から十分離れるまで、そのレーンには次を出さない。
   const laneFreeAt = laneEls.map(() => 0);
   const TELOP_GAP_PX = 56;
+  // 「動きを減らす」設定では流さず、その場に数秒表示して入れ替える
+  const telopStatic = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  const TELOP_STATIC_MS = 4200;
   function spawnComment() {
     if (state.screen !== 'stage') return;
     const now = performance.now();
@@ -607,6 +610,13 @@ function startTelop(program, kind = 'final') {
     const isCheer = isSpecial || (level >= 3 && (text.includes('！') || cursor % 3 === 0));
     item.className = `telop-item${isCheer ? ' cheer' : ''}`;
     item.textContent = text;
+    if (telopStatic) {
+      item.classList.add('static');
+      lane.appendChild(item);
+      laneFreeAt[laneIdx] = now + TELOP_STATIC_MS + 300;
+      setTimeout(() => item.remove(), TELOP_STATIC_MS);
+      return;
+    }
     item.style.animation = 'none'; // 幅を測り終えるまで流し始めない
     lane.appendChild(item);
     // telopFlow は (100vw + 自身の幅の120%) を移動する。速さを一定にするため所要時間を幅から決める。
@@ -856,7 +866,7 @@ function launchProgramOnStage(program, kind) {
     sendToPlayer({
       type: 'play',
       plan: payload.plan,
-      muted: payload.muted,
+      muted: state.muted,
       hideBoats: payload.hideBoats,
     });
   } else {
@@ -885,7 +895,7 @@ window.addEventListener('message', (event) => {
       sendToPlayer({
         type: 'play',
         plan: payload.plan,
-        muted: payload.muted,
+        muted: state.muted,
         hideBoats: payload.hideBoats,
       });
     }
@@ -1040,17 +1050,22 @@ function hidePrologueIntro(immediate = false) {
     prologueIntroRaf = 0;
   }
   const el = $('vn-prologue-intro');
-  const cb = prologueIntroOnDone;
-  prologueIntroOnDone = null;
-  if (!el || el.hidden) {
+  // フェード中にもう一度（キー操作などで）呼ばれても続きを必ず一度だけ実行できるよう、
+  // コールバックは実行する瞬間まで手放さない。
+  const finish = () => {
+    const cb = prologueIntroOnDone;
+    prologueIntroOnDone = null;
     if (typeof cb === 'function') cb();
+  };
+  if (!el || el.hidden) {
+    finish();
     return;
   }
   if (immediate) {
     el.classList.remove('fading');
     el.hidden = true;
     if (state.screen === 'story') setBgmTheme('spring');
-    if (typeof cb === 'function') cb();
+    finish();
   } else {
     el.classList.add('fading');
     fadeOutBgm(1800, state.screen === 'story' ? 'spring' : null);
@@ -1059,7 +1074,7 @@ function hidePrologueIntro(immediate = false) {
       el.hidden = true;
       prologueIntroTimer = setTimeout(() => {
         prologueIntroTimer = null;
-        if (typeof cb === 'function') cb();
+        finish();
       }, 1100);
     }, 1850);
   }
@@ -1121,16 +1136,20 @@ function hideEyecatch(immediate = true) {
     state.eyecatchTimer = null;
   }
   const el = $('vn-eyecatch');
-  const cb = eyecatchOnDone;
-  eyecatchOnDone = null;
-  if (!el) {
+  // フェード中に Enter / Space / Escape で再度呼ばれても、章の本編を必ず一度だけ始める
+  const finish = () => {
+    const cb = eyecatchOnDone;
+    eyecatchOnDone = null;
     if (typeof cb === 'function') cb();
+  };
+  if (!el) {
+    finish();
     return;
   }
   if (immediate) {
     el.classList.remove('fading');
     el.hidden = true;
-    if (typeof cb === 'function') cb();
+    finish();
   } else {
     el.classList.add('fading');
     state.eyecatchTimer = setTimeout(() => {
@@ -1138,7 +1157,7 @@ function hideEyecatch(immediate = true) {
       el.hidden = true;
       state.eyecatchTimer = setTimeout(() => {
         state.eyecatchTimer = null;
-        if (typeof cb === 'function') cb();
+        finish();
       }, 550);
     }, 1120);
   }
@@ -1198,6 +1217,14 @@ function closeBacklog() {
 function skipVnScript() {
   if (state.screen !== 'story' || !$('vn-game-overlay').hidden) return;
   if (!state.vnLines || state.vnLines.length === 0) return;
+  // すでに最後まで進み、続きの処理も済んでいる（結果発表や選択肢を表示中）なら何もしない
+  if (
+    typeof state.vnOnComplete !== 'function' &&
+    !state.vnIsTyping &&
+    state.vnIndex >= state.vnLines.length - 1
+  ) {
+    return;
+  }
   clearVnTyping();
   stopVoice();
   const lastIdx = state.vnLines.length - 1;
@@ -1360,6 +1387,9 @@ function advanceVnLine() {
       const cb = state.vnOnComplete;
       state.vnOnComplete = null;
       cb();
+    } else {
+      // タップで全文を出したあとも、オート進行は止めない
+      scheduleVnAutoAdvance();
     }
     return;
   }
@@ -1422,6 +1452,57 @@ function openGameModal(badge, title, mountFn) {
 }
 
 /* ================= 6-Month Sequential Story Chapters ================= */
+const CHAPTER_RESULT_BOARDS = {
+  ch1: { num: 1, next: 'ch2', nextLabel: '第2話（5月・煙火店斡旋）へ進む →', retryLabel: '第1話をやり直す' },
+  ch2: { num: 2, next: 'ch3', nextLabel: '第3話（6月・試し打ち）へ進む →', retryLabel: '第2話をやり直す' },
+  ch3: { num: 3, next: 'ch4', nextLabel: '第4話（7月・町の広告）へ進む →', retryLabel: '第3話をやり直す' },
+  ch4: { num: 4, next: 'ch5', nextLabel: '第5話（8月・番組表づくり）へ進む →', retryLabel: '第4話をやり直す' },
+};
+
+// 「つづきから」：その話のミニゲームを終えたあとで中断していた場合は、同じ話を最初から
+// やり直させず、結果（開催見込み）の画面から再開する。
+function resumeStory() {
+  const chapterId = state.chapterId;
+  const board = CHAPTER_RESULT_BOARDS[chapterId];
+  if (board && state.story[chapterId]?.played) {
+    clearActiveMinigame();
+    hideChapterStatusBoard();
+    const meta = CHAPTERS.find((c) => c.id === chapterId) || CHAPTERS[0];
+    setVnPortrait(null);
+    $('vn-text').innerHTML = '';
+    $('vn-choices').hidden = true;
+    $('screen-story')?.classList.remove('has-stacked-choices');
+    hideVnResultHighlight();
+    showScreen('story');
+    setVnScene(meta);
+    showChapterStatusBoard(board.num, {
+      nextLabel: board.nextLabel,
+      onNext: () => openChapter(board.next),
+      retryLabel: board.retryLabel,
+      onRetry: () => openChapter(chapterId),
+    });
+    return;
+  }
+  if (chapterId === 'ch5' && state.story.ch5?.played) {
+    openChapter('final');
+    return;
+  }
+  openChapter(chapterId, state.hasWatchedPrologue);
+}
+
+// その時点までの成績で実際に番組へ入る大玉の数（会話・途中経過・番組表で同じ数を見せる）
+function plannedBigShells(upToChapter) {
+  const init = createInitialStoryState();
+  const s = {
+    ch1: state.story.ch1,
+    ch2: upToChapter >= 2 ? state.story.ch2 : init.ch2,
+    ch3: upToChapter >= 3 ? state.story.ch3 : init.ch3,
+    ch4: upToChapter >= 4 ? state.story.ch4 : init.ch4,
+    ch5: init.ch5,
+  };
+  return buildStoryProgram(s, state.seed).bigShellCount;
+}
+
 function openChapter(chapterId, afterPrologueWatch = false) {
   clearActiveMinigame();
   hideChapterStatusBoard();
@@ -1581,6 +1662,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                   const totalShots = calcCh1Shots(score);
                   saveMinigameBest('ch1', score);
                   state.story.ch1 = { played: true, score, totalShots };
+                  saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   clearActiveMinigame();
                   const senpaiReact =
                     totalShots >= 52
@@ -1657,6 +1739,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                   const varietyCount = calcCh2Varieties(solved);
                   saveMinigameBest('ch2', solved);
                   state.story.ch2 = { played: true, solved, varietyCount };
+                  saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   const names = VARIETY_PROGRESSION.slice(0, varietyCount)
                     .map((id) => TYPE_META[id]?.label || id)
                     .join('・');
@@ -1728,9 +1811,11 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
             onClick: () => {
               openGameModal('第3話・六月', '源さん流・10.00秒の勘だめし', (host) =>
                 mountCh3TenSeconds(host, ({ stoppedSec, diffSec }) => {
-                  const bigShellCount = calcCh3BigShells(diffSec);
+                  const earnedBigShells = calcCh3BigShells(diffSec);
                   saveMinigameBest('ch3', diffSec);
-                  state.story.ch3 = { played: true, stoppedSec, diffSec, bigShellCount };
+                  state.story.ch3 = { played: true, stoppedSec, diffSec, bigShellCount: earnedBigShells };
+                  saveProgress(); // 結果を見た直後に閉じても成績が残るように
+                  const bigShellCount = plannedBigShells(3); // 番組に実際に入る数（会話と番組表を一致させる）
                   clearActiveMinigame();
                   const absD = Math.abs(diffSec);
                   const gensanReact =
@@ -1773,7 +1858,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
   }
 
   if (chapterId === 'ch4') {
-    const ch3Bigs = state.story.ch3.bigShellCount;
+    const ch3Bigs = plannedBigShells(3);
     playVnScript(
       [
         {
@@ -1803,6 +1888,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
                   const crowd = calcCh4Crowd(roundsCleared);
                   saveMinigameBest('ch4', roundsCleared);
                   state.story.ch4 = { played: true, roundsCleared, ...crowd };
+                  saveProgress(); // 結果を見た直後に閉じても成績が残るように
                   clearActiveMinigame();
                   const youthReact =
                     roundsCleared === 4
@@ -1925,6 +2011,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
 
     function finishSurvey() {
       state.story.ch5 = { played: true, answers };
+      saveProgress(); // 結果を見た直後に閉じても成績が残るように
       const outcome = resolveSurveyOutcome(answers);
       const speech = outcome.secret
         ? `「素敵なお話です！『${outcome.tasteLabel}』の彩りに、源さん自慢の特別仕込み玉『${outcome.secret.name}』、そして『${outcome.climaxLabel}』——今夜の月渡川がますます楽しみになりました！」`
@@ -1959,6 +2046,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
         played: true,
         answers: { q1: 'gold', q2: 'sec100', q3: 'mizuhanabi', q4: 'single_grand' },
       };
+      saveProgress();
       playVnScript(
         [
           {
@@ -2092,7 +2180,7 @@ function showChapterStatusBoard(chapterNum, { nextLabel, onNext, retryLabel, onR
   const sb = calcStoryShotBreakdown(s);
   const shots = sb.totalShots;
   const varieties = s.ch2.played ? s.ch2.varietyCount : 2;
-  const bigs = s.ch3.played ? s.ch3.bigShellCount : 0;
+  const bigs = s.ch3.played ? prog.bigShellCount : 0;
   const audience = s.ch4.played ? s.ch4.audienceCount : 120;
 
   const bonusParts = [];
@@ -2644,13 +2732,55 @@ function hideWatchBridge() {
   }, 420);
 }
 
+// 鑑賞モードの花火プレイヤー（無改変の上流）にも、こちらの消音設定を引き継ぐ。
+// プレイヤー自身の設定UI（本編は「サウンド全体」、軽量版は「音」ボタン）を操作するだけで、中身には手を入れない。
+// こちらの都合で消した場合だけ印を残し、消音を解いたあとの次回に元へ戻す。
+const WATCH_MUTED_BY_STORY_KEY = 'hanabi_story_watch_muted_by_story';
+function syncWatchFrameMute() {
+  try {
+    const doc = $('watchFrame')?.contentDocument;
+    if (!doc) return;
+    const setSound = (on) => {
+      const box = doc.getElementById('sSound');
+      if (box) {
+        if (box.checked !== on) {
+          box.checked = on;
+          box.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+        return false;
+      }
+      const btn = doc.getElementById('classicSound');
+      if (btn && (btn.getAttribute('aria-pressed') === 'true') !== on) {
+        btn.click();
+        return true;
+      }
+      return false;
+    };
+    if (state.muted) {
+      if (setSound(false)) localStorage.setItem(WATCH_MUTED_BY_STORY_KEY, '1');
+    } else if (localStorage.getItem(WATCH_MUTED_BY_STORY_KEY)) {
+      localStorage.removeItem(WATCH_MUTED_BY_STORY_KEY);
+      setSound(true);
+    }
+  } catch {
+    // 枠の中に触れない環境では、プレイヤー側の設定にそのまま任せる
+  }
+}
+
 function openWatchMode(from = 'entry') {
   stopPlayerShow();
   stopTelop();
   const toEndingBtn = $('btn-watch-to-ending');
   if (toEndingBtn) toEndingBtn.hidden = from !== 'ending';
   const wf = $('watchFrame');
-  if (wf) wf.src = './watch/index.html';
+  if (wf) {
+    if (!wf.dataset.muteSyncBound) {
+      wf.dataset.muteSyncBound = '1';
+      wf.addEventListener('load', syncWatchFrameMute);
+    }
+    wf.src = './watch/index.html';
+  }
   showScreen('watch');
 
   const bridge = $('watch-era-bridge');
@@ -3006,7 +3136,7 @@ function bindEvents() {
   $('btn-resume-story')?.addEventListener('click', () => {
     if ($('btn-resume-story')?.disabled) return;
     sfx.vnClick();
-    openChapter(state.chapterId, state.hasWatchedPrologue);
+    resumeStory();
   });
 
   let resetConfirmArmed = false;
@@ -3261,20 +3391,44 @@ function bindEvents() {
     });
   }
 
+  // 開いたらフォーカスを中へ移し、閉じたら開いたボタンへ戻す（キーボード・読み上げ利用者向け）
+  const closeAbout = () => {
+    const ov = $('about-overlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    $('btn-open-about')?.focus({ preventScroll: true });
+  };
   $('btn-open-about')?.addEventListener('click', () => {
     sfx.vnClick();
     const ov = $('about-overlay');
-    if (ov) ov.hidden = false;
+    if (ov) {
+      ov.hidden = false;
+      $('btn-about-close')?.focus({ preventScroll: true });
+    }
   });
   $('btn-about-close')?.addEventListener('click', () => {
     sfx.vnClick();
-    const ov = $('about-overlay');
-    if (ov) ov.hidden = true;
+    closeAbout();
   });
   $('about-overlay')?.addEventListener('click', (e) => {
     if (e.target === $('about-overlay')) {
       sfx.vnClick();
-      $('about-overlay').hidden = true;
+      closeAbout();
+    }
+  });
+  // Tab でフォーカスが背後のタイトル画面へ抜けないようにする
+  $('about-overlay')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...$('about-overlay').querySelectorAll('button, a[href]')].filter((el) => el.offsetParent);
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   });
   window.addEventListener('keydown', (e) => {
@@ -3282,7 +3436,7 @@ function bindEvents() {
       const ov = $('about-overlay');
       if (ov && !ov.hidden) {
         sfx.vnClick();
-        ov.hidden = true;
+        closeAbout();
       }
     }
   });

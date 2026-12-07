@@ -4555,6 +4555,35 @@ body.ruby-off .choice-hint {
   }
 }
 
+/* 「動きを減らす」設定でも、読ませるための文章は消さない：
+   冒頭のあらすじは流さず中央に静止表示（タップ / Enter で先へ）、
+   観客コメントは流さずその場に表示して入れ替える（app.js 側で .static を付ける）。 */
+.telop-item.static {
+  left: 12px;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+    perspective: none;
+  }
+  .sw-crawl,
+  .sw-crawl.running {
+    animation: none !important;
+    /* 下端の「タップ / Enter でスキップ」帯に隠れないよう上寄せにし、長い場合は中で縦スクロールできる */
+    top: 16px;
+    transform: translateX(-50%);
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 /* ============================================================
    11. CONTEST MOTION POLISH (SCREENS, MODALS, SHAKES, FEVER)
    ============================================================ */
