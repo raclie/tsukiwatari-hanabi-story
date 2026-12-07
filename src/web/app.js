@@ -1058,6 +1058,27 @@ document.addEventListener('click', (e) => {
   if (btn) setTimeout(() => { if (document.activeElement === btn) btn.blur(); }, 0);
 }, true);
 
+// 花火鑑賞の「戻る」ボタンは夜空に重なる。数秒たったら薄くして花火の邪魔をしない
+// （薄い状態でもそのまま押せる。触れる・フォーカスすると元の濃さに戻る）。
+let watchBarFadeTimer = null;
+function armWatchReturnBarFade(delayMs = 5000) {
+  const bar = document.querySelector('.watch-return-bar');
+  if (!bar) return;
+  bar.classList.remove('is-idle');
+  clearTimeout(watchBarFadeTimer);
+  watchBarFadeTimer = setTimeout(() => {
+    if (state.screen === 'watch') bar.classList.add('is-idle');
+  }, delayMs);
+}
+{
+  const bar = document.querySelector('.watch-return-bar');
+  if (bar) {
+    for (const type of ['pointerenter', 'pointerdown', 'focusin']) {
+      bar.addEventListener(type, () => armWatchReturnBarFade(4000));
+    }
+  }
+}
+
 /* ================= Visual Novel Dialogue Runner ================= */
 const MONTH_STEPS = [
   { label: '4月', ids: ['prologue', 'ch1'] },
@@ -2946,6 +2967,7 @@ function openWatchMode(from = 'entry') {
     wf.src = './watch/index.html';
   }
   showScreen('watch');
+  armWatchReturnBarFade();
 
   const bridge = $('watch-era-bridge');
   if (bridge) {

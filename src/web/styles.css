@@ -4587,8 +4587,11 @@ body.ruby-off .choice-hint {
 /* ============================================================
    11. CONTEST MOTION POLISH (SCREENS, MODALS, SHAKES, FEVER)
    ============================================================ */
+/* 終了後もアニメーションの状態を保持（both / forwards）すると、画面全体がひとまとまりの層になり、
+   背景用の光の粒（atmosphere-canvas）が会話文・結果ボード・ミニゲームより手前に描かれてしまう。
+   終了後は保持しない（不透明度 1 は元の値と同じなので見た目は変わらない）。 */
 .screen.active {
-  animation: screenFadeIn 0.32s ease both;
+  animation: screenFadeIn 0.32s ease backwards;
 }
 
 @keyframes screenFadeIn {
@@ -5544,4 +5547,21 @@ a {
     right: auto;
     top: 46px;
   }
+}
+
+/* 花火鑑賞の「戻る」ボタン: しばらくすると薄くなり、夜空の花火をふさがない */
+.watch-return-bar {
+  transition: opacity 0.6s ease;
+}
+.watch-return-bar.is-idle {
+  opacity: 0.28;
+}
+.watch-return-bar.is-idle:hover,
+.watch-return-bar.is-idle:focus-within {
+  opacity: 1;
+}
+
+/* タイトルの注記: ふりがなが上のキャッチコピーに近づきすぎないよう行間を取る */
+.title-env-note {
+  line-height: 2;
 }
