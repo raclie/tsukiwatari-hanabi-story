@@ -4,5 +4,7 @@
   "sourcePath": "works/hanabi/index.html",
   "commitSha": "750fb7a0f322896ad4048ace3aba1c3f8a4bc278",
   "expectedSha256": "6558dc23cf67e8a24652ae4543a92fc18b3a4a0dff336157f190f885f576956f",
-  "notes": "正本リポジトリ raclie/tsukiwatari-hanabi の指定コミットから読み取り専用で取得する。通常鑑賞用（dist/watch/）は原本そのまま（現代の月渡川）、ストーリー・タイトル再生用（dist/player/）のみビルド時に接続ブリッジを注入し ?background=1970s で1970年代の川辺を表示する。"
+  "classicSourcePath": "works/hanabi/classic.html",
+  "classicExpectedSha256": "6c632c83dd74fe51dab56ae232702a3ad9793b3b2f1f56d2524c07479719f63c",
+  "notes": "正本リポジトリ raclie/tsukiwatari-hanabi の指定コミットから読み取り専用で取得する。通常鑑賞用（dist/watch/）は原本そのまま（現代の月渡川）、ストーリー・タイトル再生用（dist/player/）のみビルド時に接続ブリッジを注入し ?background=1970s で1970年代の川辺を表示する。 WebGL2が使えない端末で本編が切り替える軽量版 classic.html も同じコミットから取得し、dist/watch/ には原本そのまま、dist/player/ には軽量版用の接続ブリッジを注入して出力する。"
 }

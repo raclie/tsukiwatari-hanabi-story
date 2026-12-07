@@ -2122,7 +2122,8 @@ body.ruby-off .choice-hint {
   background: rgba(12, 18, 36, 0.92);
   color: var(--text-muted);
   font-size: 0.74rem;
-  padding: 3px 10px;
+  padding: 3px 12px;
+  min-height: 36px;
   border-radius: 999px;
   cursor: pointer;
   transition: border-color 0.14s ease, color 0.14s ease;
@@ -3130,8 +3131,8 @@ body.ruby-off .choice-hint {
 }
 
 .gc-nav-btn {
-  width: 26px;
-  height: 26px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: 1px solid rgba(245, 211, 140, 0.35);
   background: rgba(12, 18, 36, 0.8);
@@ -3151,21 +3152,29 @@ body.ruby-off .choice-hint {
 .gc-dots {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 0;
 }
 
+/* 押せる範囲は広く、見た目は小さな点のまま（点は ::before で描く） */
 .gc-dot {
+  padding: 16px 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.gc-dot::before {
+  content: '';
+  display: block;
   width: 8px;
   height: 8px;
-  padding: 0;
-  border: 0;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.24);
-  cursor: pointer;
   transition: width 0.2s ease, background 0.2s ease;
 }
 
-.gc-dot.active {
+.gc-dot.active::before {
   width: 20px;
   background: var(--gold);
 }
@@ -3510,8 +3519,8 @@ body.ruby-off .choice-hint {
 }
 
 .ending-arrow {
-  flex: 0 0 32px;
-  width: 32px;
+  flex: 0 0 40px;
+  width: 40px;
   align-self: center;
   height: 54px;
   border-radius: 8px;
@@ -4156,10 +4165,12 @@ body.ruby-off .choice-hint {
   display: block;
 }
 
+/* 花火プレイヤー側の左上（景タイトル）と右上（設定）に重ならないよう、上端の中央へ置く */
 .watch-return-bar {
   position: fixed;
   top: 12px;
-  left: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 30;
   display: flex;
   align-items: center;
@@ -4972,7 +4983,8 @@ body.ruby-off .choice-hint {
   }
   /* 花火鑑賞の「タイトルへ戻る」をモバイル時は右上「設定」の真下へ（左上景タイトル・右上設定・下部モーダルすべてと非干渉） */
   .watch-return-bar {
-    top: calc(48px + env(safe-area-inset-top, 0px));
+    /* プレイヤーの「設定」（下端 58px）と左上の景タイトル（下端 67px）より下に置く */
+    top: calc(72px + env(safe-area-inset-top, 0px));
     left: auto;
     right: 10px;
     bottom: auto;
@@ -5018,13 +5030,12 @@ body.ruby-off .choice-hint {
     left: 10px;
     padding: 4px 10px;
     font-size: 0.82rem;
-    max-width: calc(100% - 216px);
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* 話者名は省略しない。オート／履歴／早送りは一段上へ逃がし、名札と横に並べない */
+    max-width: calc(100% - 20px);
     white-space: nowrap;
   }
   .vn-box-tools {
-    top: -17px;
+    top: -54px;
     right: 8px;
     gap: 4px;
   }

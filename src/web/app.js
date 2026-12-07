@@ -566,9 +566,23 @@ function startTelop(program, kind = 'final') {
   let cursor = 0;
   let featCursor = 0;
   let agCursor = 0;
+  // 文字同士が重ならないよう、全コメントを同じ速さ（px/秒）で流し、
+  // 直前のコメントの末尾がレーン右端から十分離れるまで、そのレーンには次を出さない。
+  const laneFreeAt = laneEls.map(() => 0);
+  const TELOP_GAP_PX = 56;
   function spawnComment() {
     if (state.screen !== 'stage') return;
-    const lane = laneEls[cursor % laneEls.length];
+    const now = performance.now();
+    let laneIdx = -1;
+    for (let i = 0; i < laneEls.length; i++) {
+      const idx = (cursor + i) % laneEls.length;
+      if (laneFreeAt[idx] <= now) {
+        laneIdx = idx;
+        break;
+      }
+    }
+    if (laneIdx === -1) return; // どのレーンもまだ埋まっている：次の周期まで待つ
+    const lane = laneEls[laneIdx];
     let text;
     let isSpecial = false;
     if (!isPrologue && state.stageAfterglowTriggered && afterglowPool.length > 0) {
@@ -593,9 +607,16 @@ function startTelop(program, kind = 'final') {
     const isCheer = isSpecial || (level >= 3 && (text.includes('！') || cursor % 3 === 0));
     item.className = `telop-item${isCheer ? ' cheer' : ''}`;
     item.textContent = text;
-    item.style.animationDuration = `${durationSec + (cursor % 3) * 0.7}s`;
-    item.addEventListener('animationend', () => item.remove());
+    item.style.animation = 'none'; // 幅を測り終えるまで流し始めない
     lane.appendChild(item);
+    // telopFlow は (100vw + 自身の幅の120%) を移動する。速さを一定にするため所要時間を幅から決める。
+    const itemWidth = item.offsetWidth || 240;
+    const viewportW = window.innerWidth || 360;
+    const speedPxPerSec = (viewportW + 360) / durationSec;
+    item.style.animation = '';
+    item.style.animationDuration = `${((viewportW + itemWidth * 1.2) / speedPxPerSec).toFixed(2)}s`;
+    laneFreeAt[laneIdx] = now + ((itemWidth + TELOP_GAP_PX) / speedPxPerSec) * 1000;
+    item.addEventListener('animationend', () => item.remove());
   }
 
   // Immediate first comment so player notices the atmosphere right away
