@@ -862,6 +862,17 @@ const RUBY_DICT = [
   ['各', 'かく'],
   ['未', 'み'],
   ['橙', 'だいだい'],
+  ['推奨', 'すいしょう'],
+  ['描写', 'びょうしゃ'],
+  ['制限', 'せいげん'],
+  ['鑑賞', 'かんしょう'],
+  ['単体', 'たんたい'],
+  ['到達', 'とうたつ'],
+  ['段階', 'だんかい'],
+  ['終演', 'しゅうえん'],
+  ['狙', 'ねら'],
+  ['応じ', 'おうじ'],
+  ['咲い', 'さい'],
   ['発', 'はつ'],
   ['秒', 'びょう'],
   ['点', 'てん'],
@@ -970,4 +981,28 @@ export function tokenizeRubyText(text) {
     }
   }
   return tokens;
+}
+
+/**
+ * 要素の中の文字（まだふりがなの付いていない部分）に、辞書と学年の方針でふりがなを付ける。
+ * HTMLに直接書いた説明文や、あとから差し替わる短い文に使う。すでに <ruby> の中にある文字は触らない。
+ */
+export function rubyizeTextNodes(root) {
+  if (!root) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const targets = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!node.textContent || !/[\u4e00-\u9fff]/.test(node.textContent)) continue;
+    if (node.parentElement?.closest('ruby, rt, script, style')) continue;
+    targets.push(node);
+  }
+  for (const node of targets) {
+    const escaped = node.textContent.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = applyRubyHtml(escaped);
+    if (html === escaped) continue;
+    const holder = document.createElement('template');
+    holder.innerHTML = html;
+    node.replaceWith(holder.content);
+  }
 }

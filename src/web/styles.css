@@ -5480,3 +5480,26 @@ a {
   min-width: 11.5em;
   justify-content: center;
 }
+
+/* 説明カードの点: 押せる範囲を横にも広げる（見た目の点はそのまま） */
+.gc-dot {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* 縦の短いスマホ（〜720px）: タイトルの2つのメニューがスクロールなしで収まるよう詰める */
+@media (max-height: 720px) and (max-width: 600px) {
+  .title-inner { padding: 14px 16px 14px; }
+  .title-crest { display: none; }
+  .title-sub { margin-bottom: 6px; }
+  .title-tagline:has(+ .title-env-note) { margin-bottom: 4px; }
+  .title-env-note { margin-bottom: 8px; }
+  .title-menu { gap: 8px; }
+  .vn-menu-btn { padding: 9px 14px; gap: 10px; }
+  .vn-menu-btn .vn-menu-sub { font-size: 0.8rem; line-height: 1.35; }
+}
+
+/* 横向きのスマホなど縦が極端に短い画面: 花火の枠が画面の下にはみ出さないよう、最低の高さを下げる */
+@media (max-height: 480px) {
+  .stage-viewport { min-height: 180px; }
+}
