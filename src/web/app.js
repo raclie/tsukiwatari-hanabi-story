@@ -1757,7 +1757,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       () => {
         renderVnChoices([
           {
-            label: '第2話：あみだくじ早当て（30秒）をはじめる',
+            label: '第2話：煙火店の発注あみだ（30秒）をはじめる',
             primary: true,
             onClick: () => {
               openGameModal('第2話・五月', '煙火店の発注あみだ', (host) =>
@@ -1832,7 +1832,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       () => {
         renderVnChoices([
           {
-            label: '第3話：10.00秒ピッタリ止めへ挑戦',
+            label: '第3話：源さん流・10.00秒の勘だめしへ挑戦',
             primary: true,
             onClick: () => {
               openGameModal('第3話・六月', '源さん流・10.00秒の勘だめし', (host) =>
@@ -1906,7 +1906,7 @@ function startChapterBody(chapterId, afterPrologueWatch = false) {
       () => {
         renderVnChoices([
           {
-            label: '第4話：フラッシュ順番記憶をはじめる',
+            label: '第4話：町じゅう宣伝・フラッシュ記憶をはじめる',
             primary: true,
             onClick: () => {
               openGameModal('第4話・七月', '町じゅう宣伝・フラッシュ記憶', (host) =>

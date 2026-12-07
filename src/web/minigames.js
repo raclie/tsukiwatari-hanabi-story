@@ -361,9 +361,9 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
           `,
         },
         {
-          tag: '③ 目標：60発（Sランク）',
+          tag: '③ 目標：52発以上でSランク',
           html: `
-            <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！</p>
+            <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！<br>ミスなく<strong>5<ruby>回<rt>かい</rt></ruby><ruby>連続<rt>れんぞく</rt></ruby>で当てるたびに＋1<ruby>点<rt>てん</rt></ruby></strong>のボーナス！</p>
             <div class="guide-goal">★ 65<ruby>点以上<rt>てんいじょう</rt></ruby>でMAX 60<ruby>発<rt>ぱつ</rt></ruby>！（2〜4<ruby>話<rt>わ</rt></ruby>の各S＋<ruby>全<rt>ぜん</rt></ruby>Sで<ruby>最大<rt>さいだい</rt></ruby>100<ruby>発<rt>ぱつ</rt></ruby>へ！）</div>
           `,
         },
@@ -764,9 +764,9 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       host.querySelector('#ch2-guide-host'),
       [
         {
-          tag: '① 「納品OK」につながる入口を選ぼう',
+          tag: '① 「★」の花火につながる入口を選ぼう',
           html: `
-            <p class="guide-lead">上のボタン（1〜4）から、下の<strong>「★ <ruby>納品<rt>のうひん</rt></ruby>OK」にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！</p>
+            <p class="guide-lead">上のボタン（1〜4）から、下の<strong>「★ <ruby>柳<rt>やなぎ</rt></ruby>」のように★がついた<ruby>花火<rt>はなび</rt></ruby>にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！ほかの3つは「<ruby>満枠<rt>まんわく</rt></ruby>」でハズレ。</p>
             <div class="guide-diagram">
               <svg viewBox="0 0 260 76" width="236" height="68" aria-hidden="true">
                 <line x1="35" y1="16" x2="35" y2="58" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
@@ -780,7 +780,10 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
                 <text x="95" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">2</text>
                 <text x="155" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">3</text>
                 <text x="215" y="11" fill="rgba(194,200,216,0.7)" font-size="10" text-anchor="middle">4</text>
-                <text x="155" y="72" fill="#8be5c2" font-size="10.5" font-weight="bold" text-anchor="middle">★ 納品OK</text>
+                <text x="35" y="72" fill="rgba(194,200,216,0.6)" font-size="9.5" text-anchor="middle">満枠</text>
+                <text x="95" y="72" fill="rgba(194,200,216,0.6)" font-size="9.5" text-anchor="middle">満枠</text>
+                <text x="155" y="72" fill="#8be5c2" font-size="10.5" font-weight="bold" text-anchor="middle">★ 柳</text>
+                <text x="215" y="72" fill="rgba(194,200,216,0.6)" font-size="9.5" text-anchor="middle">満枠</text>
               </svg>
             </div>
           `,
@@ -788,7 +791,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         {
           tag: '② 下から逆向きにたどるのがコツ！',
           html: `
-            <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2<ruby>本<rt>ほん</rt></ruby>ずつふえて</strong>レベルアップ！<br>下の<strong>「★ <ruby>納品<rt>のうひん</rt></ruby>OK」から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
+            <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2<ruby>本<rt>ほん</rt></ruby>ずつふえて</strong>レベルアップ！<br>下の<strong>「★」の<ruby>花火<rt>はなび</rt></ruby>から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
             <div class="guide-goal">※ キーボードの 1〜4 キーでも<ruby>選<rt>えら</rt></ruby>べるよ！ まちがえると<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>が2<ruby>秒<rt>びょう</rt></ruby>へるので、たどってから<ruby>選<rt>えら</rt></ruby>ぼう。</div>
           `,
         },
@@ -1598,7 +1601,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
         {
           tag: '② 同じ順番でタップしよう',
           html: `
-            <p class="guide-lead">光り<ruby>終<rt>お</rt></ruby>わったら、<strong><ruby>同<rt>おな</rt></ruby>じ<ruby>順番<rt>じゅんばん</rt></ruby>どおりにタップ</strong>して<ruby>町<rt>まち</rt></ruby>じゅうへ<ruby>知<rt>し</rt></ruby>らせよう！</p>
+            <p class="guide-lead">光り<ruby>終<rt>お</rt></ruby>わったら、<strong><ruby>同<rt>おな</rt></ruby>じ<ruby>順番<rt>じゅんばん</rt></ruby>どおりにタップ</strong>して<ruby>町<rt>まち</rt></ruby>じゅうへ<ruby>知<rt>し</rt></ruby>らせよう！<br><strong>1<ruby>回<rt>かい</rt></ruby>まちがえるとそこで<ruby>終了<rt>しゅうりょう</rt></ruby></strong>。「もう<ruby>一度<rt>いちど</rt></ruby>見る」はラウンドごとに1<ruby>回<rt>かい</rt></ruby>だけ。</p>
             <div class="guide-legend four-col">
               <div class="legend-chip theme-blue"><span class="lg-ico">${CH4_ITEM_SVG['station-flyer']}</span><strong><ruby>駅前<rt>えきまえ</rt></ruby>ビラ</strong><span>1・<ruby>青<rt>あお</rt></ruby></span></div>
               <div class="legend-chip theme-crimson"><span class="lg-ico">${CH4_ITEM_SVG['market-flyer']}</span><strong><ruby>商店街<rt>しょうてんがい</rt></ruby>ビラ</strong><span>2・<ruby>紅<rt>べに</rt></ruby></span></div>
