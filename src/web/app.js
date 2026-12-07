@@ -152,6 +152,8 @@ const state = {
   playerReady: false,
   playerLoaded: false,
   pendingPlay: null,
+  stageLastProgress: null, // 直近の進行（描画が途切れたときに続きから再開するため）
+  stageResume: null, // 軽量表示で続きから再開したときの発数・時間のずれ
   playerLoadTimer: null,
   activeShowKind: null, // 'prologue' | 'final'
   activeProgram: null,
@@ -709,9 +711,46 @@ function stopPlayerShow() {
   state.stageAfterglowTriggered = false;
   hideStageActBanner();
   state.pendingPlay = null;
+  state.stageLastProgress = null;
+  state.stageResume = null;
   if (state.playerLoaded) {
     sendToPlayer({ type: 'stop' });
   }
+}
+
+// 本編（WebGL）の描画が端末の都合で失われたとき、最初からやり直させず、
+// 軽量表示のプレイヤーへ切り替えて「まだ上がっていない玉」から続きを打ち上げる。
+// 続きから再開できたら true。再開できない（すでに軽量表示だった等）なら false。
+function resumeShowOnLitePlayer() {
+  const plan = state.activeProgram?.playbackPlan;
+  if (!plan || !Array.isArray(plan.shots) || state.stageResume) return false;
+  const launched = Math.min(plan.shots.length, state.stageLastProgress?.launches || 0);
+  const remaining = plan.shots.slice(launched);
+  if (remaining.length === 0) return false;
+
+  const LEAD_MS = 1500;
+  const base = Math.max(0, remaining[0].atMs - LEAD_MS);
+  const resumePlan = {
+    ...plan,
+    durationMs: Math.max(10000, Math.round(plan.durationMs - base)),
+    shots: remaining.map((shot) => ({ ...shot, atMs: Math.max(0, Math.round(shot.atMs - base)) })),
+  };
+  state.stageResume = { launchOffset: launched, elapsedOffset: base, durationMs: plan.durationMs };
+  state.pendingPlay = { plan: resumePlan, muted: state.muted, hideBoats: false };
+
+  const frame = $('playerFrame');
+  state.playerLoaded = true;
+  state.playerReady = false;
+  frame.src = './player/classic.html?minigame=1&background=1970s';
+  clearTimeout(state.playerLoadTimer);
+  state.playerLoadTimer = setTimeout(() => {
+    if (!state.playerReady && state.screen === 'stage') {
+      showStageError('花火の描画を続けられませんでした。「再試行する」からもう一度打ち上げられます。');
+    }
+  }, 15000);
+  hideStageError();
+  showStageActBanner('軽い表示に切り替え', '続きから打ち上げます');
+  return true;
 }
 
 function showStageError(message) {
@@ -834,6 +873,8 @@ function launchProgramOnStage(program, kind) {
   state.activeShowKind = kind;
   state.activeProgram = program;
   state.lastRunReport = null;
+  state.stageLastProgress = null;
+  state.stageResume = null;
   state.stageActIndex = -1;
   state.stageAfterglowTriggered = false;
   clearTimeout(state.stageAfterglowTimer);
@@ -904,7 +945,13 @@ window.addEventListener('message', (event) => {
   } else if (msg.type === 'progress') {
     if (state.screen !== 'stage' || !state.activeProgram) return;
     const prog = state.activeProgram;
-    updateStageShotHud(msg.actualLaunches, prog, state.activeShowKind, msg.elapsedMs || 0, msg.durationMs || 0);
+    // 続きから再開している間は、切り替え前に上がった発数と経過時間を足して通算で扱う
+    const resume = state.stageResume;
+    const launchedSoFar = (msg.actualLaunches || 0) + (resume ? resume.launchOffset : 0);
+    const elapsedSoFar = (msg.elapsedMs || 0) + (resume ? resume.elapsedOffset : 0);
+    const durationAll = resume ? resume.durationMs : msg.durationMs || 0;
+    state.stageLastProgress = { launches: launchedSoFar, elapsedMs: elapsedSoFar };
+    updateStageShotHud(launchedSoFar, prog, state.activeShowKind, elapsedSoFar, durationAll);
 
     if (state.activeShowKind === 'final' && Array.isArray(prog.acts) && prog.acts.length === 4) {
       // Detect current act index from cumulative shot counts
@@ -912,12 +959,12 @@ window.addEventListener('message', (event) => {
       let curAct = 0;
       for (let i = 0; i < prog.acts.length; i++) {
         cum += prog.acts[i].count;
-        if (msg.actualLaunches <= cum || i === prog.acts.length - 1) {
+        if (launchedSoFar <= cum || i === prog.acts.length - 1) {
           curAct = i;
           break;
         }
       }
-      if (msg.actualLaunches > 0 && curAct !== state.stageActIndex) {
+      if (launchedSoFar > 0 && curAct !== state.stageActIndex) {
         state.stageActIndex = curAct;
         const rawName = prog.acts[curAct].name || '';
         const parts = rawName.split('・');
@@ -927,7 +974,7 @@ window.addEventListener('message', (event) => {
       }
       // Once final shell has launched, schedule gentle applause + afterglow telops (~5s later when bloom fades)
       if (
-        msg.actualLaunches >= prog.totalShots &&
+        launchedSoFar >= prog.totalShots &&
         !state.stageAfterglowTriggered &&
         !state.stageAfterglowTimer
       ) {
@@ -965,6 +1012,7 @@ window.addEventListener('message', (event) => {
       showScreen('ending');
     }
   } else if (msg.type === 'contextlost') {
+    if (state.screen === 'stage' && resumeShowOnLitePlayer()) return;
     stopTelop();
     clearTimeout(state.stageAfterglowTimer);
     state.stageAfterglowTimer = null;

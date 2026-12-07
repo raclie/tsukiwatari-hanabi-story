@@ -1,4 +1,17 @@
 (function initHanabiMinigameBridge() {
+  // スマホでは描画解像度を抑える。上流は画面の画素密度どおり（最大3倍）に描くため、
+  // 中位機種だと終盤の連発でGPUが追いつかず、描画そのものが失われることがある。
+  // 花火は細かい光の粒なので、1.5倍までに抑えても見た目の差は小さい。
+  try {
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+      const upstreamCalcDPR = calcDPR;
+      calcDPR = () => Math.min(upstreamCalcDPR(), 1.5);
+      resize();
+    }
+  } catch (e) {
+    console.warn('[minigame-bridge] resolution cap warning:', e);
+  }
+
   // Silent live-fireworks background mode for the Title screen (?titlebg=1)
   if (PARAMS.has('titlebg')) {
     hideOverlay();
