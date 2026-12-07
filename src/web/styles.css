@@ -5503,3 +5503,45 @@ a {
 @media (max-height: 480px) {
   .stage-viewport { min-height: 180px; }
 }
+
+/* 景の切り替わりの札は、花火の開く場所（画面中央の上寄り）に重ねない。
+   花火の枠の左上の隅に小さく出し、花火の見せ場をふさがない。クライマックスの札は右上へ。 */
+.stage-viewport > .stage-act-banner {
+  top: 8px;
+  left: 10px;
+  right: auto;
+  max-width: calc(100% - 20px);
+  transform: translate(0, -6px);
+  padding: 4px 12px 4px 5px;
+  gap: 8px;
+  background: rgba(8, 12, 26, 0.58);
+  border-color: rgba(245, 211, 140, 0.38);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.stage-viewport > .stage-act-banner.visible {
+  transform: translate(0, 0);
+}
+.stage-viewport > .stage-act-banner .sab-kicker {
+  font-size: 0.72rem;
+  padding: 1px 8px;
+}
+.stage-viewport > .stage-act-banner .sab-name {
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-viewport > .stage-climax-badge {
+  left: auto;
+  right: 12px;
+}
+/* 幅の狭い画面では、景の札とクライマックスの札が横に並ばないので、クライマックスの札を一段下の左へ */
+@media (max-width: 700px) {
+  .stage-viewport > .stage-climax-badge {
+    left: 10px;
+    right: auto;
+    top: 46px;
+  }
+}
