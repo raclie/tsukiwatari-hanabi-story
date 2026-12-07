@@ -5030,13 +5030,12 @@ body.ruby-off .choice-hint {
     left: 10px;
     padding: 4px 10px;
     font-size: 0.82rem;
-    max-width: calc(100% - 216px);
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* 話者名は省略しない。オート／履歴／早送りは一段上へ逃がし、名札と横に並べない */
+    max-width: calc(100% - 20px);
     white-space: nowrap;
   }
   .vn-box-tools {
-    top: -17px;
+    top: -54px;
     right: 8px;
     gap: 4px;
   }
