@@ -1,4 +1,16 @@
 (function initHanabiMinigameBridge() {
+  // ?maxdpr=N: 描画が途切れて読み込み直したときだけ、親画面の指定で描画の細かさを抑える（通常は上流のまま）。
+  try {
+    const maxDpr = Number(PARAMS.get('maxdpr'));
+    if (maxDpr >= 1) {
+      const upstreamCalcDPR = calcDPR;
+      calcDPR = () => Math.min(upstreamCalcDPR(), maxDpr);
+      resize();
+    }
+  } catch (e) {
+    console.warn('[minigame-bridge] maxdpr warning:', e);
+  }
+
   // Silent live-fireworks background mode for the Title screen (?titlebg=1)
   if (PARAMS.has('titlebg')) {
     hideOverlay();

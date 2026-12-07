@@ -83,7 +83,8 @@ export const TYPE_META = {
   hachi: { id: 'hachi', label: '蜂', minGo: 3, maxGo: 6 },
   hiyusei: { id: 'hiyusei', label: '飛遊星', minGo: 3, maxGo: 6 },
   hanarai: { id: 'hanarai', label: '花雷', minGo: 3, maxGo: 6 },
-  toraNoO: { id: 'toraNoO', label: '虎の尾', minGo: 3, maxGo: 6 },
+  // 虎の尾は号数で昇る高さが決まる。正本の番組と同じ6号で揚げる（3〜4号だと伸びが半分ほどになる）。
+  toraNoO: { id: 'toraNoO', label: '虎の尾', minGo: 3, maxGo: 6, showGo: 6 },
   mangekyo: { id: 'mangekyo', label: '万華鏡', minGo: 5, secret: true },
   senrin: { id: 'senrin', label: '千輪', minGo: 5, secret: true },
   saturn: { id: 'saturn', label: '土星', minGo: 5, secret: true },

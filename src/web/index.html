@@ -87,6 +87,7 @@
             </span>
             <span class="menu-chevron" aria-hidden="true">›</span>
           </button>
+          <p class="title-env-note">推奨環境：パソコン／ブラウザは Chrome<br>スマホでは花火の描写に制限が掛かることがあります</p>
         </div>
 
         <!-- ストーリーサブメニュー（はじめから遊ぶ / つづきから再開 / ミニゲーム の3択） -->
@@ -400,7 +401,6 @@
           <div class="stage-meter-row">
             <span id="stage-remaining-badge" class="stage-remaining-badge">残り <strong>3</strong>発</span>
             <span id="stage-meta-line" class="stage-meta">打ち上げ 0 / 3発</span>
-            <span id="stage-climax-badge" class="stage-climax-badge" hidden>★ クライマックス！</span>
           </div>
           <div id="stage-progress-track" class="stage-progress-track" aria-hidden="true">
             <i id="stage-progress-fill" class="stage-progress-fill"></i>
@@ -413,6 +413,8 @@
       </div>
 
       <div class="stage-viewport">
+        <!-- 花火の枠に重ねて出す（上部の表示の高さを変えないため。高さが変わると花火の枠がずれて描き直しになる） -->
+        <span id="stage-climax-badge" class="stage-climax-badge" hidden>★ クライマックス！</span>
         <!-- 4幕切り替わり和風タイトルバナー -->
         <div id="stage-act-banner" class="stage-act-banner" aria-live="polite" hidden>
           <span id="stage-act-kicker" class="sab-kicker">第一景</span>

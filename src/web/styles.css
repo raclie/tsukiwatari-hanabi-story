@@ -5355,3 +5355,88 @@ a {
   color: #fff;
   background: rgba(190, 60, 60, 0.35);
 }
+
+/* 本番中に上部の表示の高さが変わると、花火の枠が上下にずれ、プレイヤーが描画をやり直す。
+   クライマックスの札は花火の枠に重ね、発数の行は折り返さず高さを固定する。 */
+.stage-viewport > .stage-climax-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 11;
+  pointer-events: none;
+}
+.stage-viewport > .stage-climax-badge[hidden] {
+  display: none;
+}
+.stage-meter-row {
+  flex-wrap: nowrap;
+  height: 38px;
+}
+.stage-meter-row .stage-remaining-badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.stage-meter-row .stage-meta {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ミニゲーム中は上部の表示の高さを変えない（高さが変わると盤面が上下に動いて押し間違える）。
+   連続チップは枠の右上に重ね、行は折り返さない。 */
+.game-hud {
+  position: relative;
+  flex-wrap: nowrap;
+  min-height: 48px;
+}
+.game-hud .hud-stat {
+  white-space: nowrap;
+  min-width: 0;
+}
+.game-hud .combo-pill {
+  position: absolute;
+  top: -13px;
+  right: 10px;
+  margin: 0;
+  pointer-events: none;
+}
+@media (max-width: 420px) {
+  .game-hud { gap: 6px; padding-left: 9px; padding-right: 9px; font-size: 0.86rem; }
+  .game-hud .hud-stat strong { font-size: 0.98rem; }
+}
+
+/* 説明カード: いちばん背の高い1枚に全体がそろうので、短い1枚は上下中央に置き、
+   スマホ幅の4種の凡例は横並びの小さな札にして高さを抑える。 */
+.gc-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (max-width: 559px) {
+  .guide-legend.four-col { gap: 6px; }
+  .guide-legend.four-col .legend-chip {
+    flex-direction: row;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  .guide-legend.four-col .legend-chip .lg-ico { flex: 0 0 auto; }
+  .guide-legend.four-col .legend-chip .ch4-svg { width: 28px; height: 28px; }
+  .guide-legend.four-col .legend-chip strong { font-size: 0.88rem; }
+  .guide-legend.four-col .legend-chip > span:last-child { font-size: 0.78rem; }
+}
+
+.title-env-note {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  text-align: center;
+  color: rgba(244, 238, 224, 0.62);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.game-hud .combo-pill {
+  background: #1b2036;
+}
