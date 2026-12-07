@@ -5474,3 +5474,9 @@ a {
   .title-quick-tools { right: 8px; left: 8px; justify-content: flex-end; gap: 4px; }
   .title-quick-tools .vn-icon-btn { padding-left: 9px; padding-right: 9px; font-size: 0.78rem; white-space: nowrap; }
 }
+
+/* 終演時に「番組表へ戻る」→「エンディングへ進む」と文言が変わっても、隣の音ボタンが動かないよう幅を確保する */
+#btn-stage-exit {
+  min-width: 11.5em;
+  justify-content: center;
+}
