@@ -1217,6 +1217,14 @@ function closeBacklog() {
 function skipVnScript() {
   if (state.screen !== 'story' || !$('vn-game-overlay').hidden) return;
   if (!state.vnLines || state.vnLines.length === 0) return;
+  // すでに最後まで進み、続きの処理も済んでいる（結果発表や選択肢を表示中）なら何もしない
+  if (
+    typeof state.vnOnComplete !== 'function' &&
+    !state.vnIsTyping &&
+    state.vnIndex >= state.vnLines.length - 1
+  ) {
+    return;
+  }
   clearVnTyping();
   stopVoice();
   const lastIdx = state.vnLines.length - 1;
@@ -1379,6 +1387,9 @@ function advanceVnLine() {
       const cb = state.vnOnComplete;
       state.vnOnComplete = null;
       cb();
+    } else {
+      // タップで全文を出したあとも、オート進行は止めない
+      scheduleVnAutoAdvance();
     }
     return;
   }
@@ -2721,13 +2732,55 @@ function hideWatchBridge() {
   }, 420);
 }
 
+// 鑑賞モードの花火プレイヤー（無改変の上流）にも、こちらの消音設定を引き継ぐ。
+// プレイヤー自身の設定UI（本編は「サウンド全体」、軽量版は「音」ボタン）を操作するだけで、中身には手を入れない。
+// こちらの都合で消した場合だけ印を残し、消音を解いたあとの次回に元へ戻す。
+const WATCH_MUTED_BY_STORY_KEY = 'hanabi_story_watch_muted_by_story';
+function syncWatchFrameMute() {
+  try {
+    const doc = $('watchFrame')?.contentDocument;
+    if (!doc) return;
+    const setSound = (on) => {
+      const box = doc.getElementById('sSound');
+      if (box) {
+        if (box.checked !== on) {
+          box.checked = on;
+          box.dispatchEvent(new Event('change', { bubbles: true }));
+          return true;
+        }
+        return false;
+      }
+      const btn = doc.getElementById('classicSound');
+      if (btn && (btn.getAttribute('aria-pressed') === 'true') !== on) {
+        btn.click();
+        return true;
+      }
+      return false;
+    };
+    if (state.muted) {
+      if (setSound(false)) localStorage.setItem(WATCH_MUTED_BY_STORY_KEY, '1');
+    } else if (localStorage.getItem(WATCH_MUTED_BY_STORY_KEY)) {
+      localStorage.removeItem(WATCH_MUTED_BY_STORY_KEY);
+      setSound(true);
+    }
+  } catch {
+    // 枠の中に触れない環境では、プレイヤー側の設定にそのまま任せる
+  }
+}
+
 function openWatchMode(from = 'entry') {
   stopPlayerShow();
   stopTelop();
   const toEndingBtn = $('btn-watch-to-ending');
   if (toEndingBtn) toEndingBtn.hidden = from !== 'ending';
   const wf = $('watchFrame');
-  if (wf) wf.src = './watch/index.html';
+  if (wf) {
+    if (!wf.dataset.muteSyncBound) {
+      wf.dataset.muteSyncBound = '1';
+      wf.addEventListener('load', syncWatchFrameMute);
+    }
+    wf.src = './watch/index.html';
+  }
   showScreen('watch');
 
   const bridge = $('watch-era-bridge');
@@ -3338,20 +3391,44 @@ function bindEvents() {
     });
   }
 
+  // 開いたらフォーカスを中へ移し、閉じたら開いたボタンへ戻す（キーボード・読み上げ利用者向け）
+  const closeAbout = () => {
+    const ov = $('about-overlay');
+    if (!ov || ov.hidden) return;
+    ov.hidden = true;
+    $('btn-open-about')?.focus({ preventScroll: true });
+  };
   $('btn-open-about')?.addEventListener('click', () => {
     sfx.vnClick();
     const ov = $('about-overlay');
-    if (ov) ov.hidden = false;
+    if (ov) {
+      ov.hidden = false;
+      $('btn-about-close')?.focus({ preventScroll: true });
+    }
   });
   $('btn-about-close')?.addEventListener('click', () => {
     sfx.vnClick();
-    const ov = $('about-overlay');
-    if (ov) ov.hidden = true;
+    closeAbout();
   });
   $('about-overlay')?.addEventListener('click', (e) => {
     if (e.target === $('about-overlay')) {
       sfx.vnClick();
-      $('about-overlay').hidden = true;
+      closeAbout();
+    }
+  });
+  // Tab でフォーカスが背後のタイトル画面へ抜けないようにする
+  $('about-overlay')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...$('about-overlay').querySelectorAll('button, a[href]')].filter((el) => el.offsetParent);
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
     }
   });
   window.addEventListener('keydown', (e) => {
@@ -3359,7 +3436,7 @@ function bindEvents() {
       const ov = $('about-overlay');
       if (ov && !ov.hidden) {
         sfx.vnClick();
-        ov.hidden = true;
+        closeAbout();
       }
     }
   });

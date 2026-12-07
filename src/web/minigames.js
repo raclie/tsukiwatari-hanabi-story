@@ -87,9 +87,17 @@ function mountGuideCarousel(container, slides, registerCleanup) {
   };
 
   const wrapEl = container.querySelector('.guide-carousel');
-  wrapEl?.addEventListener('mouseenter', () => setPaused(true));
-  wrapEl?.addEventListener('mouseleave', () => setPaused(false));
-  wrapEl?.addEventListener('focusin', () => setPaused(true));
+  // マウスを載せている間と、キーボードでフォーカスしている間だけ自動送りを止める。
+  // タッチ操作では「離れた」合図が来ないため、止めたままにならないよう対象から外す。
+  wrapEl?.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') setPaused(true);
+  });
+  wrapEl?.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') setPaused(false);
+  });
+  wrapEl?.addEventListener('focusin', (e) => {
+    if (e.target instanceof Element && e.target.matches(':focus-visible')) setPaused(true);
+  });
   wrapEl?.addEventListener('focusout', () => setPaused(false));
 
   const onGuideKey = (e) => {
@@ -730,6 +738,8 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
  * 第2話（4月・煙火店斡旋）：あみだくじ早当てゲーム（30秒）
  */
 const CH2_MISS_PENALTY_MS = 2000;
+// 盤面の横棒は19本が上限。結果の表示も同じ上限にそろえる
+const rungsForLevel = (level) => Math.min(19, 1 + level * 2);
 
 export function mountCh2Amidakuji(host, onComplete, opts = {}) {
   const isFree = opts.mode === 'free';
@@ -897,7 +907,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       ended = true;
       cleanupAll();
       if (practiceMode) {
-        const maxRungs = solved > 0 ? 1 + solved * 2 : 0;
+        const maxRungs = solved > 0 ? rungsForLevel(solved) : 0;
         host.innerHTML = `
           <p class="panel-text"><strong>練習終了！</strong>（達成：Lv.${solved}${maxRungs ? `／横棒${maxRungs}本` : '／未クリア'} ※本番には記録されません）</p>
           <div class="action-row">
@@ -916,7 +926,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         return;
       }
       const varieties = calcCh2Varieties(solved);
-      const maxRungsCleared = solved > 0 ? 1 + solved * 2 : 0;
+      const maxRungsCleared = solved > 0 ? rungsForLevel(solved) : 0;
       showRouletteResult(
         host,
         {
@@ -954,7 +964,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       // Always 4 choices (①..④); horizontal branches increase +2 each level!
       const level = solved + 1;
       const cols = 4;
-      const rungs = Math.min(19, 1 + level * 2); // Lv.1=3, Lv.2=5, Lv.3=7, Lv.4=9, Lv.5=11...
+      const rungs = rungsForLevel(level); // Lv.1=3, Lv.2=5, Lv.3=7, Lv.4=9, Lv.5=11...
       solvedEl.textContent = `Lv.${level}（横棒${rungs}本）`;
       puzzle = generatePuzzle(cols, rungs);
       locked = false;
