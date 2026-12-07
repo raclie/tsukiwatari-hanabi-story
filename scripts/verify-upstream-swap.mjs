@@ -3,8 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR, resolveLocalRepoPath, runBuild } from './build.mjs';
 
-const PRIMARY_COMMIT = '64a854394813e5f5dc1d59fd589bbe62392f7de1';
-const SECONDARY_COMMIT = 'c9f16dd209bb27b4c967b154462ad324b8714300';
+// 公開リポジトリ raclie/tsukiwatari-hanabi に存在するコミットだけを使う
+const PRIMARY_COMMIT = lockCommit();
+const SECONDARY_COMMIT = '90086ccb247f6837de67fab7a57b26c860244a99';
+
+function lockCommit() {
+  return JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'upstream.lock.json'), 'utf8')).commitSha;
+}
 
 const lock = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'upstream.lock.json'), 'utf8'));
 const repo = resolveLocalRepoPath({}, lock);
@@ -18,11 +23,11 @@ function gitStatusSnapshot() {
 
 const statusBefore = gitStatusSnapshot();
 
-console.log('1) 初期候補版 (64a85439) でビルド...');
-const m1 = await runBuild({ commitSha: PRIMARY_COMMIT, expectedSha256: null, outDir: path.join(ROOT_DIR, 'dist-verify-v1') });
+console.log(`1) 固定版 (${PRIMARY_COMMIT.slice(0, 8)}) でビルド...`);
+const m1 = await runBuild({ commitSha: PRIMARY_COMMIT, expectedSha256: null, skipSamples: true, outDir: path.join(ROOT_DIR, 'dist-verify-v1') });
 
-console.log('2) 比較用旧版 (c9f16dd2) へ参照のみ差し替えてビルド...');
-const m2 = await runBuild({ commitSha: SECONDARY_COMMIT, expectedSha256: null, outDir: path.join(ROOT_DIR, 'dist-verify-v2') });
+console.log(`2) 比較用旧版 (${SECONDARY_COMMIT.slice(0, 8)}) へ参照のみ差し替えてビルド...`);
+const m2 = await runBuild({ commitSha: SECONDARY_COMMIT, expectedSha256: null, skipSamples: true, outDir: path.join(ROOT_DIR, 'dist-verify-v2') });
 
 if (m1.sourceSha256 === m2.sourceSha256) {
   throw new Error('2つの版の原本SHA-256が同一のため更新検証になりません。');
@@ -32,7 +37,7 @@ if (m1.watchSha256 !== m1.sourceSha256 || m2.watchSha256 !== m2.sourceSha256) {
   throw new Error('鑑賞用HTMLが原本とバイト単位で一致していません。');
 }
 
-console.log('3) 元の初期候補版 (64a85439) へ戻して標準 dist/ を再ビルド...');
+console.log(`3) 元の固定版 (${PRIMARY_COMMIT.slice(0, 8)}) へ戻して標準 dist/ を再ビルド...`);
 const mRestored = await runBuild();
 
 if (mRestored.sourceSha256 !== m1.sourceSha256) {
