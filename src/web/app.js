@@ -153,7 +153,7 @@ const state = {
   playerLoaded: false,
   pendingPlay: null,
   stageLastProgress: null, // 直近の進行（描画が途切れたときに続きから再開するため）
-  stageResume: null, // 軽量表示で続きから再開したときの発数・時間のずれ
+  stageResume: null, // 描画をやり直して続きから再開したときの発数・時間のずれと回数
   playerLoadTimer: null,
   activeShowKind: null, // 'prologue' | 'final'
   activeProgram: null,
@@ -718,12 +718,15 @@ function stopPlayerShow() {
   }
 }
 
-// 本編（WebGL）の描画が端末の都合で失われたとき、最初からやり直させず、
-// 軽量表示のプレイヤーへ切り替えて「まだ上がっていない玉」から続きを打ち上げる。
-// 続きから再開できたら true。再開できない（すでに軽量表示だった等）なら false。
-function resumeShowOnLitePlayer() {
+// 描画が途切れたら、同じ花火（WebGL版）を読み込み直して続きから打ち上げる。
+// やり直すたびに描画の細かさを一段ずつ下げて負荷を減らす。見た目の違う簡易版には切り替えない。
+// 続きから再開できたら true。やり直しの回数を使い切ったら false（「再試行する」の案内を出す）。
+const STAGE_RESUME_MAX_DPR = [2, 1.5];
+
+function resumeShowAfterContextLoss() {
   const plan = state.activeProgram?.playbackPlan;
-  if (!plan || !Array.isArray(plan.shots) || state.stageResume) return false;
+  const attempt = state.stageResume?.count || 0;
+  if (!plan || !Array.isArray(plan.shots) || attempt >= STAGE_RESUME_MAX_DPR.length) return false;
   const launched = Math.min(plan.shots.length, state.stageLastProgress?.launches || 0);
   const remaining = plan.shots.slice(launched);
   if (remaining.length === 0) return false;
@@ -735,13 +738,13 @@ function resumeShowOnLitePlayer() {
     durationMs: Math.max(10000, Math.round(plan.durationMs - base)),
     shots: remaining.map((shot) => ({ ...shot, atMs: Math.max(0, Math.round(shot.atMs - base)) })),
   };
-  state.stageResume = { launchOffset: launched, elapsedOffset: base, durationMs: plan.durationMs };
+  state.stageResume = { launchOffset: launched, elapsedOffset: base, durationMs: plan.durationMs, count: attempt + 1 };
   state.pendingPlay = { plan: resumePlan, muted: state.muted, hideBoats: false };
 
   const frame = $('playerFrame');
   state.playerLoaded = true;
   state.playerReady = false;
-  frame.src = './player/classic.html?minigame=1&background=1970s';
+  frame.src = `${PLAYER_URL}&maxdpr=${STAGE_RESUME_MAX_DPR[attempt]}&retry=${attempt + 1}`;
   clearTimeout(state.playerLoadTimer);
   state.playerLoadTimer = setTimeout(() => {
     if (!state.playerReady && state.screen === 'stage') {
@@ -749,7 +752,7 @@ function resumeShowOnLitePlayer() {
     }
   }, 15000);
   hideStageError();
-  showStageActBanner('軽い表示に切り替え', '続きから打ち上げます');
+  showStageActBanner('花火を準備し直しています', '続きから打ち上げます');
   return true;
 }
 
@@ -1012,7 +1015,7 @@ window.addEventListener('message', (event) => {
       showScreen('ending');
     }
   } else if (msg.type === 'contextlost') {
-    if (state.screen === 'stage' && resumeShowOnLitePlayer()) return;
+    if (state.screen === 'stage' && resumeShowAfterContextLoss()) return;
     stopTelop();
     clearTimeout(state.stageAfterglowTimer);
     state.stageAfterglowTimer = null;

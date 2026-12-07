@@ -5355,3 +5355,30 @@ a {
   color: #fff;
   background: rgba(190, 60, 60, 0.35);
 }
+
+/* 本番中に上部の表示の高さが変わると、花火の枠が上下にずれ、プレイヤーが描画をやり直す。
+   クライマックスの札は花火の枠に重ね、発数の行は折り返さず高さを固定する。 */
+.stage-viewport > .stage-climax-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 11;
+  pointer-events: none;
+}
+.stage-viewport > .stage-climax-badge[hidden] {
+  display: none;
+}
+.stage-meter-row {
+  flex-wrap: nowrap;
+  height: 38px;
+}
+.stage-meter-row .stage-remaining-badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.stage-meter-row .stage-meta {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
