@@ -52,7 +52,12 @@ export function injectBridgeIntoHtml(sourceHtml, bridgeCode, buildInfo, anchor =
   if (headIdx === -1) {
     throw new Error('[build] 本編HTMLに </head> が見つかりませんでした。');
   }
-  return withBridge.slice(0, headIdx) + '  ' + metaTag + '\n' + withBridge.slice(headIdx);
+  // 物語に埋め込むとき、本編の操作UI（設定ボタン等）は接続コードが動く前から隠しておく。
+  // 接続コードは本編スクリプトの末尾で動くため、それまでの一瞬だけ見えてしまうのを防ぐ。
+  const embedGuard =
+    '<script>if(/[?&](minigame|titlebg)(=|&|$)/.test(location.search))document.documentElement.classList.add("story-embed")</script>' +
+    '<style>.story-embed #ui,.story-embed #setBtn,.story-embed #setPanel,.story-embed #capBar,.story-embed #sceneTitle,.story-embed #cards,.story-embed #startOverlay,.story-embed #dbg,.story-embed #programmeDoor,.story-embed #programmePanel,.story-embed #billPreview,.story-embed #openingChoices{display:none!important}</style>';
+  return withBridge.slice(0, headIdx) + '  ' + metaTag + '\n  ' + embedGuard + '\n' + withBridge.slice(headIdx);
 }
 
 export function readUpstreamFromGit({ localRepoPath, commitSha, sourcePath }) {

@@ -634,6 +634,8 @@ export function buildStoryProgram(storyState = createInitialStoryState(), seed =
       }
     }
 
+    if (!isBig && TYPE_META[type]?.showGo) go = TYPE_META[type].showGo;
+
     const palette = isFinal
       ? (type === 'kamuro' ? 'gold' : taste.finalePalette)
       : taste.palettes[i % taste.palettes.length];

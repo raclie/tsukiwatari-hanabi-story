@@ -215,7 +215,7 @@ function showRouletteResult(host, opts, registerCleanup) {
           <span id="roulette-num">${fromVal}</span><small>${unit}</small>
         </span>
       </div>
-      <div class="roulette-max-stamp" id="roulette-max-stamp" hidden>★ MAX達成！ ★</div>
+      ${isMax ? '<div class="roulette-max-stamp" id="roulette-max-stamp" style="visibility:hidden;">★ MAX達成！ ★</div>' : ''}
       <div class="roulette-sub" id="roulette-sub" style="opacity:0;">${subText}</div>
     </div>
     <div class="action-row" style="justify-content:center;">
@@ -238,6 +238,10 @@ function showRouletteResult(host, opts, registerCleanup) {
   const startAt = performance.now();
   const durationMs = 1550;
   const spinRangeMax = Math.max(maxVal || toVal, toVal, fromVal + 10);
+  // 回っている間に桁数が変わっても枠の幅が変わらないよう、いちばん長い数字の幅を先に確保する
+  numEl.style.display = 'inline-block';
+  numEl.style.textAlign = 'right';
+  numEl.style.minWidth = `${spinRangeMax.toLocaleString('ja-JP').length * 0.62}em`;
 
   function settle() {
     if (settled) return;
@@ -247,7 +251,7 @@ function showRouletteResult(host, opts, registerCleanup) {
     reel.classList.remove('spinning');
     reel.classList.add('landed');
     card.classList.add('landed');
-    if (isMax) stampEl.hidden = false;
+    if (stampEl) stampEl.style.visibility = 'visible';
     subEl.style.opacity = '1';
     commitBtn.disabled = false;
     if (secondaryBtn) secondaryBtn.disabled = false;
@@ -694,7 +698,7 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
       timeEl.innerHTML = practiceMode
         ? `【練習】残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
         : isFeverNow
-          ? `★ ラストスパート！残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
+          ? `★ 残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
           : `残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`;
       if (timeLeftMs <= 0) {
         finish();
@@ -875,7 +879,12 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       '飛遊星',
       '虎の尾',
     ];
-    const shellForLevel = (lv) => CH2_LEVEL_SHELLS[Math.min(lv - 1, CH2_LEVEL_SHELLS.length - 1)];
+    // 全18品目がそろった後（Lv.8以降）は「追加の仕入れ」として品目を順に巡る（虎の尾ばかりにしない）
+    const CH2_EXTRA_SHELLS = ['菊', '牡丹', '糸柳', '蜂', '花雷', '二段咲', 'ダリア', '分砲'];
+    const shellForLevel = (lv) =>
+      lv <= CH2_LEVEL_SHELLS.length
+        ? CH2_LEVEL_SHELLS[lv - 1]
+        : CH2_EXTRA_SHELLS[(lv - CH2_LEVEL_SHELLS.length - 1) % CH2_EXTRA_SHELLS.length];
 
     let locked = false;
     let puzzle = null;
@@ -1082,8 +1091,8 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
             : solved === 6
               ? `お見事！「${acquiredShell}」を確保（計${nowVarieties}品目）！次は最後の「★ 虎の尾」だ！`
               : solved === 7
-                ? `やった！「虎の尾」まで全18品目を確保！さらに記録を伸ばそう！`
-                : `見事だ！Lv.${solved}突破！さらに上にも挑戦だ！`;
+                ? `やった！「虎の尾」まで全18品目を確保！追加で「★ ${nextShell}」も仕入れよう！`
+                : `見事だ！Lv.${solved}突破！追加で「★ ${nextShell}」も仕入れよう！`;
         fbEl.textContent = hype;
       } else {
         sfx.amidaNg();
@@ -1121,7 +1130,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
       timeEl.innerHTML = practiceMode
         ? `【練習】残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
         : isFeverNow
-          ? `★ ラストスパート！残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
+          ? `★ 残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`
           : `残り <strong>${(timeLeftMs / 1000).toFixed(1)}秒</strong>`;
       if (timeLeftMs <= 0) finish();
     }, 100);
