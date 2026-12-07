@@ -1601,7 +1601,7 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
         {
           tag: '② 同じ順番でタップしよう',
           html: `
-            <p class="guide-lead">光り<ruby>終<rt>お</rt></ruby>わったら、<strong><ruby>同<rt>おな</rt></ruby>じ<ruby>順番<rt>じゅんばん</rt></ruby>どおりにタップ</strong>して<ruby>町<rt>まち</rt></ruby>じゅうへ<ruby>知<rt>し</rt></ruby>らせよう！<br><strong>1<ruby>回<rt>かい</rt></ruby>まちがえるとそこで<ruby>終了<rt>しゅうりょう</rt></ruby></strong>。「もう<ruby>一度<rt>いちど</rt></ruby>見る」はラウンドごとに1<ruby>回<rt>かい</rt></ruby>だけ。</p>
+            <p class="guide-lead">光り<ruby>終<rt>お</rt></ruby>わったら、<strong><ruby>同<rt>おな</rt></ruby>じ<ruby>順番<rt>じゅんばん</rt></ruby>どおりにタップ</strong>して<ruby>町<rt>まち</rt></ruby>じゅうへ<ruby>知<rt>し</rt></ruby>らせよう！<br><strong>まちがえるとそのラウンドは<ruby>失敗<rt>しっぱい</rt></ruby></strong>で、<ruby>次<rt>つぎ</rt></ruby>のラウンドへ<ruby>進<rt>すす</rt></ruby>むよ。「もう<ruby>一度<rt>いちど</rt></ruby>見る」はラウンドごとに1<ruby>回<rt>かい</rt></ruby>だけ。</p>
             <div class="guide-legend four-col">
               <div class="legend-chip theme-blue"><span class="lg-ico">${CH4_ITEM_SVG['station-flyer']}</span><strong><ruby>駅前<rt>えきまえ</rt></ruby>ビラ</strong><span>1・<ruby>青<rt>あお</rt></ruby></span></div>
               <div class="legend-chip theme-crimson"><span class="lg-ico">${CH4_ITEM_SVG['market-flyer']}</span><strong><ruby>商店街<rt>しょうてんがい</rt></ruby>ビラ</strong><span>2・<ruby>紅<rt>べに</rt></ruby></span></div>
