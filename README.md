@@ -28,10 +28,11 @@
   - 漢字ふりがな ON / OFF 切替、VNオート進行・会話履歴、PCキーボード操作（`1〜6` / `1〜4` / `Space` / `Enter` / `Escape`）、Web Audio API による和風アンビエントBGM・効果音に対応しています。
 
 ## アーキテクチャ（上流花火プログラムとの分離構成）
-本リポジトリはストーリー・ミニゲーム・番組編成ロジックおよび接続ブリッジ（`src/`）を管理し、花火描画エンジン本体は正本リポジトリ [raclie/tsukiwatari-hanabi](https://github.com/raclie/tsukiwatari-hanabi)（`works/hanabi/index.html`）の固定コミット（`750fb7a`）からビルド時に読み取り専用で取得・SHA-256検証・結合する構成を維持しています（外部 npm 依存ゼロ、`node --test` による自動テスト9件を同梱）。
+本リポジトリはストーリー・ミニゲーム・番組編成ロジックおよび接続ブリッジ（`src/`）を管理し、花火描画エンジン本体は正本リポジトリ [raclie/tsukiwatari-hanabi](https://github.com/raclie/tsukiwatari-hanabi)（`works/hanabi/index.html`）の固定コミット（`750fb7a`）からビルド時に読み取り専用で取得・SHA-256検証・結合する構成を維持しています（外部 npm 依存ゼロ、`node --test` による自動テスト12件を同梱）。
 
 - `dist/watch/index.html`：上流花火プログラムを無改変のまま複製（**現代の月渡川**・通常鑑賞モード）
 - `dist/player/index.html`：上流花火プログラムに `src/adapter/player-bridge.js` を注入し、`?background=1970s` で**1970年代の商店街・町工場・銭湯の煙突が並ぶ川辺**を表示（ストーリー本番・タイトル背景再生用）
+- `dist/watch/classic.html` / `dist/player/classic.html`：WebGL2 が使えない端末で上流の本編が自動的に切り替える2D軽量版。同じ固定コミットから取得・SHA-256検証し、`watch/` には無改変のまま、`player/` には `src/adapter/classic-bridge.js` を注入して、軽量版でもストーリーの打ち上げから終演まで進めるようにしています（玉種は軽量版にある近いものへ読み替えます）
 
 ## 制作体制（AI協働）
 企画・世界観設計・演出判断・最終検証は制作者自身が行い、その「意思」を形にする実装・改善・文章推敲の各工程で複数のAIツールと自前のワークフロー基盤を役割分担して活用しています。
