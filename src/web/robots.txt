@@ -1,0 +1,8 @@
+# 検索エンジンに見せたいのはトップページ（ゲーム本体）だけ。
+# /player/ と /watch/ はゲーム内の枠で読み込む花火プレイヤーで、単体のページとしては案内しない。
+User-agent: *
+Allow: /
+Disallow: /player/
+Disallow: /watch/
+
+Sitemap: https://tsukiwatari-hanabi-story.lolipop-now.app/sitemap.xml
