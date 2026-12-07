@@ -1189,6 +1189,27 @@ function showEyecatch(meta, onReveal) {
   state.eyecatchTimer = setTimeout(() => hideEyecatch(false), 3800);
 }
 
+let backlogReturnFocus = null;
+const isBacklogOpen = () => !$('vn-backlog-overlay')?.hidden;
+
+// 開いているモーダルの外へ Tab でフォーカスが抜けないようにする
+function keepTabInside(overlay) {
+  overlay?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = [...overlay.querySelectorAll('button, a[href], [tabindex="0"]')].filter((el) => el.offsetParent);
+    if (items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 function openBacklog() {
   clearVnAutoTimer();
   const list = $('vn-backlog-list');
@@ -1204,18 +1225,23 @@ function openBacklog() {
       .join('');
   }
   $('vn-backlog-overlay').hidden = false;
+  backlogReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  $('btn-backlog-close')?.focus({ preventScroll: true });
   list.scrollTop = list.scrollHeight;
 }
 
 function closeBacklog() {
+  if ($('vn-backlog-overlay').hidden) return;
   $('vn-backlog-overlay').hidden = true;
+  if (backlogReturnFocus?.isConnected) backlogReturnFocus.focus({ preventScroll: true });
+  backlogReturnFocus = null;
   if (state.vnAuto && !state.vnIsTyping) {
     scheduleVnAutoAdvance();
   }
 }
 
 function skipVnScript() {
-  if (state.screen !== 'story' || !$('vn-game-overlay').hidden) return;
+  if (state.screen !== 'story' || !$('vn-game-overlay').hidden || isBacklogOpen()) return;
   if (!state.vnLines || state.vnLines.length === 0) return;
   // すでに最後まで進み、続きの処理も済んでいる（結果発表や選択肢を表示中）なら何もしない
   if (
@@ -1375,7 +1401,7 @@ function displayVnLine(idx) {
 }
 
 function advanceVnLine() {
-  if (state.screen !== 'story' || !$('vn-game-overlay').hidden) return;
+  if (state.screen !== 'story' || !$('vn-game-overlay').hidden || isBacklogOpen()) return;
   if (state.vnIsTyping) {
     clearVnTyping();
     $('vn-text').innerHTML = state.vnFullHtml;
@@ -3016,8 +3042,15 @@ function resetStory() {
   openChapter('prologue', false);
 }
 
+const MUTE_STORAGE_KEY = 'hanabi_story_muted_v1';
+
 function toggleGlobalMute() {
   state.muted = !state.muted;
+  try {
+    localStorage.setItem(MUTE_STORAGE_KEY, state.muted ? '1' : '0');
+  } catch {
+    // 保存できない環境では、このページを開いている間だけ有効
+  }
   setAudioMuted(state.muted);
   updateMuteButton();
   sendToPlayer({ type: 'setMuted', muted: state.muted });
@@ -3055,6 +3088,7 @@ function bindEvents() {
 
   $('btn-vn-auto')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (isBacklogOpen()) return;
     sfx.vnClick();
     state.vnAuto = !state.vnAuto;
     updateVnAutoButton();
@@ -3071,12 +3105,14 @@ function bindEvents() {
     openBacklog();
   });
   $('btn-backlog-close')?.addEventListener('click', () => closeBacklog());
+  keepTabInside($('vn-backlog-overlay'));
   $('vn-backlog-overlay')?.addEventListener('click', (e) => {
     if (e.target === $('vn-backlog-overlay')) closeBacklog();
   });
 
   $('btn-vn-skip')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (isBacklogOpen()) return;
     sfx.vnClick();
     skipVnScript();
   });
@@ -3114,11 +3150,43 @@ function bindEvents() {
     });
   });
 
+  // 話セレクト：その話以降の進行（ミニゲームの結果）が消える場合は、もう一度押すまで実行しない
+  let jumpArmedBtn = null;
+  let jumpArmTimer = null;
+  const disarmJump = () => {
+    clearTimeout(jumpArmTimer);
+    jumpArmTimer = null;
+    if (jumpArmedBtn) jumpArmedBtn.classList.remove('confirm-armed');
+    jumpArmedBtn = null;
+    const hint = $('tcs-confirm-hint');
+    if (hint) {
+      hint.hidden = true;
+      hint.textContent = '';
+    }
+  };
+  $('btn-story-menu-back')?.addEventListener('click', disarmJump);
   document.querySelectorAll('[data-jump-ch]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sfx.vnClick();
       const targetCh = btn.dataset.jumpCh;
       const targetNum = Number((targetCh || '').replace('ch', '')) || 1;
+      const order = ['prologue', 'ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'final'];
+      const losesProgress =
+        order.indexOf(state.chapterId) > targetNum ||
+        [1, 2, 3, 4, 5].some((n) => n >= targetNum && state.story[`ch${n}`]?.played);
+      if (losesProgress && jumpArmedBtn !== btn) {
+        disarmJump();
+        jumpArmedBtn = btn;
+        btn.classList.add('confirm-armed');
+        const hint = $('tcs-confirm-hint');
+        if (hint) {
+          hint.textContent = `${targetNum}話以降の進行と結果が消えます。もう一度「${targetNum}話」を押すと、${targetNum}話からやり直します。`;
+          hint.hidden = false;
+        }
+        jumpArmTimer = setTimeout(disarmJump, 6000);
+        return;
+      }
+      disarmJump();
       const fresh = createInitialStoryState();
       if (targetNum <= 1) state.story.ch1 = fresh.ch1;
       if (targetNum <= 2) state.story.ch2 = fresh.ch2;
@@ -3484,6 +3552,15 @@ function bindEvents() {
 }
 
 loadProgress();
+// 前回の消音設定を引き継ぐ（音は最初の操作まで鳴らないので、ここで合わせれば間に合う）
+try {
+  if (localStorage.getItem(MUTE_STORAGE_KEY) === '1') {
+    state.muted = true;
+    setAudioMuted(true);
+  }
+} catch {
+  // ignore
+}
 const garlandEl = $('vn-lantern-garland');
 if (garlandEl) garlandEl.innerHTML = LANTERN_GARLAND_SVG;
 hydrateUiIcons();

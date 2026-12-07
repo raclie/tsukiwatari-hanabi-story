@@ -153,6 +153,7 @@
               <button type="button" class="tcs-pill" data-jump-ch="ch4">4話</button>
               <button type="button" class="tcs-pill" data-jump-ch="ch5">5話</button>
             </div>
+            <p id="tcs-confirm-hint" class="tcs-confirm-hint" role="status" hidden></p>
           </div>
         </div>
 
@@ -265,7 +266,7 @@
 
       <!-- 会話履歴（バックログ）モーダル -->
       <div id="vn-backlog-overlay" class="vn-backlog-overlay" hidden>
-        <div class="vn-backlog-sheet" role="dialog" aria-label="会話履歴">
+        <div class="vn-backlog-sheet" role="dialog" aria-modal="true" aria-label="会話履歴">
           <div class="vn-backlog-head">
             <h3>会話の<ruby>履歴<rt>りれき</rt></ruby></h3>
             <button type="button" class="vn-icon-btn" id="btn-backlog-close">閉じる</button>

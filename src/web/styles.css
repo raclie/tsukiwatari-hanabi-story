@@ -5339,3 +5339,19 @@ a {
     --stacked-bottom: 234px;
   }
 }
+
+/* 話セレクト：進行が消える巻き戻しは、もう一度押すまで実行しない */
+.tcs-confirm-hint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: #ffd9a0;
+}
+.tcs-confirm-hint[hidden] {
+  display: none;
+}
+.tcs-pill.confirm-armed {
+  border-color: var(--crimson);
+  color: #fff;
+  background: rgba(190, 60, 60, 0.35);
+}
