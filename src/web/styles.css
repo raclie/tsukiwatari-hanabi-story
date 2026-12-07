@@ -5436,11 +5436,41 @@ a {
   margin: 0 0 12px;
   font-size: 0.7rem;
   line-height: 1.5;
-  white-space: nowrap;
+  text-wrap: balance;
   text-align: center;
   color: rgba(244, 238, 224, 0.62);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 .game-hud .combo-pill {
   background: #1b2036;
+}
+
+/* 第3話: 押すボタンの文言が変わっても並びが変わらないよう縦に積み、幅を固定する。
+   結果発表へ移るときの花火枠の縮みは一瞬で済ませる（ルーレットが回る間に下の部品を動かさない）。 */
+#ten-actions {
+  flex-direction: column;
+  align-items: center;
+}
+#ten-actions #btn-ten-action {
+  width: min(100%, 320px);
+}
+.ten-stage {
+  transition: none;
+}
+
+/* あみだくじ: 下段の品目名が2行になるレベルでも盤面の高さが変わらないよう、2行分を先に確保する */
+.amida-bottom-labels > * {
+  box-sizing: border-box;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.3;
+  overflow: hidden;
+}
+
+/* 幅の狭いスマホ（〜350px）: 上部の3つのボタンが左にはみ出さないよう詰める */
+@media (max-width: 350px) {
+  .title-quick-tools { right: 8px; left: 8px; justify-content: flex-end; gap: 4px; }
+  .title-quick-tools .vn-icon-btn { padding-left: 9px; padding-right: 9px; font-size: 0.78rem; white-space: nowrap; }
 }

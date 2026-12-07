@@ -47,6 +47,21 @@ function mountGuideCarousel(container, slides, registerCleanup) {
 
   let paused = false;
 
+  // 見出しは説明ごとに行数が違う。切り替えのたびに下のボタンが上下しないよう、
+  // いちばん行数の多い見出しの高さを先に測って確保しておく。
+  const reservePillHeight = () => {
+    if (!pillEl || !pillEl.isConnected) return;
+    const shown = pillEl.textContent;
+    pillEl.style.minHeight = '';
+    let maxH = 0;
+    slides.forEach((s, i) => {
+      pillEl.textContent = `${s.tag}（${i + 1} / ${slides.length}）`;
+      maxH = Math.max(maxH, pillEl.offsetHeight);
+    });
+    pillEl.textContent = shown;
+    if (maxH > 0) pillEl.style.minHeight = `${maxH}px`;
+  };
+
   function restartProgressBar() {
     if (!progEl) return;
     progEl.classList.remove('filling');
@@ -129,6 +144,10 @@ function mountGuideCarousel(container, slides, registerCleanup) {
   });
 
   renderSlide(0);
+  reservePillHeight();
+  window.addEventListener('resize', reservePillHeight);
+  if (document.fonts?.ready) document.fonts.ready.then(reservePillHeight).catch(() => {});
+  if (registerCleanup) registerCleanup(() => window.removeEventListener('resize', reservePillHeight));
   resetLoop();
   if (registerCleanup) {
     registerCleanup(() => {
