@@ -25,10 +25,10 @@
 - **ミニゲーム単体挑戦・見比べ図鑑・開催記念証**
   - タイトルから4つのミニゲームのハイスコア挑戦や、終演後の番組組み替え・特別仕込み玉の図鑑収集・開催記念証の画像保存＆X共有を楽しめます。
 - **和風UI・アクセシビリティ**
-  - 漢字ふりがな ON / OFF 切替、VNオート進行・会話履歴、PCキーボード操作（`1〜6` / `1〜4` / `Space` / `Enter` / `Escape`）、Web Audio API による和風アンビエントBGM・効果音に対応しています。
+  - 漢字ふりがな ON / OFF 切替（小学4年以上の漢字と花火の用語に付与。基準は学年別漢字配当表）、VNオート進行・会話履歴、PCキーボード操作（`1〜6` / `1〜4` / `Space` / `Enter` / `Escape`）、Web Audio API による和風アンビエントBGM・効果音に対応しています。
 
 ## アーキテクチャ（上流花火プログラムとの分離構成）
-本リポジトリはストーリー・ミニゲーム・番組編成ロジックおよび接続ブリッジ（`src/`）を管理し、花火描画エンジン本体は正本リポジトリ [raclie/tsukiwatari-hanabi](https://github.com/raclie/tsukiwatari-hanabi)（`works/hanabi/index.html`）の固定コミット（`750fb7a`）からビルド時に読み取り専用で取得・SHA-256検証・結合する構成を維持しています（外部 npm 依存ゼロ、`node --test` による自動テスト14件を同梱）。
+本リポジトリはストーリー・ミニゲーム・番組編成ロジックおよび接続ブリッジ（`src/`）を管理し、花火描画エンジン本体は正本リポジトリ [raclie/tsukiwatari-hanabi](https://github.com/raclie/tsukiwatari-hanabi)（`works/hanabi/index.html`）の固定コミット（`750fb7a`）からビルド時に読み取り専用で取得・SHA-256検証・結合する構成を維持しています（外部 npm 依存ゼロ、`node --test` による自動テスト18件を同梱）。
 
 - `dist/watch/index.html`：上流花火プログラムを無改変のまま複製（**現代の月渡川**・通常鑑賞モード）
 - `dist/player/index.html`：上流花火プログラムに `src/adapter/player-bridge.js` を注入し、`?background=1970s` で**1970年代の商店街・町工場・銭湯の煙突が並ぶ川辺**を表示（ストーリー本番・タイトル背景再生用）

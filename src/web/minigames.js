@@ -333,8 +333,8 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
     host.innerHTML = `
       <div id="ch1-guide-host"></div>
       <div class="action-row" style="justify-content:center;">
-        <button type="button" class="btn-primary btn-lg" id="btn-ch1-start"><ruby>本番<rt>ほんばん</rt></ruby>（30<ruby>秒<rt>びょう</rt></ruby>）をはじめる！</button>
-        <button type="button" class="btn-secondary" id="btn-ch1-practice"><ruby>練習<rt>れんしゅう</rt></ruby>モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
+        <button type="button" class="btn-primary btn-lg" id="btn-ch1-start">本番（30秒）をはじめる！</button>
+        <button type="button" class="btn-secondary" id="btn-ch1-practice">練習モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
       </div>
     `;
     mountGuideCarousel(
@@ -343,28 +343,28 @@ export function mountCh1SponsorCatch(host, onComplete, opts = {}) {
         {
           tag: '① 協賛の人をタップしよう',
           html: `
-            <p class="guide-lead">6つの<ruby>通<rt>とお</rt></ruby>り<ruby>道<rt>みち</rt></ruby>に次々あらわれる人のうち、<strong><ruby>緑<rt>みどり</rt></ruby>（＋1<ruby>点<rt>てん</rt></ruby>）</strong>と<strong><ruby>金色<rt>きんいろ</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）</strong>だけをタップ！</p>
+            <p class="guide-lead">6つの通り道に次々あらわれる人のうち、<strong>緑（＋1点）</strong>と<strong>金色（＋2点）</strong>だけをタップ！</p>
             <div class="guide-legend">
-              <div class="legend-chip good"><span class="lg-ico">${CH1_KIND_SVG.good}</span><strong><ruby>協賛<rt>きょうさん</rt></ruby>の人（＋1<ruby>点<rt>てん</rt></ruby>）</strong><span><ruby>町<rt>まち</rt></ruby>の<ruby>お店<rt>おみせ</rt></ruby>の人たち</span></div>
-              <div class="legend-chip great"><span class="lg-ico">${CH1_KIND_SVG.great}</span><strong><ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）</strong><span>すぐ<ruby>通<rt>とお</rt></ruby>り<ruby>過<rt>す</rt></ruby>ぎる大チャンス！</span></div>
+              <div class="legend-chip good"><span class="lg-ico">${CH1_KIND_SVG.good}</span><strong><ruby>協賛<rt>きょうさん</rt></ruby>の人（＋1点）</strong><span>町のお店の人たち</span></div>
+              <div class="legend-chip great"><span class="lg-ico">${CH1_KIND_SVG.great}</span><strong><ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2点）</strong><span>すぐ通り<ruby>過<rt>す</rt></ruby>ぎる大チャンス！</span></div>
             </div>
           `,
         },
         {
           tag: '② 赤い枠は絶対に押さない！',
           html: `
-            <p class="guide-lead"><strong><ruby>通行人<rt>つうこうにん</rt></ruby></strong>や<strong><ruby>邪魔<rt>じゃま</rt></ruby>な<ruby>相手<rt>あいて</rt></ruby></strong>を押すと、<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>やスコアが<ruby>減<rt>へ</rt></ruby>ってしまうので<ruby>見送<rt>みおく</rt></ruby>ろう！</p>
+            <p class="guide-lead"><strong>通行人</strong>や<strong><ruby>邪魔<rt>じゃま</rt></ruby>な相手</strong>を押すと、<ruby>残<rt>のこ</rt></ruby>り時間やスコアが<ruby>減<rt>へ</rt></ruby>ってしまうので見送ろう！</p>
             <div class="guide-legend">
-              <div class="legend-chip bad"><span class="lg-ico">${CH1_KIND_SVG.bad}</span><strong><ruby>通行人<rt>つうこうにん</rt></ruby></strong><span><ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby> −1<ruby>秒<rt>びょう</rt></ruby></span></div>
-              <div class="legend-chip hazard"><span class="lg-ico">${CH1_KIND_SVG.hazard}</span><strong><ruby>邪魔<rt>じゃま</rt></ruby>な<ruby>相手<rt>あいて</rt></ruby></strong><span>−3<ruby>点<rt>てん</rt></ruby> ＆ −3<ruby>秒<rt>びょう</rt></ruby>の大<ruby>痛手<rt>いたで</rt></ruby>！</span></div>
+              <div class="legend-chip bad"><span class="lg-ico">${CH1_KIND_SVG.bad}</span><strong>通行人</strong><span><ruby>残<rt>のこ</rt></ruby>り時間 −1秒</span></div>
+              <div class="legend-chip hazard"><span class="lg-ico">${CH1_KIND_SVG.hazard}</span><strong><ruby>邪魔<rt>じゃま</rt></ruby>な相手</strong><span>−3点 ＆ −3秒の大<ruby>痛手<rt>いたで</rt></ruby>！</span></div>
             </div>
           `,
         },
         {
           tag: '③ 目標：52発以上でSランク',
           html: `
-            <p class="guide-lead">カードの<ruby>下<rt>した</rt></ruby>の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が<ruby>消<rt>き</rt></ruby>える前にタップ！<br><strong><ruby>金色<rt>きんいろ</rt></ruby>の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2<ruby>点<rt>てん</rt></ruby>）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！<br>ミスなく<strong>5<ruby>回<rt>かい</rt></ruby><ruby>連続<rt>れんぞく</rt></ruby>で当てるたびに＋1<ruby>点<rt>てん</rt></ruby></strong>のボーナス！</p>
-            <div class="guide-goal">★ 65<ruby>点以上<rt>てんいじょう</rt></ruby>でMAX 60<ruby>発<rt>ぱつ</rt></ruby>！（2〜4<ruby>話<rt>わ</rt></ruby>の各S＋<ruby>全<rt>ぜん</rt></ruby>Sで<ruby>最大<rt>さいだい</rt></ruby>100<ruby>発<rt>ぱつ</rt></ruby>へ！）</div>
+            <p class="guide-lead">カードの下の<ruby>時間表示<rt>じかんひょうじ</rt></ruby>が消える前にタップ！<br><strong>金色の<ruby>特別協賛<rt>とくべつきょうさん</rt></ruby>（＋2点）を<ruby>最優先<rt>さいゆうせん</rt></ruby></strong>で<ruby>狙<rt>ねら</rt></ruby>うとぐんと<ruby>伸<rt>の</rt></ruby>びるよ！<br>ミスなく<strong>5回<ruby>連続<rt>れんぞく</rt></ruby>で当てるたびに＋1点</strong>のボーナス！</p>
+            <div class="guide-goal">★ 65<ruby>点以上<rt>てんいじょう</rt></ruby>でMAX 60<ruby>発<rt>ぱつ</rt></ruby>！（2〜4話の各S＋全Sで<ruby>最大<rt>さいだい</rt></ruby>100<ruby>発<rt>ぱつ</rt></ruby>へ！）</div>
           `,
         },
       ],
@@ -756,8 +756,8 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
     host.innerHTML = `
       <div id="ch2-guide-host"></div>
       <div class="action-row" style="justify-content:center;">
-        <button type="button" class="btn-primary btn-lg" id="btn-ch2-start"><ruby>本番<rt>ほんばん</rt></ruby>（30<ruby>秒<rt>びょう</rt></ruby>）をはじめる！</button>
-        <button type="button" class="btn-secondary" id="btn-ch2-practice"><ruby>練習<rt>れんしゅう</rt></ruby>モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
+        <button type="button" class="btn-primary btn-lg" id="btn-ch2-start">本番（30秒）をはじめる！</button>
+        <button type="button" class="btn-secondary" id="btn-ch2-practice">練習モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
       </div>
     `;
     mountGuideCarousel(
@@ -766,7 +766,7 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         {
           tag: '① 「★」の花火につながる入口を選ぼう',
           html: `
-            <p class="guide-lead">上のボタン（1〜4）から、下の<strong>「★ <ruby>柳<rt>やなぎ</rt></ruby>」のように★がついた<ruby>花火<rt>はなび</rt></ruby>にたどり<ruby>着<rt>つ</rt></ruby>く<ruby>入口<rt>いりぐち</rt></ruby></strong>を当てよう！ほかの3つは「<ruby>満枠<rt>まんわく</rt></ruby>」でハズレ。</p>
+            <p class="guide-lead">上のボタン（1〜4）から、下の<strong>「★ <ruby>柳<rt>やなぎ</rt></ruby>」のように★がついた花火にたどり着く入口</strong>を当てよう！ほかの3つは「<ruby>満枠<rt>まんわく</rt></ruby>」でハズレ。</p>
             <div class="guide-diagram">
               <svg viewBox="0 0 260 76" width="236" height="68" aria-hidden="true">
                 <line x1="35" y1="16" x2="35" y2="58" stroke="rgba(162, 184, 224, 0.72)" stroke-width="2.5" stroke-linecap="round"/>
@@ -791,15 +791,15 @@ export function mountCh2Amidakuji(host, onComplete, opts = {}) {
         {
           tag: '② 下から逆向きにたどるのがコツ！',
           html: `
-            <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2<ruby>本<rt>ほん</rt></ruby>ずつふえて</strong>レベルアップ！<br>下の<strong>「★」の<ruby>花火<rt>はなび</rt></ruby>から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
-            <div class="guide-goal">※ キーボードの 1〜4 キーでも<ruby>選<rt>えら</rt></ruby>べるよ！ まちがえると<ruby>残<rt>のこ</rt></ruby>り<ruby>時間<rt>じかん</rt></ruby>が2<ruby>秒<rt>びょう</rt></ruby>へるので、たどってから<ruby>選<rt>えら</rt></ruby>ぼう。</div>
+            <p class="guide-lead"><ruby>正解<rt>せいかい</rt></ruby>するたびに<strong><ruby>横棒<rt>よこぼう</rt></ruby>が2本ずつふえて</strong>レベルアップ！<br>下の<strong>「★」の花火から<ruby>逆<rt>ぎゃく</rt></ruby>に上へたどる</strong>と<ruby>一瞬<rt>いっしゅん</rt></ruby>で見つかるよ！</p>
+            <div class="guide-goal">※ キーボードの 1〜4 キーでも<ruby>選<rt>えら</rt></ruby>べるよ！ まちがえると<ruby>残<rt>のこ</rt></ruby>り時間が2秒へるので、たどってから<ruby>選<rt>えら</rt></ruby>ぼう。</div>
           `,
         },
         {
           tag: '③ 目標：18品目',
           html: `
-            <p class="guide-lead"><ruby>制限時間<rt>せいげんじかん</rt></ruby>30<ruby>秒<rt>びょう</rt></ruby>！<ruby>解<rt>と</rt></ruby>いたレベルに応じて、<ruby>柳<rt>やなぎ</rt></ruby>・クロセット・<ruby>冠菊<rt>かむろぎく</rt></ruby>など<ruby>花火<rt>はなび</rt></ruby>の<ruby>種類<rt>しゅるい</rt></ruby>がどんどん<ruby>増<rt>ふ</rt></ruby>えるよ！</p>
-            <div class="guide-goal">★ Lv.7（<ruby>横棒<rt>よこぼう</rt></ruby>15<ruby>本<rt>ほん</rt></ruby>）クリアで MAX 18<ruby>品目<rt>ひんもく</rt></ruby>！</div>
+            <p class="guide-lead"><ruby>制限時間<rt>せいげんじかん</rt></ruby>30秒！<ruby>解<rt>と</rt></ruby>いたレベルに応じて、<ruby>柳<rt>やなぎ</rt></ruby>・クロセット・<ruby>冠菊<rt>かむろぎく</rt></ruby>など花火の<ruby>種類<rt>しゅるい</rt></ruby>がどんどん<ruby>増<rt>ふ</rt></ruby>えるよ！</p>
+            <div class="guide-goal">★ Lv.7（<ruby>横棒<rt>よこぼう</rt></ruby>15本）クリアで MAX 18品目！</div>
           `,
         },
       ],
@@ -1149,8 +1149,8 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
     host.innerHTML = `
       <div id="ch3-guide-host"></div>
       <div class="action-row" style="justify-content:center;">
-        <button type="button" class="btn-primary btn-lg" id="btn-ch3-start"><ruby>本番<rt>ほんばん</rt></ruby>に<ruby>挑戦<rt>ちょうせん</rt></ruby>する！</button>
-        <button type="button" class="btn-secondary" id="btn-ch3-practice"><ruby>練習<rt>れんしゅう</rt></ruby>モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
+        <button type="button" class="btn-primary btn-lg" id="btn-ch3-start">本番に<ruby>挑戦<rt>ちょうせん</rt></ruby>する！</button>
+        <button type="button" class="btn-secondary" id="btn-ch3-practice">練習モード（お<ruby>試<rt>ため</rt></ruby>し）</button>
       </div>
     `;
     mountGuideCarousel(
@@ -1159,26 +1159,26 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
         {
           tag: '① 10.00秒ピッタリで開花！',
           html: `
-            <p class="guide-lead">ボタンを押すと<ruby>花火<rt>はなび</rt></ruby>の<ruby>玉<rt>たま</rt></ruby>が<ruby>夜空<rt>よぞら</rt></ruby>へ<ruby>昇<rt>のぼ</rt></ruby>りはじめるよ！<br><ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>で<strong>10.00<ruby>秒<rt>びょう</rt></ruby>ピッタリ</strong>をねらって<ruby>押<rt>お</rt></ruby>そう！</p>
+            <p class="guide-lead">ボタンを押すと花火の玉が夜空へ<ruby>昇<rt>のぼ</rt></ruby>りはじめるよ！<br><ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>で<strong>10.00秒ピッタリ</strong>をねらって<ruby>押<rt>お</rt></ruby>そう！</p>
             <div class="guide-steps">
-              <div class="g-step"><span>1</span>0.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>打<rt>う</rt></ruby>ち<ruby>上<rt>あ</rt></ruby>げ</div>
-              <div class="g-step"><span>2</span>3.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>数字<rt>すうじ</rt></ruby>が<ruby>隠<rt>かく</rt></ruby>れる</div>
-              <div class="g-step"><span>3</span>10.00<ruby>秒<rt>びょう</rt></ruby>で<ruby>開花<rt>かいか</rt></ruby>！</div>
+              <div class="g-step"><span>1</span>0.00秒で打ち上げ</div>
+              <div class="g-step"><span>2</span>3.00秒で数字が<ruby>隠<rt>かく</rt></ruby>れる</div>
+              <div class="g-step"><span>3</span>10.00秒で<ruby>開花<rt>かいか</rt></ruby>！</div>
             </div>
           `,
         },
         {
           tag: '② 3秒から先は自分のリズムで',
           html: `
-            <p class="guide-lead"><strong>3.00<ruby>秒<rt>びょう</rt></ruby>をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「??.??」に<ruby>消<rt>き</rt></ruby>える</strong>よ！<br>「4…5…6…」と<ruby>平常心<rt>へいじょうしん</rt></ruby>の<ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
-            <div class="guide-goal">※ まずは<ruby>練習<rt>れんしゅう</rt></ruby>モードで感覚をつかめるよ（<ruby>本番<rt>ほんばん</rt></ruby>も3<ruby>回<rt>かい</rt></ruby>までやり<ruby>直<rt>なお</rt></ruby>しOK）</div>
+            <p class="guide-lead"><strong>3.00秒をすぎると<ruby>表示<rt>ひょうじ</rt></ruby>が「??.??」に消える</strong>よ！<br>「4…5…6…」と<ruby>平常心<rt>へいじょうしん</rt></ruby>の<ruby>胸<rt>むね</rt></ruby>の<ruby>鼓動<rt>こどう</rt></ruby>でリズムを<ruby>刻<rt>きざ</rt></ruby>み<ruby>続<rt>つづ</rt></ruby>けよう！</p>
+            <div class="guide-goal">※ まずは練習モードで感覚をつかめるよ（本番も3回までやり直しOK）</div>
           `,
         },
         {
           tag: '③ 目標：大玉12発',
           html: `
-            <p class="guide-lead">10.00<ruby>秒<rt>びょう</rt></ruby>との<ruby>誤差<rt>ごさ</rt></ruby>が小さいほど、<br><ruby>源<rt>げん</rt></ruby>さんが<ruby>特選<rt>とくせん</rt></ruby>の8<ruby>号玉<rt>ごうだま</rt></ruby>をたくさん<ruby>預<rt>あず</rt></ruby>けてくれるよ！</p>
-            <div class="guide-goal">★ <ruby>誤差<rt>ごさ</rt></ruby> ±0.50<ruby>秒以内<rt>びょういない</rt></ruby>で MAX <ruby>大玉<rt>おおだま</rt></ruby>12<ruby>発<rt>はつ</rt></ruby>！（0.5<ruby>秒<rt>びょう</rt></ruby>ごとに段階評価）</div>
+            <p class="guide-lead">10.00秒との<ruby>誤差<rt>ごさ</rt></ruby>が小さいほど、<br><ruby>源<rt>げん</rt></ruby>さんが<ruby>特選<rt>とくせん</rt></ruby>の8<ruby>号玉<rt>ごうだま</rt></ruby>をたくさん<ruby>預<rt>あず</rt></ruby>けてくれるよ！</p>
+            <div class="guide-goal">★ <ruby>誤差<rt>ごさ</rt></ruby> ±0.50<ruby>秒以内<rt>びょういない</rt></ruby>で MAX <ruby>大玉<rt>おおだま</rt></ruby>12発！（0.5秒ごとに段階評価）</div>
           `,
         },
       ],
@@ -1197,7 +1197,7 @@ export function mountCh3TenSeconds(host, onComplete, opts = {}) {
       </div>
       <div class="ten-stage" id="ten-stage">
         <canvas class="ten-canvas" id="ten-canvas" width="640" height="220" aria-hidden="true"></canvas>
-        <div class="ten-timer" id="ten-timer">0.00 <ruby>秒<rt>びょう</rt></ruby></div>
+        <div class="ten-timer" id="ten-timer">0.00 秒</div>
         <div class="ten-hint" id="ten-hint">${isPractice ? '秒数を見ながら10秒の感覚をつかもう' : '※ 3秒で表示が消えます！ボタン（またはSpaceキー）で打ち上げ開始！'}</div>
       </div>
       <div class="action-row" id="ten-actions" style="justify-content:center;">
@@ -1595,26 +1595,26 @@ export function mountCh4FlashMemory(host, onComplete, opts = {}) {
         {
           tag: '① 光る順番と音階を覚えよう',
           html: `
-            <p class="guide-lead">4つのビラと<ruby>提灯<rt>ちょうちん</rt></ruby>が<ruby>順番<rt>じゅんばん</rt></ruby>にぴかっと<ruby>光<rt>ひか</rt></ruby>るよ！<br>光るときの<strong>ド・ミ・ソ・高いドの<ruby>音<rt>おと</rt></ruby></strong>も<ruby>覚<rt>おぼ</rt></ruby>えるヒントになるよ！</p>
+            <p class="guide-lead">4つのビラと<ruby>提灯<rt>ちょうちん</rt></ruby>が<ruby>順番<rt>じゅんばん</rt></ruby>にぴかっと光るよ！<br>光るときの<strong>ド・ミ・ソ・高いドの音</strong>も<ruby>覚<rt>おぼ</rt></ruby>えるヒントになるよ！</p>
           `,
         },
         {
           tag: '② 同じ順番でタップしよう',
           html: `
-            <p class="guide-lead">光り<ruby>終<rt>お</rt></ruby>わったら、<strong><ruby>同<rt>おな</rt></ruby>じ<ruby>順番<rt>じゅんばん</rt></ruby>どおりにタップ</strong>して<ruby>町<rt>まち</rt></ruby>じゅうへ<ruby>知<rt>し</rt></ruby>らせよう！<br><strong>まちがえるとそのラウンドは<ruby>失敗<rt>しっぱい</rt></ruby></strong>で、<ruby>次<rt>つぎ</rt></ruby>のラウンドへ<ruby>進<rt>すす</rt></ruby>むよ。「もう<ruby>一度<rt>いちど</rt></ruby>見る」はラウンドごとに1<ruby>回<rt>かい</rt></ruby>だけ。</p>
+            <p class="guide-lead">光り終わったら、<strong>同じ<ruby>順番<rt>じゅんばん</rt></ruby>どおりにタップ</strong>して町じゅうへ知らせよう！<br><strong>まちがえるとそのラウンドは<ruby>失敗<rt>しっぱい</rt></ruby></strong>で、次のラウンドへ進むよ。「もう一度見る」はラウンドごとに1回だけ。</p>
             <div class="guide-legend four-col">
-              <div class="legend-chip theme-blue"><span class="lg-ico">${CH4_ITEM_SVG['station-flyer']}</span><strong><ruby>駅前<rt>えきまえ</rt></ruby>ビラ</strong><span>1・<ruby>青<rt>あお</rt></ruby></span></div>
+              <div class="legend-chip theme-blue"><span class="lg-ico">${CH4_ITEM_SVG['station-flyer']}</span><strong>駅前ビラ</strong><span>1・青</span></div>
               <div class="legend-chip theme-crimson"><span class="lg-ico">${CH4_ITEM_SVG['market-flyer']}</span><strong><ruby>商店街<rt>しょうてんがい</rt></ruby>ビラ</strong><span>2・<ruby>紅<rt>べに</rt></ruby></span></div>
-              <div class="legend-chip theme-vermilion"><span class="lg-ico">${CH4_ITEM_SVG['round-lantern']}</span><strong><ruby>丸提灯<rt>まるちょうちん</rt></ruby></strong><span>3・<ruby>祭<rt>まつ</rt></ruby>り</span></div>
-              <div class="legend-chip theme-gold"><span class="lg-ico">${CH4_ITEM_SVG['long-lantern']}</span><strong><ruby>長提灯<rt>ながちょうちん</rt></ruby></strong><span>4・<ruby>月<rt>つき</rt></ruby></span></div>
+              <div class="legend-chip theme-vermilion"><span class="lg-ico">${CH4_ITEM_SVG['round-lantern']}</span><strong><ruby>丸提灯<rt>まるちょうちん</rt></ruby></strong><span>3・祭り</span></div>
+              <div class="legend-chip theme-gold"><span class="lg-ico">${CH4_ITEM_SVG['long-lantern']}</span><strong><ruby>長提灯<rt>ながちょうちん</rt></ruby></strong><span>4・月</span></div>
             </div>
           `,
         },
         {
           tag: '③ 目標：動員1,200人',
           html: `
-            <p class="guide-lead">1<ruby>問<rt>もん</rt></ruby>ごとに <strong>3<ruby>個<rt>こ</rt></ruby> → 4<ruby>個<rt>こ</rt></ruby> → 5<ruby>個<rt>こ</rt></ruby> → 6<ruby>個<rt>こ</rt></ruby></strong> と<ruby>長<rt>なが</rt></ruby>くなる<ruby>全<rt>ぜん</rt></ruby>4ラウンド！<br>クリアするほど<ruby>本番<rt>ほんばん</rt></ruby>の<ruby>観客<rt>かんきゃく</rt></ruby>も、<ruby>画面<rt>がめん</rt></ruby>の<ruby>声援<rt>せいえん</rt></ruby>も<ruby>大賑<rt>おおにぎ</rt></ruby>わいになるよ！</p>
-            <div class="guide-goal">★ <ruby>全<rt>ぜん</rt></ruby>4ラウンド制覇で MAX <ruby>観客動員<rt>かんきゃくどういん</rt></ruby>1,200<ruby>人<rt>にん</rt></ruby>！</div>
+            <p class="guide-lead">1問ごとに <strong>3<ruby>個<rt>こ</rt></ruby> → 4<ruby>個<rt>こ</rt></ruby> → 5<ruby>個<rt>こ</rt></ruby> → 6<ruby>個<rt>こ</rt></ruby></strong> と長くなる全4ラウンド！<br>クリアするほど本番の<ruby>観客<rt>かんきゃく</rt></ruby>も、画面の<ruby>声援<rt>せいえん</rt></ruby>も<ruby>大賑<rt>おおにぎ</rt></ruby>わいになるよ！</p>
+            <div class="guide-goal">★ 全4ラウンド制覇で MAX <ruby>観客動員<rt>かんきゃくどういん</rt></ruby>1,200人！</div>
           `,
         },
       ],
